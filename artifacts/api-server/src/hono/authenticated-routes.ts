@@ -41,6 +41,8 @@ import {
   ListActivitiesResponse,
   ListAdminUsersQueryParams,
   ListAdminUsersResponse,
+  LinkSchoolRegistrationBody,
+  LinkSchoolRegistrationParams,
   ListSchoolRegistrationsQueryParams,
   ListSchoolRegistrationsResponse,
   ListAppDocumentsQueryParams,
@@ -96,7 +98,7 @@ import {
   listAdminUsers,
   updateAdminUser,
 } from "../repositories/admin-users";
-import { listSchoolRegistrations } from "../repositories/school-registrations";
+import { linkSchoolRegistration, listSchoolRegistrations } from "../repositories/school-registrations";
 import { getUserScope, isNationalRole } from "../repositories/user-scope";
 import { listAdminDecisions } from "../repositories/admin-decisions";
 import { getAppDashboard } from "../repositories/dashboard";
@@ -660,6 +662,13 @@ export function registerAuthenticatedRoutes(
       );
     },
   );
+
+  app.post("/api/app/admin/school-registrations/:id/link", directorStaff, async (c) => {
+    const params = LinkSchoolRegistrationParams.parse({ id: c.req.param("id") });
+    const body = LinkSchoolRegistrationBody.parse(await c.req.json());
+    const result = await linkSchoolRegistration(params.id, body.establishmentId);
+    return c.json(result);
+  });
 
   app.post("/api/app/admin/users", directorStaff, async (c) => {
     const authUser = c.get("authUser")!;

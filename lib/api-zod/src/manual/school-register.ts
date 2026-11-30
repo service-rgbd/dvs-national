@@ -13,11 +13,27 @@ export const ListPublicDrenaResponse = zod.object({
   ),
 });
 
+export const ListDrenaEstablishmentsParams = zod.object({
+  id: zod.string().uuid(),
+});
+
+export const ListDrenaEstablishmentsResponse = zod.object({
+  data: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      code: zod.string(),
+      name: zod.string(),
+      primaryAvailable: zod.boolean(),
+      secondaryAvailable: zod.boolean(),
+    }),
+  ),
+});
+
 export const RegisterSchoolBody = zod.object({
   fullName: zod.string().trim().min(2).max(255),
   email: zod.string().trim().email().max(255),
   password: zod.string().min(12).max(128),
-  establishmentName: zod.string().trim().min(3).max(500),
+  establishmentId: zod.string().uuid(),
   drenaId: zod.string().uuid(),
   cycle: zod.enum(["primaire", "secondaire"]),
 });
@@ -26,6 +42,15 @@ export const RegisterSchoolResponse = zod.object({
   message: zod.string(),
   matched: zod.boolean(),
   drenaName: zod.string(),
+  establishmentName: zod.string(),
+});
+
+export const LinkSchoolRegistrationParams = zod.object({
+  id: zod.string().uuid(),
+});
+
+export const LinkSchoolRegistrationBody = zod.object({
+  establishmentId: zod.string().uuid(),
 });
 
 export const ListSchoolRegistrationsQueryParams = zod.object({

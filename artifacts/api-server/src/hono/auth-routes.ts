@@ -124,7 +124,7 @@ export function registerAuthRoutes(
       email: body.email,
       fullName: body.fullName,
       password: body.password,
-      establishmentName: body.establishmentName,
+      establishmentId: body.establishmentId,
       drenaId: body.drenaId,
       cycle: body.cycle,
     });
@@ -135,9 +135,8 @@ export function registerAuthRoutes(
       RegisterSchoolResponse.parse({
         matched: result.matched,
         drenaName: result.drenaName,
-        message: result.matched
-          ? `Inscription transmise pour ${result.drenaName}. La DVS activera le compte après vérification.`
-          : `Inscription transmise pour ${result.drenaName}. La DVS rattachera l’établissement puis activera le compte.`,
+        establishmentName: result.establishmentName,
+        message: `Inscription transmise pour ${result.establishmentName} (${result.drenaName}). La DVS activera le compte après vérification.`,
       }),
       201,
     );

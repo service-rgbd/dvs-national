@@ -4,6 +4,8 @@ import {
   CreateAdminUserResponse,
   ListAdminUsersQueryParams,
   ListAdminUsersResponse,
+  LinkSchoolRegistrationBody,
+  LinkSchoolRegistrationParams,
   ListSchoolRegistrationsQueryParams,
   ListSchoolRegistrationsResponse,
   UpdateAdminUserBody,
@@ -20,7 +22,7 @@ import {
   updateAdminUser,
 } from "../repositories/admin-users";
 import { listAdminDecisions } from "../repositories/admin-decisions";
-import { listSchoolRegistrations } from "../repositories/school-registrations";
+import { linkSchoolRegistration, listSchoolRegistrations } from "../repositories/school-registrations";
 import { getUserScope, isNationalRole } from "../repositories/user-scope";
 
 const router: IRouter = Router();
@@ -83,6 +85,22 @@ router.get(
           pagination: result.pagination,
         }),
       );
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.post(
+  "/app/admin/school-registrations/:id/link",
+  requireAuth,
+  requireRole("dvs_director", "dvs_staff"),
+  async (req, res, next) => {
+    try {
+      const params = LinkSchoolRegistrationParams.parse(req.params);
+      const body = LinkSchoolRegistrationBody.parse(req.body);
+      const result = await linkSchoolRegistration(params.id, body.establishmentId);
+      res.json(result);
     } catch (error) {
       next(error);
     }

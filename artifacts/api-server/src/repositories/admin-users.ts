@@ -5,6 +5,7 @@ import { db, drena, establishments, regions, roles, sessions, userRoles, users }
 import { badRequest, notFound } from "../lib/errors";
 import type { AuthenticatedUser } from "./auth";
 import { findUserByEmail, hashPassword } from "./auth";
+import { claimOfficialEstablishment } from "./school-registrations";
 
 const SCHOOL_HEAD_ROLES = new Set(["school_head_primary", "school_head_secondary"]);
 const DIRECTORY_ROLES = ["dvs_director", "dvs_staff", "drena_manager"] as const;
@@ -184,6 +185,12 @@ export async function createAdminUser(
     throw badRequest("Établissement introuvable.");
   }
 
+  await claimOfficialEstablishment({
+    establishmentId: establishment.id,
+    drenaId: establishment.drenaId,
+    cycle: input.roleCode === "school_head_secondary" ? "secondaire" : "primaire",
+  });
+
   const cycle = establishment.authorizedCycle ?? "";
   const hasPrimary = cycle.includes("1");
   const hasSecondary = cycle.includes("2");
@@ -300,6 +307,16 @@ export async function updateAdminUser(
 ): Promise<AdminUserSummary> {
   const existing = await getAdminUserById(userId);
   if (!existing) throw notFound("Compte introuvable.");
+
+  if (
+    input.status === "active" &&
+    SCHOOL_HEAD_ROLES.has(existing.roleCode) &&
+    !existing.establishmentId
+  ) {
+    throw badRequest(
+      "Rattachez ce compte à un établissement du référentiel avant de l’activer.",
+    );
+  }
 
   await db
     .update(users)

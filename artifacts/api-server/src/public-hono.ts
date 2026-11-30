@@ -19,6 +19,8 @@ import {
   ListPublicPartnerPromotionsQueryParams,
   ListPublicPartnerPromotionsResponse,
   GetPublicStatisticsResponse,
+  ListDrenaEstablishmentsParams,
+  ListDrenaEstablishmentsResponse,
   ListPublicDrenaResponse,
 } from "@workspace/api-zod";
 
@@ -49,6 +51,7 @@ import {
   listPublicMediaPublications,
 } from "./repositories/media-publications";
 import { listPublicDrena } from "./repositories/directorates";
+import { listOfficialEstablishments } from "./repositories/school-registrations";
 import {
   listPublicPartnerPromotions,
   type PartnerPromotionPlacement,
@@ -83,6 +86,12 @@ app.get("/api/healthz", (c) =>
 app.get("/api/drena", async (c) => {
   const data = await listPublicDrena();
   return c.json(ListPublicDrenaResponse.parse({ data }));
+});
+
+app.get("/api/drena/:id/establishments", async (c) => {
+  const params = ListDrenaEstablishmentsParams.parse({ id: c.req.param("id") });
+  const data = await listOfficialEstablishments(params.id);
+  return c.json(ListDrenaEstablishmentsResponse.parse({ data }));
 });
 
 app.get("/api/establishments", async (c) => {
