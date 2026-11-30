@@ -4,6 +4,7 @@ import {
   db,
   drena,
   establishments,
+  localities,
   roles,
   schoolRegistrations,
   userRoles,
@@ -32,6 +33,107 @@ export type SchoolRegistrationSummary = {
 };
 
 const SCHOOL_HEAD_ROLE_CODES = ["school_head_primary", "school_head_secondary"] as const;
+
+function normalizeName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase("fr")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Crée la fiche dans le référentiel de la DREN, ou rattache le compte si le nom existe déjà. */
+export async function enrollSchoolEstablishment(input: {
+  name: string;
+  drenaId: string;
+  regionId: string;
+  cycle: SchoolCycle;
+  exceptUserId?: string;
+}) {
+  const name = input.name.trim();
+  const needle = normalizeName(name);
+  const official = await db
+    .select({
+      id: establishments.id,
+      name: establishments.name,
+    })
+    .from(establishments)
+    .where(and(eq(establishments.drenaId, input.drenaId), eq(establishments.status, "active")));
+
+  const already = official.find((row) => normalizeName(row.name) === needle);
+  if (already) {
+    return claimOfficialEstablishment({
+      establishmentId: already.id,
+      drenaId: input.drenaId,
+      cycle: input.cycle,
+      exceptUserId: input.exceptUserId,
+    });
+  }
+
+  const places = await db
+    .select({ id: localities.id, name: localities.name })
+    .from(localities)
+    .where(eq(localities.drenaId, input.drenaId));
+
+  const locality = places
+    .map((place) => ({ place, key: normalizeName(place.name) }))
+    .filter((item) => item.key.length >= 4 && needle.includes(item.key))
+    .sort((left, right) => right.key.length - left.key.length)[0]?.place;
+
+  const fallback = places[0];
+  const chosen = locality ?? fallback;
+  if (!chosen) {
+    throw badRequest("Aucune localité n’est rattachée à cette DREN.");
+  }
+
+  const usedCodes = new Set(official.map(() => ""));
+  const codeRows = await db
+    .select({ code: establishments.establishmentCode })
+    .from(establishments)
+    .where(eq(establishments.drenaId, input.drenaId));
+  for (const row of codeRows) usedCodes.add(row.code);
+
+  let establishmentCode = "";
+  for (let number = 900001; number <= 909999; number += 1) {
+    const candidate = String(number);
+    if (!usedCodes.has(candidate)) {
+      establishmentCode = candidate;
+      break;
+    }
+  }
+  if (!establishmentCode) {
+    throw badRequest("Impossible d’attribuer un code à cet établissement.");
+  }
+
+  const cycleValue = input.cycle === "secondaire" ? "2" : "1";
+  const [created] = await db
+    .insert(establishments)
+    .values({
+      regionId: input.regionId,
+      drenaId: input.drenaId,
+      localityId: chosen.id,
+      establishmentCode,
+      name,
+      authorizedCycle: cycleValue,
+      recognizedCycle: cycleValue,
+      status: "active",
+      portalActivityAuthorized: false,
+      sourceFile: "inscription-ecole",
+    })
+    .returning({
+      id: establishments.id,
+      name: establishments.name,
+      drenaId: establishments.drenaId,
+      regionId: establishments.regionId,
+    });
+
+  if (!created) {
+    throw badRequest("Impossible d’ajouter l’établissement au référentiel.");
+  }
+
+  return created;
+}
 
 function cycleMatchesEstablishment(cycle: SchoolCycle, authorizedCycle: string | null): boolean {
   const value = authorizedCycle ?? "";
@@ -140,7 +242,7 @@ export async function registerSchool(input: {
   email: string;
   fullName: string;
   password: string;
-  establishmentId: string;
+  establishmentName: string;
   drenaId: string;
   cycle: SchoolCycle;
 }): Promise<{ matched: boolean; drenaName: string; establishmentName: string }> {
@@ -178,9 +280,10 @@ export async function registerSchool(input: {
     throw badRequest("Rôle établissement introuvable. Contactez la DVS.");
   }
 
-  const establishment = await claimOfficialEstablishment({
-    establishmentId: input.establishmentId,
+  const establishment = await enrollSchoolEstablishment({
+    name: input.establishmentName,
     drenaId: directorate.id,
+    regionId: directorate.regionId,
     cycle: input.cycle,
   });
   const passwordHash = await hashPassword(input.password);

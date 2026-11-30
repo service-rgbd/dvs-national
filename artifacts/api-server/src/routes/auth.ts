@@ -128,7 +128,7 @@ router.post("/auth/register-school", async (req, res, next) => {
       email: body.email,
       fullName: body.fullName,
       password: body.password,
-      establishmentId: body.establishmentId,
+      establishmentName: body.establishmentName,
       drenaId: body.drenaId,
       cycle: body.cycle,
     });
@@ -138,7 +138,7 @@ router.post("/auth/register-school", async (req, res, next) => {
       matched: result.matched,
       drenaName: result.drenaName,
       establishmentName: result.establishmentName,
-      message: `Inscription transmise pour ${result.establishmentName} (${result.drenaName}). La DVS activera le compte après vérification.`,
+      message: `${result.establishmentName} est rattaché à ${result.drenaName} et figure dans l’annuaire. La DVS activera le compte après vérification.`,
     });
     res.status(201).json(payload);
   } catch (error) {

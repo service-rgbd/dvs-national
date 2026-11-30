@@ -124,7 +124,7 @@ export function registerAuthRoutes(
       email: body.email,
       fullName: body.fullName,
       password: body.password,
-      establishmentId: body.establishmentId,
+      establishmentName: body.establishmentName,
       drenaId: body.drenaId,
       cycle: body.cycle,
     });
@@ -136,7 +136,7 @@ export function registerAuthRoutes(
         matched: result.matched,
         drenaName: result.drenaName,
         establishmentName: result.establishmentName,
-        message: `Inscription transmise pour ${result.establishmentName} (${result.drenaName}). La DVS activera le compte après vérification.`,
+        message: `${result.establishmentName} est rattaché à ${result.drenaName} et figure dans l’annuaire. La DVS activera le compte après vérification.`,
       }),
       201,
     );

@@ -91,7 +91,7 @@ export type RegisterSchoolBody = {
   fullName: string;
   email: string;
   password: string;
-  establishmentId: string;
+  establishmentName: string;
   drenaId: string;
   cycle: 'primaire' | 'secondaire';
 };

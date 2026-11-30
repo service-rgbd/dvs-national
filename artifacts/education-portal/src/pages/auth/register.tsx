@@ -7,12 +7,7 @@ import { publicPortalUrl } from '@/config/agents-portal';
 import { institution } from '@/config/institution';
 import { appRoutes, publicRoutes } from '@/content/routes';
 import { usePageSeo } from '@/hooks/use-page-seo';
-import {
-  ApiError,
-  useListDrenaEstablishments,
-  useListPublicDrena,
-  useRegisterSchool,
-} from '@workspace/api-client-react';
+import { ApiError, useListPublicDrena, useRegisterSchool } from '@workspace/api-client-react';
 
 import './login.css';
 
@@ -22,8 +17,7 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [establishmentId, setEstablishmentId] = useState('');
-  const [establishmentSearch, setEstablishmentSearch] = useState('');
+  const [establishmentName, setEstablishmentName] = useState('');
   const [drenaId, setDrenaId] = useState('');
   const [cycle, setCycle] = useState<'primaire' | 'secondaire'>('primaire');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -32,26 +26,15 @@ export default function RegisterPage() {
   usePageSeo({
     title: 'Inscription établissement — PNIGVS',
     description:
-      'Les écoles choisissent leur établissement dans le référentiel officiel, puis leur DREN. La DVS active le compte.',
+      'L’école rejoint le référentiel de sa DREN. La DVS active ensuite le compte.',
   });
 
   const drenaQuery = useListPublicDrena();
-  const establishmentsQuery = useListDrenaEstablishments(drenaId);
   const drenaList = drenaQuery.data?.data ?? [];
   const selectedDrena = useMemo(
     () => drenaList.find((item) => item.id === drenaId) ?? null,
     [drenaList, drenaId],
   );
-  const establishmentOptions = useMemo(() => {
-    const needle = establishmentSearch.trim().toLocaleLowerCase('fr');
-    return (establishmentsQuery.data?.data ?? []).filter((item) => {
-      const available = cycle === 'secondaire' ? item.secondaryAvailable : item.primaryAvailable;
-      if (!available) return false;
-      if (!needle) return true;
-      return `${item.name} ${item.code}`.toLocaleLowerCase('fr').includes(needle);
-    });
-  }, [establishmentsQuery.data?.data, establishmentSearch, cycle]);
-
   const register = useRegisterSchool({
     mutation: {
       onSuccess: (payload) => {
@@ -82,7 +65,7 @@ export default function RegisterPage() {
         fullName: fullName.trim(),
         email: email.trim(),
         password,
-        establishmentId,
+        establishmentName: establishmentName.trim(),
         drenaId,
         cycle,
       },
@@ -117,8 +100,8 @@ export default function RegisterPage() {
             <p className="eyebrow">{institution.platform.name}</p>
             <h1>Inscription des établissements</h1>
             <p>
-              Choisissez l’établissement dans le référentiel officiel de sa DREN. Les écoles
-              s’inscrivent au fur et à mesure. La DVS vérifie ensuite le compte.
+              L’école est créée dans le référentiel de sa DREN, avec les établissements déjà
+              recensés. Les inscriptions se font au fur et à mesure.
             </p>
           </div>
         </aside>
@@ -144,38 +127,17 @@ export default function RegisterPage() {
             ) : (
               <form className="login-screen-form" onSubmit={handleSubmit} noValidate>
                 <div className="login-screen-field">
-                  <label htmlFor="register-school-search">Établissement du référentiel</label>
+                  <label htmlFor="register-school-name">Nom de l’établissement</label>
                   <input
-                    id="register-school-search"
-                    name="establishmentSearch"
-                    value={establishmentSearch}
-                    onChange={(event) => setEstablishmentSearch(event.target.value)}
-                    disabled={register.isPending || !drenaId}
-                    placeholder={drenaId ? 'Rechercher un établissement officiel' : 'Choisissez d’abord une DREN'}
-                  />
-                  <select
-                    id="register-school"
-                    name="establishmentId"
+                    id="register-school-name"
+                    name="establishmentName"
                     required
-                    value={establishmentId}
-                    onChange={(event) => setEstablishmentId(event.target.value)}
-                    disabled={register.isPending || !drenaId || establishmentsQuery.isLoading}
-                  >
-                    <option value="">
-                      {!drenaId
-                        ? 'Choisissez une DREN'
-                        : establishmentsQuery.isLoading
-                          ? 'Chargement des établissements…'
-                          : establishmentOptions.length === 0
-                            ? 'Aucun établissement disponible pour ce cycle'
-                            : 'Sélectionnez votre établissement'}
-                    </option>
-                    {establishmentOptions.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} · {item.code}
-                      </option>
-                    ))}
-                  </select>
+                    minLength={3}
+                    value={establishmentName}
+                    onChange={(event) => setEstablishmentName(event.target.value)}
+                    disabled={register.isPending}
+                    placeholder="Ex. Collège Saint-Marie de Angré"
+                  />
                 </div>
 
                 <fieldset className="login-screen-drena" disabled={register.isPending || drenaQuery.isLoading}>
@@ -197,11 +159,7 @@ export default function RegisterPage() {
                               value={item.id}
                               required={index === 0}
                               checked={drenaId === item.id}
-                              onChange={() => {
-                                setDrenaId(item.id);
-                                setEstablishmentId('');
-                                setEstablishmentSearch('');
-                              }}
+                              onChange={() => setDrenaId(item.id)}
                             />
                             <span className="login-screen-drena-num" aria-hidden="true">
                               {number}
@@ -236,10 +194,7 @@ export default function RegisterPage() {
                       name="cycle"
                       value="primaire"
                       checked={cycle === 'primaire'}
-                      onChange={() => {
-                        setCycle('primaire');
-                        setEstablishmentId('');
-                      }}
+                      onChange={() => setCycle('primaire')}
                       disabled={register.isPending}
                     />
                     Primaire
@@ -250,10 +205,7 @@ export default function RegisterPage() {
                       name="cycle"
                       value="secondaire"
                       checked={cycle === 'secondaire'}
-                      onChange={() => {
-                        setCycle('secondaire');
-                        setEstablishmentId('');
-                      }}
+                      onChange={() => setCycle('secondaire')}
                       disabled={register.isPending}
                     />
                     Secondaire
@@ -321,7 +273,7 @@ export default function RegisterPage() {
                 <button
                   type="submit"
                   className="login-screen-submit"
-                  disabled={register.isPending || !drenaId || !establishmentId}
+                  disabled={register.isPending || !drenaId || establishmentName.trim().length < 3}
                 >
                   {register.isPending ? (
                     <>

@@ -33,7 +33,7 @@ export const RegisterSchoolBody = zod.object({
   fullName: zod.string().trim().min(2).max(255),
   email: zod.string().trim().email().max(255),
   password: zod.string().min(12).max(128),
-  establishmentId: zod.string().uuid(),
+  establishmentName: zod.string().trim().min(3).max(500),
   drenaId: zod.string().uuid(),
   cycle: zod.enum(["primaire", "secondaire"]),
 });
