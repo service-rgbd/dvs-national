@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { IS_PRODUCTION } from "../config/auth";
+import { notFound, storageNotConfigured } from "./errors";
 import { deleteR2Object, getR2Config, getR2Object, putR2Object } from "./r2-storage";
 
 const UPLOAD_DIR = path.resolve(process.cwd(), "uploads");
@@ -70,7 +72,12 @@ export async function saveBinaryFile(
   const extension = safeExtension(fileName);
   const storageKey = `${R2_PREFIX}/${Date.now()}-${randomUUID()}${extension}`;
 
-  if (getR2Config()) {
+  const r2 = getR2Config();
+  if (IS_PRODUCTION && !r2) {
+    throw storageNotConfigured();
+  }
+
+  if (r2) {
     await putR2Object(storageKey, buffer, contentTypeFor(extension));
     return { storageKey, sizeBytes: buffer.byteLength };
   }
@@ -81,14 +88,43 @@ export async function saveBinaryFile(
   return { storageKey: localName, sizeBytes: buffer.byteLength };
 }
 
+function isEnoent(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code: string }).code === "ENOENT"
+  );
+}
+
 export async function readBinaryFile(storageKey: string): Promise<Buffer> {
   assertStorageKey(storageKey);
 
-  if (getR2Config() && storageKey.startsWith(`${R2_PREFIX}/`)) {
-    return getR2Object(storageKey);
+  const usesR2Key = storageKey.startsWith(`${R2_PREFIX}/`);
+  const r2 = getR2Config();
+
+  if (usesR2Key) {
+    if (!r2) {
+      throw storageNotConfigured();
+    }
+    try {
+      return await getR2Object(storageKey);
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("introuvable")) {
+        throw notFound("Fichier introuvable dans le stockage.");
+      }
+      throw error;
+    }
   }
 
-  return readFile(path.join(UPLOAD_DIR, path.basename(storageKey)));
+  try {
+    return await readFile(path.join(UPLOAD_DIR, path.basename(storageKey)));
+  } catch (error) {
+    if (isEnoent(error)) {
+      throw notFound("Fichier introuvable.");
+    }
+    throw error;
+  }
 }
 
 export async function removeBinaryFile(storageKey: string): Promise<void> {

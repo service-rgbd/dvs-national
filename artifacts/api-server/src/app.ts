@@ -5,7 +5,7 @@ import pinoHttp from "pino-http";
 import router from "./routes";
 import { errorHandler } from "./middleware/error-handler";
 import { loadAuthSession } from "./middleware/auth";
-import { getCorsOrigin } from "./lib/auth-cookies";
+import { isAllowedCorsOrigin } from "./lib/auth-cookies";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
@@ -33,7 +33,9 @@ app.use(
 );
 app.use(
   cors({
-    origin: getCorsOrigin(),
+    origin(origin, callback) {
+      callback(null, isAllowedCorsOrigin(origin));
+    },
     credentials: true,
   }),
 );

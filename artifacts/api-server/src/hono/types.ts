@@ -5,6 +5,12 @@ export type WorkerEnv = {
   CORS_ORIGIN?: string;
   NODE_ENV?: string;
   PNIGVS_SESSION_COOKIE?: string;
+  R2_ACCOUNT_ID?: string;
+  R2_ACCESS_KEY_ID?: string;
+  R2_SECRET_ACCESS_KEY?: string;
+  R2_BUCKET_NAME?: string;
+  R2_PUBLIC_BASE_URL?: string;
+  PNIGVS_SESSION_COOKIE_DOMAIN?: string;
 };
 
 export type AuthVariables = {

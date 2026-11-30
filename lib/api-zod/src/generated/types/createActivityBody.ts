@@ -8,8 +8,9 @@
 
 export interface CreateActivityBody {
   establishmentId?: string;
-  /** @maxLength 64 */
-  type: string;
+  rubrics?: string[];
+  /** @maxLength 512 */
+  type?: string;
   /** @maxLength 500 */
   title: string;
   /** @maxLength 5000 */

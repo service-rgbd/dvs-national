@@ -1,4 +1,4 @@
-import { and, count, desc, eq, like, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, like, or, type SQL } from "drizzle-orm";
 
 import {
   activities,
@@ -11,6 +11,7 @@ import {
 } from "@workspace/db";
 
 import { badRequest, forbidden, notFound } from "../lib/errors";
+import { buildPublicObjectUrl } from "../lib/r2-storage";
 import {
   findMediaTransition,
   MAX_FILES_PER_PUBLICATION,
@@ -47,10 +48,13 @@ export type MediaPublicationHistoryEntry = {
 
 export type SchoolLevel = "primaire" | "secondaire" | "mixte";
 
+export type MediaAlbumPhase = "before" | "after";
+
 export type MediaPublicationSummary = {
   id: string;
   status: MediaPublicationStatus;
   title: string;
+  albumPhase: MediaAlbumPhase;
   description: string | null;
   decisionReason: string | null;
   establishmentId: string;
@@ -109,13 +113,21 @@ const INCIDENT_REPORT_ROLES = [
 ] as const;
 
 const INCIDENT_REPORT_STATUSES = new Set<MediaPublicationStatus>([
+  "draft",
   "submitted",
   "under_review",
   "approved",
   "published",
 ]);
 
-function buildMediaFileDownloadUrl(fileId: string): string {
+function buildMediaFileDownloadUrl(
+  fileId: string,
+  options?: { publicationStatus?: MediaPublicationStatus; storageKey?: string },
+): string {
+  if (options?.publicationStatus === "published" && options.storageKey) {
+    const cdnUrl = buildPublicObjectUrl(options.storageKey);
+    if (cdnUrl) return cdnUrl;
+  }
   return `/api/media-publications/files/${fileId}/download`;
 }
 
@@ -152,8 +164,20 @@ function getAllowedActions(
   return actions;
 }
 
-async function assertApprovedActivity(user: AuthenticatedUser, activityId: string) {
+async function assertActivityEligibleForMedia(user: AuthenticatedUser, activityId: string) {
   const activity = await getActivityById(user, activityId);
+
+  const [estRow] = await db
+    .select({ portalActivityAuthorized: establishments.portalActivityAuthorized })
+    .from(establishments)
+    .where(eq(establishments.id, activity.establishmentId))
+    .limit(1);
+
+  if (!estRow?.portalActivityAuthorized) {
+    throw badRequest(
+      "L'établissement n'est pas autorisé à déposer des photos pour cette activité. Contactez la DVS.",
+    );
+  }
 
   const [approvedRequest] = await db
     .select({ id: requests.id })
@@ -161,13 +185,7 @@ async function assertApprovedActivity(user: AuthenticatedUser, activityId: strin
     .where(and(eq(requests.activityId, activityId), eq(requests.status, "approved")))
     .limit(1);
 
-  if (!approvedRequest) {
-    throw badRequest(
-      "Aucune demande d'autorisation validée n'existe pour cette activité. Publiez d'abord la sortie.",
-    );
-  }
-
-  return { activity, requestId: approvedRequest.id };
+  return { activity, requestId: approvedRequest?.id ?? null };
 }
 
 function normalizeMimeType(fileName: string, mimeType: string): string {
@@ -224,7 +242,10 @@ function validateFileInput(file: CreateMediaFileInput, buffer: Buffer) {
   }
 }
 
-async function loadPublicationFiles(publicationId: string): Promise<MediaFileSummary[]> {
+async function loadPublicationFiles(
+  publicationId: string,
+  publicationStatus: MediaPublicationStatus,
+): Promise<MediaFileSummary[]> {
   const rows = await db
     .select()
     .from(mediaPublicationFiles)
@@ -238,7 +259,10 @@ async function loadPublicationFiles(publicationId: string): Promise<MediaFileSum
     mimeType: row.mimeType,
     sizeBytes: row.sizeBytes,
     caption: row.caption,
-    downloadUrl: buildMediaFileDownloadUrl(row.id),
+    downloadUrl: buildMediaFileDownloadUrl(row.id, {
+      publicationStatus,
+      storageKey: row.storageKey,
+    }),
   }));
 }
 
@@ -281,16 +305,20 @@ async function mapSummary(row: {
     .select({
       mediaType: mediaPublicationFiles.mediaType,
       id: mediaPublicationFiles.id,
+      storageKey: mediaPublicationFiles.storageKey,
     })
     .from(mediaPublicationFiles)
     .where(eq(mediaPublicationFiles.publicationId, row.publication.id))
     .orderBy(mediaPublicationFiles.sortOrder)
     .limit(1);
 
+  const publicationStatus = row.publication.status as MediaPublicationStatus;
+
   return {
     id: row.publication.id,
-    status: row.publication.status as MediaPublicationStatus,
+    status: publicationStatus,
     title: row.publication.title,
+    albumPhase: (row.publication.albumPhase === "before" ? "before" : "after") as MediaAlbumPhase,
     description: row.publication.description,
     decisionReason: row.publication.decisionReason,
     establishmentId: row.publication.establishmentId,
@@ -302,7 +330,12 @@ async function mapSummary(row: {
     requestId: row.publication.requestId,
     fileCount: Number(fileStats?.total ?? 0),
     coverMediaType: (firstFile?.mediaType as "photo" | "video" | undefined) ?? null,
-    coverDownloadUrl: firstFile ? buildMediaFileDownloadUrl(firstFile.id) : null,
+    coverDownloadUrl: firstFile
+      ? buildMediaFileDownloadUrl(firstFile.id, {
+          publicationStatus,
+          storageKey: firstFile.storageKey,
+        })
+      : null,
     submittedAt: row.publication.submittedAt,
     approvedAt: row.publication.approvedAt,
     publishedAt: row.publication.publishedAt,
@@ -369,6 +402,10 @@ export async function listMediaPublications(
   };
 }
 
+function publicationSearchTerm(value: string): string {
+  return `%${value.trim()}%`;
+}
+
 export async function listPublicMediaPublications(input: {
   page: number;
   pageSize: number;
@@ -376,6 +413,7 @@ export async function listPublicMediaPublications(input: {
   activityType?: string;
   schoolLevel?: "primaire" | "secondaire";
   establishmentId?: string;
+  search?: string;
 }) {
   const offset = (input.page - 1) * input.pageSize;
   const conditions: SQL[] = [eq(mediaPublications.status, "published")];
@@ -389,6 +427,17 @@ export async function listPublicMediaPublications(input: {
   }
   if (input.schoolLevel) {
     conditions.push(buildSchoolLevelCondition(input.schoolLevel));
+  }
+
+  if (input.search?.trim()) {
+    const term = publicationSearchTerm(input.search);
+    conditions.push(
+      or(
+        ilike(mediaPublications.title, term),
+        ilike(activities.title, term),
+        ilike(establishments.name, term),
+      )!,
+    );
   }
 
   const whereClause = and(...conditions);
@@ -450,7 +499,10 @@ export async function getMediaPublicationById(
     .orderBy(desc(mediaPublicationStatusHistory.createdAt));
 
   const summary = await mapSummary(row);
-  const files = await loadPublicationFiles(publicationId);
+  const files = await loadPublicationFiles(
+    publicationId,
+    row.publication.status as MediaPublicationStatus,
+  );
 
   return {
     ...summary,
@@ -476,6 +528,7 @@ export async function createMediaPublication(
   user: AuthenticatedUser,
   input: {
     activityId: string;
+    albumPhase?: MediaAlbumPhase;
     title: string;
     description?: string;
     files: CreateMediaFileInput[];
@@ -502,7 +555,8 @@ export async function createMediaPublication(
     throw badRequest(`Maximum ${MAX_FILES_PER_PUBLICATION} fichiers par dossier.`);
   }
 
-  const { activity, requestId } = await assertApprovedActivity(user, input.activityId);
+  const albumPhase = input.albumPhase === "before" ? "before" : "after";
+  const { activity, requestId } = await assertActivityEligibleForMedia(user, input.activityId);
 
   const [created] = await db
     .insert(mediaPublications)
@@ -510,6 +564,7 @@ export async function createMediaPublication(
       establishmentId: activity.establishmentId,
       activityId: activity.id,
       requestId,
+      albumPhase,
       title: input.title.trim(),
       description: input.description?.trim() || null,
       status: "draft",
@@ -645,7 +700,7 @@ export async function reportMediaPublicationIncident(
   const currentStatus = row.publication.status as MediaPublicationStatus;
   if (!INCIDENT_REPORT_STATUSES.has(currentStatus)) {
     throw badRequest(
-      "Un incident ne peut être signalé que pour une sortie soumise, en cours de validation ou publiée.",
+      "Un incident ne peut être signalé que pour une sortie en cours ou déjà instruite.",
     );
   }
 
@@ -683,6 +738,55 @@ export async function reportMediaPublicationIncident(
   return getMediaPublicationById(user, publicationId);
 }
 
+export async function reportActivityIncident(
+  user: AuthenticatedUser,
+  activityId: string,
+  description: string,
+) {
+  const activity = await getActivityById(user, activityId);
+  const scope = await getUserScope(user);
+  const canReport =
+    isNationalRole(scope.roleCodes) ||
+    INCIDENT_REPORT_ROLES.some((role) => scope.roleCodes.includes(role));
+
+  if (!canReport) {
+    throw forbidden("Seuls les établissements peuvent signaler un incident de sortie.");
+  }
+
+  const existing = await db
+    .select()
+    .from(mediaPublications)
+    .where(eq(mediaPublications.activityId, activityId))
+    .orderBy(desc(mediaPublications.updatedAt));
+
+  if (existing.some((item) => item.incidentReported)) {
+    throw badRequest("Un incident a déjà été signalé pour cette sortie.");
+  }
+
+  const reportable = existing.find((item) =>
+    INCIDENT_REPORT_STATUSES.has(item.status as MediaPublicationStatus),
+  );
+
+  let publicationId = reportable?.id;
+  if (!publicationId) {
+    const [created] = await db
+      .insert(mediaPublications)
+      .values({
+        establishmentId: activity.establishmentId,
+        activityId: activity.id,
+        title: `Incident — ${activity.title}`.slice(0, 500),
+        description: null,
+        status: "draft",
+        createdBy: user.id,
+      })
+      .returning();
+    if (!created) throw badRequest("Impossible d’ouvrir le signalement.");
+    publicationId = created.id;
+  }
+
+  return reportMediaPublicationIncident(user, publicationId, description);
+}
+
 export async function getPublicMediaPublicationById(publicationId: string) {
   const [row] = await db
     .select({
@@ -701,7 +805,7 @@ export async function getPublicMediaPublicationById(publicationId: string) {
   if (!row) throw notFound("Publication introuvable.");
 
   const summary = await mapSummary(row);
-  const files = await loadPublicationFiles(publicationId);
+  const files = await loadPublicationFiles(publicationId, "published");
 
   return {
     ...summary,

@@ -1,10 +1,23 @@
 import { deleteCookie, setCookie } from "hono/cookie";
 import type { Context } from "hono";
 
-import { isLoginRateLimited } from "../lib/auth-cookies";
+import { isLoginRateLimited, resetLoginRateLimit } from "../lib/auth-cookies";
 import { isProduction, sessionCookieName, type AuthVariables, type WorkerEnv } from "./types";
 
-export { isLoginRateLimited };
+function sessionCookieBase(env: WorkerEnv) {
+  const explicit = env.PNIGVS_SESSION_COOKIE_DOMAIN?.trim();
+  const domain =
+    explicit || (isProduction(env) ? ".voyagesdecouvertes-menaet.ci" : undefined);
+  return {
+    httpOnly: true,
+    secure: true,
+    sameSite: "Lax" as const,
+    path: "/",
+    ...(domain ? { domain } : {}),
+  };
+}
+
+export { isLoginRateLimited, resetLoginRateLimit };
 
 export function setSessionCookie(
   c: Context<{ Bindings: WorkerEnv; Variables: AuthVariables }>,
@@ -12,10 +25,8 @@ export function setSessionCookie(
   expiresAt: Date,
 ): void {
   setCookie(c, sessionCookieName(c.env), token, {
-    httpOnly: true,
+    ...sessionCookieBase(c.env),
     secure: isProduction(c.env),
-    sameSite: "Lax",
-    path: "/",
     expires: expiresAt,
   });
 }
@@ -24,10 +35,8 @@ export function clearSessionCookie(
   c: Context<{ Bindings: WorkerEnv; Variables: AuthVariables }>,
 ): void {
   deleteCookie(c, sessionCookieName(c.env), {
-    httpOnly: true,
+    ...sessionCookieBase(c.env),
     secure: isProduction(c.env),
-    sameSite: "Lax",
-    path: "/",
   });
 }
 

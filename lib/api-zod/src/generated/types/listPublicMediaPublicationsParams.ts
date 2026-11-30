@@ -13,6 +13,7 @@ import type { PageParamParameter } from './pageParamParameter';
 import type { PageSizeParamParameter } from './pageSizeParamParameter';
 import type { SchoolLevel } from './schoolLevel';
 import type { SchoolLevelParamParameter } from './schoolLevelParamParameter';
+import type { SearchParamParameter } from './searchParamParameter';
 
 export type ListPublicMediaPublicationsParams = {
 /**
@@ -38,4 +39,8 @@ schoolLevel?: SchoolLevelParamParameter;
  * Filtrer les publications d'un établissement (UUID)
  */
 establishmentId?: EstablishmentIdParamParameter;
+/**
+ * @maxLength 200
+ */
+search?: SearchParamParameter;
 };

@@ -1,6 +1,6 @@
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, max, or, sql } from "drizzle-orm";
 
-import { activities, db, establishments, requests } from "@workspace/db";
+import { activities, db, drena, establishments, requests, schoolRegistrations } from "@workspace/db";
 
 import type { AuthenticatedUser } from "./auth";
 import { getAppDashboard, type DashboardKpis } from "./dashboard";
@@ -12,16 +12,31 @@ export type BreakdownItem = {
   count: number;
 };
 
+export type ActivityParticipation = {
+  establishmentsWithActivity: number;
+  establishmentsActive: number;
+  percentage: number;
+};
+
 export type AppStatistics = {
   kpis: DashboardKpis;
+  participation: ActivityParticipation;
   requestsByStatus: BreakdownItem[];
   activitiesByType: BreakdownItem[];
+};
+
+export type PublicDrenaStatistic = {
+  id: string;
+  name: string;
+  establishmentsActive: number;
+  schoolRegistrations: number;
 };
 
 export type PublicStatistics = {
   establishments: number;
   establishmentsActive: number;
   updatedAt: Date;
+  byDrena: PublicDrenaStatistic[];
 };
 
 const REQUEST_STATUS_LABELS: Record<string, string> = {
@@ -95,17 +110,44 @@ async function countActivitiesByType(scope: UserScope): Promise<BreakdownItem[]>
   }));
 }
 
+async function countParticipation(scope: UserScope): Promise<ActivityParticipation> {
+  const scopeCondition = establishmentScopeCondition(scope);
+  const active = eq(establishments.status, "active");
+  const whereActive = scopeCondition ? and(scopeCondition, active) : active;
+
+  const [activeRow] = await db.select({ total: count() }).from(establishments).where(whereActive);
+
+  const [withActivityRow] = await db
+    .select({
+      total: sql<string>`count(distinct ${establishments.id})`,
+    })
+    .from(activities)
+    .innerJoin(establishments, eq(activities.establishmentId, establishments.id))
+    .where(whereActive);
+
+  const establishmentsActive = Number(activeRow?.total ?? 0);
+  const establishmentsWithActivity = Number(withActivityRow?.total ?? 0);
+  const percentage =
+    establishmentsActive === 0
+      ? 0
+      : Math.round((establishmentsWithActivity / establishmentsActive) * 1000) / 10;
+
+  return { establishmentsWithActivity, establishmentsActive, percentage };
+}
+
 export async function getAppStatistics(user: AuthenticatedUser): Promise<AppStatistics> {
   const dashboard = await getAppDashboard(user);
   const scope = await getUserScope(user);
 
-  const [requestsByStatus, activitiesByType] = await Promise.all([
+  const [requestsByStatus, activitiesByType, participation] = await Promise.all([
     countRequestsByStatus(scope),
     countActivitiesByType(scope),
+    countParticipation(scope),
   ]);
 
   return {
     kpis: dashboard.kpis,
+    participation,
     requestsByStatus,
     activitiesByType,
   };
@@ -118,10 +160,58 @@ export async function getPublicStatistics(): Promise<PublicStatistics> {
     .from(establishments)
     .where(eq(establishments.status, "active"));
 
+  const [adminRow] = await db
+    .select({ total: count() })
+    .from(establishments)
+    .where(
+      or(
+        sql`nullif(trim(${establishments.email}), '') is not null`,
+        sql`nullif(trim(${establishments.contacts}), '') is not null`,
+      ),
+    );
+  const [freshnessRow] = await db.select({ latest: max(establishments.updatedAt) }).from(establishments);
+
+  const drenaRows = await db
+    .select({
+      id: drena.id,
+      name: drena.name,
+      establishmentsActive: count(establishments.id),
+    })
+    .from(drena)
+    .leftJoin(
+      establishments,
+      and(eq(establishments.drenaId, drena.id), eq(establishments.status, "active")),
+    )
+    .groupBy(drena.id, drena.name)
+    .orderBy(drena.name);
+
+  let registrationCounts: { drenaId: string; total: number }[] = [];
+  try {
+    const rows = await db
+      .select({
+        drenaId: schoolRegistrations.drenaId,
+        total: count(),
+      })
+      .from(schoolRegistrations)
+      .groupBy(schoolRegistrations.drenaId);
+    registrationCounts = rows.map((row) => ({ drenaId: row.drenaId, total: Number(row.total) }));
+  } catch {
+    registrationCounts = [];
+  }
+
+  const registrationsByDrena = new Map(registrationCounts.map((row) => [row.drenaId, row.total]));
+
   return {
     establishments: Number(totalRow?.total ?? 0),
     establishmentsActive: Number(activeRow?.total ?? 0),
-    updatedAt: new Date(),
+    establishmentsWithAdministrativeData: Number(adminRow?.total ?? 0),
+    updatedAt: freshnessRow?.latest ?? new Date(),
+    byDrena: drenaRows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      establishmentsActive: Number(row.establishmentsActive ?? 0),
+      schoolRegistrations: registrationsByDrena.get(row.id) ?? 0,
+    })),
   };
 }
 
@@ -134,6 +224,7 @@ export async function getStatisticsSnapshot(user: AuthenticatedUser) {
     scope: profile.scopeLabel,
     primaryRole: profile.primaryRoleLabel,
     kpis: stats.kpis,
+    participation: stats.participation,
     requestsByStatus: stats.requestsByStatus,
     activitiesByType: stats.activitiesByType,
   };

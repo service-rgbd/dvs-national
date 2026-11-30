@@ -5,14 +5,17 @@ import {
   GetAppEstablishmentByIdResponse,
   ListAppEstablishmentsQueryParams,
   ListAppEstablishmentsResponse,
+  PatchAppEstablishmentPortalActivityBody,
+  PatchAppEstablishmentPortalActivityParams,
 } from "@workspace/api-zod";
 
 import { notFound } from "../lib/errors";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 import { getAppDashboard } from "../repositories/dashboard";
 import {
   getEstablishmentByIdForUser,
   listEstablishmentsForUser,
+  setEstablishmentPortalActivityAuthorized,
 } from "../repositories/establishments";
 
 const router: IRouter = Router();
@@ -37,6 +40,7 @@ router.get("/app/dashboard", requireAuth, async (req, res, next) => {
         drenaName: dashboard.profile.drenaName ?? null,
         drenaContactName: dashboard.profile.drenaContactName ?? null,
         drenaContactEmail: dashboard.profile.drenaContactEmail ?? null,
+        portalActivityAuthorized: dashboard.profile.portalActivityAuthorized ?? null,
       },
       kpis: dashboard.kpis,
     });
@@ -117,5 +121,34 @@ router.get("/app/establishments/:id", requireAuth, async (req, res, next) => {
     next(error);
   }
 });
+
+router.patch(
+  "/app/establishments/:id/portal-activity",
+  requireAuth,
+  requireRole("dvs_director", "dvs_staff"),
+  async (req, res, next) => {
+    try {
+      const params = PatchAppEstablishmentPortalActivityParams.parse(req.params);
+      const body = PatchAppEstablishmentPortalActivityBody.parse(req.body);
+      const establishment = await setEstablishmentPortalActivityAuthorized(
+        req.authUser!,
+        params.id,
+        body.authorized,
+      );
+
+      const payload = GetAppEstablishmentByIdResponse.parse({
+        ...establishment,
+        ddena: establishment.ddena ?? null,
+        department: establishment.department ?? null,
+        createdAt: establishment.createdAt.toISOString(),
+        updatedAt: establishment.updatedAt.toISOString(),
+      });
+
+      res.json(payload);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 export default router;

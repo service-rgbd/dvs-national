@@ -11,7 +11,7 @@ export const activities = pgTable(
     establishmentId: uuid('establishment_id')
       .notNull()
       .references(() => establishments.id, { onDelete: 'restrict' }),
-    type: varchar('type', { length: 64 }).notNull(),
+    type: text('type').notNull(),
     title: varchar('title', { length: 500 }).notNull(),
     description: text('description'),
     scheduledAt: timestamp('scheduled_at', { withTimezone: true }),

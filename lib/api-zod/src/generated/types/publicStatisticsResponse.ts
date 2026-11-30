@@ -11,5 +11,16 @@ export interface PublicStatisticsResponse {
   establishments: number;
   /** @minimum 0 */
   establishmentsActive: number;
+  /**
+     * Établissements avec au moins un contact ou courriel renseigné dans le référentiel.
+     * @minimum 0
+     */
+  establishmentsWithAdministrativeData: number;
   updatedAt: Date;
+  byDrena?: {
+    id: string;
+    name: string;
+    establishmentsActive: number;
+    schoolRegistrations: number;
+  }[];
 }

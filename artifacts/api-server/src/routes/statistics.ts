@@ -20,7 +20,9 @@ router.get("/statistics/public", async (_req, res, next) => {
     const payload = GetPublicStatisticsResponse.parse({
       establishments: stats.establishments,
       establishmentsActive: stats.establishmentsActive,
+      establishmentsWithAdministrativeData: stats.establishmentsWithAdministrativeData,
       updatedAt: stats.updatedAt.toISOString(),
+      byDrena: stats.byDrena,
     });
     res.json(payload);
   } catch (error) {
@@ -33,6 +35,7 @@ router.get("/app/statistics", requireAuth, requireRole("dvs_director", "dvs_staf
     const stats = await getAppStatistics(req.authUser!);
     const payload = GetAppStatisticsResponse.parse({
       kpis: stats.kpis,
+      participation: stats.participation,
       requestsByStatus: stats.requestsByStatus,
       activitiesByType: stats.activitiesByType,
     });

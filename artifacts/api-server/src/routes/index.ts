@@ -9,6 +9,7 @@ import notificationsRouter from "./notifications";
 import statisticsRouter from "./statistics";
 import documentsRouter from "./documents";
 import mediaPublicationsRouter from "./media-publications";
+import partnerPromotionsRouter from "./partner-promotions";
 import adminUsersRouter from "./admin-users";
 
 const router: IRouter = Router();
@@ -19,6 +20,7 @@ router.use(appRouter);
 router.use(statisticsRouter);
 router.use(documentsRouter);
 router.use(mediaPublicationsRouter);
+router.use(partnerPromotionsRouter);
 router.use(adminUsersRouter);
 router.use(activitiesRouter);
 router.use(requestsRouter);

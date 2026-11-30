@@ -562,7 +562,7 @@ export const ListActivitiesResponse = zod.object({
 /**
  * @summary Créer une activité scolaire
  */
-export const createActivityBodyTypeMax = 64;
+export const createActivityBodyTypeMax = 512;
 
 export const createActivityBodyTitleMax = 500;
 
@@ -574,11 +574,15 @@ export const createActivityBodyLocationMax = 500;
 
 export const CreateActivityBody = zod.object({
   "establishmentId": zod.string().uuid().optional(),
-  "type": zod.string().max(createActivityBodyTypeMax),
+  "rubrics": zod.array(zod.string().max(120)).min(2).max(3).optional(),
+  "type": zod.string().max(createActivityBodyTypeMax).optional(),
   "title": zod.string().max(createActivityBodyTitleMax),
   "description": zod.string().max(createActivityBodyDescriptionMax).optional(),
   "scheduledAt": zod.coerce.date().optional(),
   "location": zod.string().max(createActivityBodyLocationMax).optional()
+}).refine((body) => Boolean(body.type?.trim()) || (body.rubrics?.length ?? 0) >= 2, {
+  message: "Indiquez 2 ou 3 rubriques d'activité.",
+  path: ["rubrics"],
 })
 
 export const CreateActivityResponse = zod.object({
@@ -784,6 +788,8 @@ export const listPublicMediaPublicationsQueryPageSizeMax = 100;
 
 export const listPublicMediaPublicationsQueryActivityTypeMax = 64;
 
+export const listPublicMediaPublicationsQuerySearchMax = 200;
+
 
 
 export const ListPublicMediaPublicationsQueryParams = zod.object({
@@ -792,7 +798,8 @@ export const ListPublicMediaPublicationsQueryParams = zod.object({
   "mediaType": zod.enum(['photo', 'video']).optional(),
   "activityType": zod.coerce.string().max(listPublicMediaPublicationsQueryActivityTypeMax).optional().describe('Type d\'activité scolaire (sortie, compétition, etc.)'),
   "schoolLevel": zod.enum(['primaire', 'secondaire', 'mixte']).optional().describe('Niveau scolaire de l\'établissement (primaire ou secondaire)'),
-  "establishmentId": zod.string().uuid().optional().describe('Filtrer les publications d\'un établissement (UUID)')
+  "establishmentId": zod.string().uuid().optional().describe('Filtrer les publications d\'un établissement (UUID)'),
+  "search": zod.coerce.string().max(listPublicMediaPublicationsQuerySearchMax).optional()
 })
 
 export const listPublicMediaPublicationsResponseDataItemFileCountMin = 0;
@@ -1289,12 +1296,21 @@ export const getPublicStatisticsResponseEstablishmentsMin = 0;
 
 export const getPublicStatisticsResponseEstablishmentsActiveMin = 0;
 
+export const getPublicStatisticsResponseEstablishmentsWithAdministrativeDataMin = 0;
+
 
 
 export const GetPublicStatisticsResponse = zod.object({
   "establishments": zod.number().int().min(getPublicStatisticsResponseEstablishmentsMin),
   "establishmentsActive": zod.number().int().min(getPublicStatisticsResponseEstablishmentsActiveMin),
-  "updatedAt": zod.coerce.date()
+  "establishmentsWithAdministrativeData": zod.number().int().min(getPublicStatisticsResponseEstablishmentsWithAdministrativeDataMin).describe('Établissements avec au moins un contact ou courriel renseigné dans le référentiel.'),
+  "updatedAt": zod.coerce.date(),
+  "byDrena": zod.array(zod.object({
+    "id": zod.string().uuid(),
+    "name": zod.string(),
+    "establishmentsActive": zod.number().int(),
+    "schoolRegistrations": zod.number().int(),
+  })).optional(),
 })
 
 

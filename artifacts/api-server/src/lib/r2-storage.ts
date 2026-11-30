@@ -27,6 +27,15 @@ export function getR2Config(): R2Config | null {
   return { accountId, accessKeyId, secretAccessKey, bucket, publicBaseUrl };
 }
 
+/** URL CDN publique (bucket exposé) pour une clé `uploads/…`. */
+export function buildPublicObjectUrl(storageKey: string): string | null {
+  const config = getR2Config();
+  if (!config?.publicBaseUrl || !storageKey.startsWith("uploads/")) {
+    return null;
+  }
+  return `${config.publicBaseUrl}/${storageKey}`;
+}
+
 function sha256(value: string | Buffer): string {
   return createHash("sha256").update(value).digest("hex");
 }

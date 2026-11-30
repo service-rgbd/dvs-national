@@ -17,6 +17,15 @@ if (existsSync(node22Bin)) {
 
 const wranglerConfig = path.join(root, 'deploy/wrangler.api.toml');
 
+const WORKER_SECRETS = [
+  'DATABASE_URL',
+  'R2_ACCOUNT_ID',
+  'R2_ACCESS_KEY_ID',
+  'R2_SECRET_ACCESS_KEY',
+  'R2_BUCKET_NAME',
+  'R2_PUBLIC_BASE_URL',
+];
+
 function run(command, args, cwd = root, input) {
   const result = spawnSync(command, args, {
     cwd,
@@ -30,30 +39,54 @@ function run(command, args, cwd = root, input) {
   }
 }
 
-function readDatabaseUrl() {
+function readEnvValue(name) {
+  if (process.env[name]?.trim()) {
+    return process.env[name].trim().replace(/^['"]|['"]$/g, '');
+  }
   const envPath = path.join(root, '.env');
-  if (!existsSync(envPath)) {
-    console.error('Fichier .env introuvable (DATABASE_URL requis).');
-    process.exit(1);
-  }
-  const match = readFileSync(envPath, 'utf8').match(/^DATABASE_URL=(.+)$/m);
-  const value = match?.[1]?.trim().replace(/^['"]|['"]$/g, '');
-  if (!value) {
-    console.error('DATABASE_URL manquant dans .env');
-    process.exit(1);
-  }
-  return value;
+  if (!existsSync(envPath)) return '';
+  const match = readFileSync(envPath, 'utf8').match(new RegExp(`^${name}=(.+)$`, 'm'));
+  return match?.[1]?.trim().replace(/^['"]|['"]$/g, '') ?? '';
 }
 
-const databaseUrl = process.env.DATABASE_URL ?? readDatabaseUrl();
+const databaseUrl = readEnvValue('DATABASE_URL');
+if (!databaseUrl) {
+  console.error('DATABASE_URL manquant (.env ou variable d’environnement).');
+  process.exit(1);
+}
 
-console.log('\n→ Secret DATABASE_URL (Worker pnigvs-api)\n');
-run(
-  'pnpm',
-  ['exec', 'wrangler', 'secret', 'put', 'DATABASE_URL', `--config=${wranglerConfig}`],
-  root,
-  databaseUrl,
-);
+for (const secretName of WORKER_SECRETS) {
+  const value = readEnvValue(secretName);
+  if (!value) {
+    if (secretName === 'DATABASE_URL') {
+      console.error('DATABASE_URL manquant.');
+      process.exit(1);
+    }
+    if (secretName.startsWith('R2_')) {
+      continue;
+    }
+    continue;
+  }
+  console.log(`\n→ Secret ${secretName} (Worker pnigvs-api)\n`);
+  run(
+    'pnpm',
+    ['exec', 'wrangler', 'secret', 'put', secretName, `--config=${wranglerConfig}`],
+    root,
+    value,
+  );
+}
+
+const r2Ready =
+  readEnvValue('R2_ACCOUNT_ID') &&
+  readEnvValue('R2_ACCESS_KEY_ID') &&
+  readEnvValue('R2_SECRET_ACCESS_KEY') &&
+  readEnvValue('R2_BUCKET_NAME');
+
+if (!r2Ready) {
+  console.warn(
+    '\n⚠ R2 incomplet dans .env — les téléchargements médias/documents échoueront tant que R2 n’est pas configuré (Render + Worker).\n',
+  );
+}
 
 console.log('\n→ Déploiement Worker pnigvs-api\n');
 run('pnpm', ['exec', 'wrangler', 'deploy', `--config=${wranglerConfig}`]);

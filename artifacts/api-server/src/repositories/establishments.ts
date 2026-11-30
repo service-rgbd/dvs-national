@@ -19,6 +19,7 @@ import {
   regions,
 } from "@workspace/db";
 
+import { badRequest, forbidden, notFound } from "../lib/errors";
 import type { AuthenticatedUser } from "./auth";
 import { assertEstablishmentInScope } from "./establishment-access";
 import { getUserScope, isNationalRole, type UserScope } from "./user-scope";
@@ -65,6 +66,7 @@ export type EstablishmentSummary = {
   email: string | null;
   contacts: string | null;
   status: string;
+  portalActivityAuthorized: boolean;
   listNumber: number | null;
   region: EstablishmentGeoRef;
   drena: EstablishmentGeoRef;
@@ -219,6 +221,7 @@ function mapRow(row: {
     email: row.establishment.email,
     contacts: row.establishment.contacts,
     status: row.establishment.status,
+    portalActivityAuthorized: row.establishment.portalActivityAuthorized,
     listNumber: row.establishment.listNumber,
     region: {
       id: row.region.id,
@@ -353,4 +356,33 @@ export async function getEstablishmentByIdForUser(
   const scope = await getUserScope(user);
   await assertEstablishmentInScope(scope, establishment.id);
   return establishment;
+}
+
+export async function setEstablishmentPortalActivityAuthorized(
+  user: AuthenticatedUser,
+  establishmentId: string,
+  authorized: boolean,
+): Promise<EstablishmentDetail> {
+  const scope = await getUserScope(user);
+  if (!isNationalRole(scope.roleCodes)) {
+    throw forbidden("Seule la DVS peut modifier l'autorisation d'enregistrement d'activités.");
+  }
+
+  const existing = await getEstablishmentById(establishmentId);
+  if (!existing) throw notFound("Établissement introuvable.");
+
+  const [updated] = await db
+    .update(establishments)
+    .set({
+      portalActivityAuthorized: authorized,
+      updatedAt: new Date(),
+    })
+    .where(eq(establishments.id, establishmentId))
+    .returning();
+
+  if (!updated) throw badRequest("Mise à jour impossible.");
+
+  const detail = await getEstablishmentById(establishmentId);
+  if (!detail) throw notFound("Établissement introuvable.");
+  return detail;
 }

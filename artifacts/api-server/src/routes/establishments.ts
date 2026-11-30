@@ -4,15 +4,26 @@ import {
   GetEstablishmentByIdResponse,
   ListEstablishmentsQueryParams,
   ListEstablishmentsResponse,
+  ListPublicDrenaResponse,
 } from "@workspace/api-zod";
 
 import { notFound } from "../lib/errors";
+import { listPublicDrena } from "../repositories/directorates";
 import {
   getEstablishmentById,
   listEstablishments,
 } from "../repositories/establishments";
 
 const router: IRouter = Router();
+
+router.get("/drena", async (_req, res, next) => {
+  try {
+    const data = await listPublicDrena();
+    res.json(ListPublicDrenaResponse.parse({ data }));
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.get("/establishments", async (req, res, next) => {
   try {

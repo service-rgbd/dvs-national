@@ -36,6 +36,27 @@
       "when": 1787103000000,
       "tag": "0004_voyage_decouverte_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1787104000000,
+      "tag": "0005_simplified_outings",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1787105000000,
+      "tag": "0007_school_registrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1787106000000,
+      "tag": "0008_drena_abidjan_2_4",
+      "breakpoints": true
     }
   ]
 }

@@ -26,6 +26,18 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: CORS_ORIGIN
-        value: https://portail.voyagesdecouvertes-menaet.ci,https://pnigvs-agents.pages.dev,https://pnigvs-decouvrir.pages.dev,https://pnigvs-portail.pages.dev,http://localhost:26270
+        value: https://login-agent.voyagesdecouvertes-menaet.ci,https://dashboard.voyagesdecouvertes-menaet.ci,https://espace.voyagesdecouvertes-menaet.ci,https://pnigvs-agents.pages.dev,https://pnigvs-dashboard.pages.dev,https://pnigvs-decouvrir.pages.dev,https://pnigvs-portail.pages.dev,http://localhost:26270
+      - key: PNIGVS_SESSION_COOKIE_DOMAIN
+        value: .voyagesdecouvertes-menaet.ci
       - key: DATABASE_URL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
         sync: false

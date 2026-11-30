@@ -16,7 +16,10 @@ import {
   ListPublicDocumentsResponse,
   ListPublicMediaPublicationsQueryParams,
   ListPublicMediaPublicationsResponse,
+  ListPublicPartnerPromotionsQueryParams,
+  ListPublicPartnerPromotionsResponse,
   GetPublicStatisticsResponse,
+  ListPublicDrenaResponse,
 } from "@workspace/api-zod";
 
 import { setWorkerDatabaseUrl } from "@workspace/db";
@@ -24,6 +27,7 @@ import { setWorkerDatabaseUrl } from "@workspace/db";
 import { registerAuthenticatedRoutes } from "./hono/authenticated-routes";
 import { loadAuthSession } from "./hono/auth-middleware";
 import { registerAuthRoutes } from "./hono/auth-routes";
+import { applyWorkerRuntimeEnv } from "./hono/runtime-env";
 import { type AuthVariables, type WorkerEnv } from "./hono/types";
 import { ApiError, notFound, serviceUnavailable } from "./lib/errors";
 import {
@@ -44,12 +48,18 @@ import {
   getPublicMediaPublicationById,
   listPublicMediaPublications,
 } from "./repositories/media-publications";
+import { listPublicDrena } from "./repositories/directorates";
+import {
+  listPublicPartnerPromotions,
+  type PartnerPromotionPlacement,
+} from "./repositories/partner-promotions";
 import { getPublicStatistics } from "./repositories/statistics";
 
 export const app = new Hono<{ Bindings: WorkerEnv; Variables: AuthVariables }>();
 
 app.use("*", async (c, next) => {
   setWorkerDatabaseUrl(c.env.DATABASE_URL);
+  applyWorkerRuntimeEnv(c.env);
   await next();
 });
 
@@ -69,6 +79,11 @@ app.use("/api/*", loadAuthSession);
 app.get("/api/healthz", (c) =>
   c.json(HealthCheckResponse.parse({ status: "ok" })),
 );
+
+app.get("/api/drena", async (c) => {
+  const data = await listPublicDrena();
+  return c.json(ListPublicDrenaResponse.parse({ data }));
+});
 
 app.get("/api/establishments", async (c) => {
   const query = ListEstablishmentsQueryParams.parse(c.req.query());
@@ -123,7 +138,9 @@ app.get("/api/statistics/public", async (c) => {
     GetPublicStatisticsResponse.parse({
       establishments: stats.establishments,
       establishmentsActive: stats.establishmentsActive,
+      establishmentsWithAdministrativeData: stats.establishmentsWithAdministrativeData,
       updatedAt: stats.updatedAt.toISOString(),
+      byDrena: stats.byDrena,
     }),
   );
 });
@@ -158,6 +175,7 @@ app.get("/api/media-publications/public", async (c) => {
 
   return c.json(
     ListPublicMediaPublicationsResponse.parse({
+    search: query.search,
       data: result.data.map(serializeMediaPublicationSummary),
       pagination: result.pagination,
     }),
@@ -183,6 +201,21 @@ app.get("/api/documents/public", async (c) => {
   return c.json(
     ListPublicDocumentsResponse.parse({
       data: result.data.map(serializeDocumentSummary),
+      pagination: result.pagination,
+    }),
+  );
+});
+
+app.get("/api/partner-promotions/public", async (c) => {
+  const query = ListPublicPartnerPromotionsQueryParams.parse(c.req.query());
+  const result = await listPublicPartnerPromotions({
+    placement: query.placement as PartnerPromotionPlacement,
+    page: query.page ?? 1,
+    pageSize: query.pageSize ?? 10,
+  });
+  return c.json(
+    ListPublicPartnerPromotionsResponse.parse({
+      data: result.data,
       pagination: result.pagination,
     }),
   );

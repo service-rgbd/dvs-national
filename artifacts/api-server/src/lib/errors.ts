@@ -31,3 +31,9 @@ export function serviceUnavailable(
 ): ApiError {
   return new ApiError(503, "DATABASE_UNAVAILABLE", message);
 }
+
+export function storageNotConfigured(
+  message = "Stockage des fichiers non configuré (variables R2 manquantes sur l’API).",
+): ApiError {
+  return new ApiError(503, "STORAGE_NOT_CONFIGURED", message);
+}

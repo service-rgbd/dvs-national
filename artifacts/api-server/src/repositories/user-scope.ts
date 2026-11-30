@@ -16,6 +16,8 @@ export type UserScope = {
   drenaContactName?: string;
   drenaContactEmail?: string;
   establishmentId?: string;
+  /** Profils établissement — feu vert DVS pour créer une activité. */
+  portalActivityAuthorized?: boolean | null;
 };
 
 const NATIONAL_ROLES = new Set(["dvs_director", "dvs_staff"]);

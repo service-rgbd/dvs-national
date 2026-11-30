@@ -43,7 +43,7 @@ export const MEDIA_WORKFLOW_TRANSITIONS: MediaTransitionRule[] = [
   },
   {
     action: "approve",
-    from: ["under_review"],
+    from: ["under_review", "submitted"],
     to: "approved",
     roles: ["dvs_director", "dvs_staff"],
   },
@@ -93,7 +93,7 @@ export const MEDIA_PUBLICATION_STATUS_LABELS: Record<MediaPublicationStatus, str
 };
 
 export const MEDIA_WORKFLOW_ACTION_LABELS: Record<MediaWorkflowAction, string> = {
-  submit: "Soumettre à la DREN",
+  submit: "Envoyer à la DVS",
   review: "Prendre en analyse",
   approve: "Valider le contenu",
   publish: "Publier sur le site",

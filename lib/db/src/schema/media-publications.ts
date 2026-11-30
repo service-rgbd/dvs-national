@@ -19,6 +19,8 @@ export const mediaPublications = pgTable(
     requestId: uuid('request_id').references(() => requests.id, { onDelete: 'set null' }),
     status: mediaPublicationStatusEnum('status').notNull().default('draft'),
     title: varchar('title', { length: 500 }).notNull(),
+    /** Moment du dépôt : préparation (avant sortie) ou retour (après sortie). */
+    albumPhase: varchar('album_phase', { length: 16 }).notNull().default('after'),
     description: text('description'),
     decisionReason: text('decision_reason'),
     submittedAt: timestamp('submitted_at', { withTimezone: true }),

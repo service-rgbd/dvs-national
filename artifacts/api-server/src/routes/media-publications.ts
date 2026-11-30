@@ -48,6 +48,7 @@ router.get("/media-publications/public", async (req, res, next) => {
       activityType: query.activityType,
       schoolLevel: query.schoolLevel,
       establishmentId: query.establishmentId,
+      search: query.search,
     });
 
     const payload = ListPublicMediaPublicationsResponse.parse({
@@ -115,6 +116,7 @@ router.post("/media-publications", requireAuth, async (req, res, next) => {
     const body = CreateMediaPublicationBody.parse(req.body);
     const publication = await createMediaPublication(req.authUser!, {
       activityId: body.activityId,
+      albumPhase: body.albumPhase,
       title: body.title,
       description: body.description,
       files: body.files,

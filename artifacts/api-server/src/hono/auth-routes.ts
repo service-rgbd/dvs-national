@@ -3,6 +3,8 @@ import {
   AuthLoginBody,
   AuthLoginResponse,
   AuthMeResponse,
+  RegisterSchoolBody,
+  RegisterSchoolResponse,
 } from "@workspace/api-zod";
 import { getCookie } from "hono/cookie";
 
@@ -16,10 +18,12 @@ import {
   updateLastLogin,
   verifyPassword,
 } from "../repositories/auth";
+import { registerSchool } from "../repositories/school-registrations";
 import {
   clearSessionCookie,
   getClientIp,
   isLoginRateLimited,
+  resetLoginRateLimit,
   setSessionCookie,
 } from "./auth-cookies";
 import { requireAuth } from "./auth-middleware";
@@ -59,7 +63,17 @@ export function registerAuthRoutes(
       throw unauthorized("Identifiants invalides.");
     };
 
-    if (!user || user.status !== "active") {
+    if (!user) {
+      await invalidCredentials();
+    }
+
+    if (user!.status === "pending_verification") {
+      throw unauthorized(
+        "Votre inscription est en cours de vérification par la Direction de la Vie Scolaire.",
+      );
+    }
+
+    if (user!.status !== "active") {
       await invalidCredentials();
     }
 
@@ -78,6 +92,7 @@ export function registerAuthRoutes(
       userAgent,
     });
 
+    resetLoginRateLimit(rateLimitKey);
     setSessionCookie(c, token, expiresAt);
 
     const authUser = await getAuthenticatedUser(user!.id);
@@ -86,6 +101,46 @@ export function registerAuthRoutes(
     }
 
     return c.json(AuthLoginResponse.parse({ user: authUser }));
+  });
+
+  app.post("/api/auth/register-school", async (c) => {
+    const body = RegisterSchoolBody.parse(await c.req.json());
+    const ipAddress = getClientIp(c);
+    const rateLimitKey = `register:${ipAddress ?? "unknown"}:${body.email.trim().toLowerCase()}`;
+
+    if (isLoginRateLimited(rateLimitKey)) {
+      return c.json(
+        {
+          error: {
+            code: "RATE_LIMITED",
+            message: "Trop de tentatives. Réessayez dans quelques minutes.",
+          },
+        },
+        429,
+      );
+    }
+
+    const result = await registerSchool({
+      email: body.email,
+      fullName: body.fullName,
+      password: body.password,
+      establishmentName: body.establishmentName,
+      drenaId: body.drenaId,
+      cycle: body.cycle,
+    });
+
+    resetLoginRateLimit(rateLimitKey);
+
+    return c.json(
+      RegisterSchoolResponse.parse({
+        matched: result.matched,
+        drenaName: result.drenaName,
+        message: result.matched
+          ? `Inscription transmise pour ${result.drenaName}. La DVS activera le compte après vérification.`
+          : `Inscription transmise pour ${result.drenaName}. La DVS rattachera l’établissement puis activera le compte.`,
+      }),
+      201,
+    );
   });
 
   app.post("/api/auth/logout", async (c) => {

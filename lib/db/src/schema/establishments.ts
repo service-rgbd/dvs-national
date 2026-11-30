@@ -1,4 +1,4 @@
-import { index, integer, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { ddena, drena, localities } from './directorates';
 import { departments, regions } from './geo';
@@ -48,6 +48,9 @@ export const establishments = pgTable(
     contacts: varchar('contacts', { length: 255 }),
 
     status: establishmentStatusEnum('status').notNull().default('active'),
+
+    /** Feu vert DVS (après entretien) pour enregistrer une activité sur le portail. */
+    portalActivityAuthorized: boolean('portal_activity_authorized').notNull().default(true),
 
     /** Traçabilité import (étape 05). */
     sourceFile: varchar('source_file', { length: 255 }),

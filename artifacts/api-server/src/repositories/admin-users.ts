@@ -1,12 +1,37 @@
 import { and, count, desc, eq, ilike, inArray, or } from "drizzle-orm";
 
-import { db, establishments, roles, sessions, userRoles, users } from "@workspace/db";
+import { db, drena, establishments, regions, roles, sessions, userRoles, users } from "@workspace/db";
 
 import { badRequest, notFound } from "../lib/errors";
 import type { AuthenticatedUser } from "./auth";
 import { findUserByEmail, hashPassword } from "./auth";
 
 const SCHOOL_HEAD_ROLES = new Set(["school_head_primary", "school_head_secondary"]);
+const DIRECTORY_ROLES = ["dvs_director", "dvs_staff", "drena_manager"] as const;
+
+export type AdminDirectoryMember = {
+  id: string;
+  email: string;
+  fullName: string;
+  status: string;
+  roleCode: string;
+  roleLabel: string;
+  drenaId: string | null;
+  drenaName: string | null;
+  regionName: string | null;
+};
+
+export type AdminDirectoryDren = {
+  id: string;
+  name: string;
+  regionName: string;
+};
+
+export type AdminDirectory = {
+  canSeeAll: boolean;
+  members: AdminDirectoryMember[];
+  drena: AdminDirectoryDren[];
+};
 
 export type AdminUserSummary = {
   id: string;
@@ -214,6 +239,59 @@ export async function createAdminUser(
   const summary = await getAdminUserById(created.id);
   if (!summary) throw badRequest("Compte créé mais introuvable.");
   return summary;
+}
+
+export async function listAdminDirectory(actor: AuthenticatedUser): Promise<AdminDirectory> {
+  const canSeeAll = actor.roles.some((role) => role.code === "dvs_staff" || role.code === "dvs_director");
+  const visibleRoles = [...DIRECTORY_ROLES];
+
+  const memberRows = await db
+    .select({
+      id: users.id,
+      email: users.email,
+      fullName: users.fullName,
+      status: users.status,
+      roleCode: roles.code,
+      roleLabel: roles.label,
+      drenaId: userRoles.drenaId,
+      drenaName: drena.name,
+      regionName: regions.name,
+    })
+    .from(userRoles)
+    .innerJoin(users, eq(userRoles.userId, users.id))
+    .innerJoin(roles, eq(userRoles.roleId, roles.id))
+    .leftJoin(drena, eq(userRoles.drenaId, drena.id))
+    .leftJoin(regions, eq(drena.regionId, regions.id))
+    .where(inArray(roles.code, visibleRoles))
+    .orderBy(users.fullName);
+
+  const drenaRows = canSeeAll
+    ? await db
+        .select({
+          id: drena.id,
+          name: drena.name,
+          regionName: regions.name,
+        })
+        .from(drena)
+        .innerJoin(regions, eq(drena.regionId, regions.id))
+        .orderBy(regions.name, drena.name)
+    : [];
+
+  return {
+    canSeeAll,
+    members: memberRows.map((row) => ({
+      id: row.id,
+      email: row.email,
+      fullName: row.fullName,
+      status: row.status,
+      roleCode: row.roleCode,
+      roleLabel: row.roleLabel,
+      drenaId: row.drenaId,
+      drenaName: row.drenaName,
+      regionName: row.regionName,
+    })),
+    drena: drenaRows,
+  };
 }
 
 export async function updateAdminUser(

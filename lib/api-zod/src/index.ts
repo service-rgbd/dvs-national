@@ -1,4 +1,7 @@
 export * from "./generated/api";
+export * from "./manual/partner-promotions";
+export * from "./manual/app-establishment-portal-activity";
+export * from "./manual/school-register";
 export type {
   ApiError,
   ApiErrorError,

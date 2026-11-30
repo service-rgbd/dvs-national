@@ -8,6 +8,19 @@ import {
   CreateDocumentResponse,
   CreateMediaPublicationBody,
   CreateMediaPublicationResponse,
+  CreatePartnerPromotionBody,
+  CreatePartnerPromotionResponse,
+  DownloadPartnerPromotionFileParams,
+  GetPartnerPromotionByIdParams,
+  GetPartnerPromotionByIdResponse,
+  ListPartnerPromotionsQueryParams,
+  ListPartnerPromotionsResponse,
+  PatchPartnerPromotionBody,
+  PatchPartnerPromotionParams,
+  PatchPartnerPromotionResponse,
+  TransitionPartnerPromotionBody,
+  TransitionPartnerPromotionParams,
+  TransitionPartnerPromotionResponse,
   CreateRequestBody,
   CreateRequestResponse,
   DownloadDocumentParams,
@@ -28,10 +41,14 @@ import {
   ListActivitiesResponse,
   ListAdminUsersQueryParams,
   ListAdminUsersResponse,
+  ListSchoolRegistrationsQueryParams,
+  ListSchoolRegistrationsResponse,
   ListAppDocumentsQueryParams,
   ListAppDocumentsResponse,
   ListAppEstablishmentsQueryParams,
   ListAppEstablishmentsResponse,
+  PatchAppEstablishmentPortalActivityBody,
+  PatchAppEstablishmentPortalActivityParams,
   ListMediaPublicationsQueryParams,
   ListMediaPublicationsResponse,
   ListNotificationsQueryParams,
@@ -75,9 +92,13 @@ import {
 import {
   createAdminUser,
   getAdminUserById,
+  listAdminDirectory,
   listAdminUsers,
   updateAdminUser,
 } from "../repositories/admin-users";
+import { listSchoolRegistrations } from "../repositories/school-registrations";
+import { getUserScope, isNationalRole } from "../repositories/user-scope";
+import { listAdminDecisions } from "../repositories/admin-decisions";
 import { getAppDashboard } from "../repositories/dashboard";
 import {
   createDocument,
@@ -88,12 +109,14 @@ import {
 import {
   getEstablishmentByIdForUser,
   listEstablishmentsForUser,
+  setEstablishmentPortalActivityAuthorized,
 } from "../repositories/establishments";
 import {
   createMediaPublication,
   getMediaFileDownloadPayload,
   getMediaPublicationById,
   listMediaPublications,
+  reportActivityIncident,
   reportMediaPublicationIncident,
   transitionMediaPublication,
 } from "../repositories/media-publications";
@@ -108,6 +131,17 @@ import {
 import { getAppStatistics } from "../repositories/statistics";
 import { loadAuthSession, requireAuth, requireRole } from "./auth-middleware";
 import type { AuthVariables, WorkerEnv } from "./types";
+import {
+  createPartnerPromotion,
+  getPartnerPromotionById,
+  getPartnerPromotionImagePayload,
+  listPartnerPromotions,
+  transitionPartnerPromotion,
+  updatePartnerPromotion,
+  type PartnerPromotionPlacement,
+  type PartnerPromotionStatus,
+  type PartnerPromotionTransitionAction,
+} from "../repositories/partner-promotions";
 
 function serializeAdminUser(user: Awaited<ReturnType<typeof getAdminUserById>>) {
   if (!user) throw new Error("Utilisateur admin introuvable.");
@@ -136,6 +170,7 @@ export function registerAuthenticatedRoutes(
           drenaName: dashboard.profile.drenaName ?? null,
           drenaContactName: dashboard.profile.drenaContactName ?? null,
           drenaContactEmail: dashboard.profile.drenaContactEmail ?? null,
+          portalActivityAuthorized: dashboard.profile.portalActivityAuthorized ?? null,
         },
         kpis: dashboard.kpis,
       }),
@@ -179,6 +214,27 @@ export function registerAuthenticatedRoutes(
     if (!establishment) {
       throw notFound("Établissement introuvable.");
     }
+
+    return c.json(
+      GetAppEstablishmentByIdResponse.parse({
+        ...establishment,
+        ddena: establishment.ddena ?? null,
+        department: establishment.department ?? null,
+        createdAt: establishment.createdAt.toISOString(),
+        updatedAt: establishment.updatedAt.toISOString(),
+      }),
+    );
+  });
+
+  app.patch("/api/app/establishments/:id/portal-activity", directorStaff, async (c) => {
+    const authUser = c.get("authUser")!;
+    const params = PatchAppEstablishmentPortalActivityParams.parse({ id: c.req.param("id") });
+    const body = PatchAppEstablishmentPortalActivityBody.parse(await c.req.json());
+    const establishment = await setEstablishmentPortalActivityAuthorized(
+      authUser,
+      params.id,
+      body.authorized,
+    );
 
     return c.json(
       GetAppEstablishmentByIdResponse.parse({
@@ -260,6 +316,7 @@ export function registerAuthenticatedRoutes(
     const result = await listActivities(authUser, {
       page: query.page ?? 1,
       pageSize: query.pageSize ?? 20,
+      month: query.month,
     });
 
     return c.json(
@@ -276,6 +333,7 @@ export function registerAuthenticatedRoutes(
     const activity = await createActivity(authUser, {
       establishmentId: body.establishmentId,
       type: body.type,
+      rubrics: body.rubrics,
       title: body.title,
       description: body.description,
       scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : undefined,
@@ -292,12 +350,24 @@ export function registerAuthenticatedRoutes(
     return c.json(GetActivityByIdResponse.parse(serializeActivity(activity)));
   });
 
+  app.post("/api/activities/:id/incident", requireAuth, async (c) => {
+    const authUser = c.get("authUser")!;
+    const params = GetActivityByIdParams.parse({ id: c.req.param("id") });
+    const body = ReportMediaPublicationIncidentBody.parse(await c.req.json());
+    const publication = await reportActivityIncident(authUser, params.id, body.description);
+    return c.json(
+      GetMediaPublicationByIdResponse.parse(serializeMediaPublicationDetail(publication)),
+      201,
+    );
+  });
+
   app.get("/api/app/statistics", directorStaff, async (c) => {
     const authUser = c.get("authUser")!;
     const stats = await getAppStatistics(authUser);
     return c.json(
       GetAppStatisticsResponse.parse({
         kpis: stats.kpis,
+        participation: stats.participation,
         requestsByStatus: stats.requestsByStatus,
         activitiesByType: stats.activitiesByType,
       }),
@@ -424,6 +494,7 @@ export function registerAuthenticatedRoutes(
     const body = CreateMediaPublicationBody.parse(await c.req.json());
     const publication = await createMediaPublication(authUser, {
       activityId: body.activityId,
+      albumPhase: body.albumPhase,
       title: body.title,
       description: body.description,
       files: body.files,
@@ -475,6 +546,82 @@ export function registerAuthenticatedRoutes(
     );
   });
 
+  app.get("/api/partner-promotions/files/:id/download", loadAuthSession, async (c) => {
+    const params = DownloadPartnerPromotionFileParams.parse({ id: c.req.param("id") });
+    const authUser = c.get("authUser") ?? null;
+    const payload = authUser
+      ? await getPartnerPromotionImagePayload(authUser, params.id)
+      : await getPartnerPromotionImagePayload(null, params.id, { publicOnly: true });
+
+    return new Response(new Uint8Array(payload.buffer), {
+      status: 200,
+      headers: {
+        "Content-Type": payload.mimeType,
+        "Content-Disposition": `inline; filename="${encodeURIComponent(payload.fileName)}"`,
+      },
+    });
+  });
+
+  app.get("/api/partner-promotions", requireAuth, async (c) => {
+    const authUser = c.get("authUser")!;
+    const query = ListPartnerPromotionsQueryParams.parse(c.req.query());
+    const result = await listPartnerPromotions(authUser, {
+      page: query.page ?? 1,
+      pageSize: query.pageSize ?? 20,
+      status: query.status as PartnerPromotionStatus | undefined,
+      placement: query.placement as PartnerPromotionPlacement | undefined,
+    });
+
+    return c.json(
+      ListPartnerPromotionsResponse.parse({
+        data: result.data,
+        pagination: result.pagination,
+      }),
+    );
+  });
+
+  app.post("/api/partner-promotions", requireAuth, async (c) => {
+    const authUser = c.get("authUser")!;
+    const body = CreatePartnerPromotionBody.parse(await c.req.json());
+    const created = await createPartnerPromotion(authUser, {
+      ...body,
+      startsAt: body.startsAt?.toISOString(),
+      endsAt: body.endsAt?.toISOString(),
+    });
+    return c.json(CreatePartnerPromotionResponse.parse(created), 201);
+  });
+
+  app.get("/api/partner-promotions/:id", requireAuth, async (c) => {
+    const authUser = c.get("authUser")!;
+    const params = GetPartnerPromotionByIdParams.parse({ id: c.req.param("id") });
+    const row = await getPartnerPromotionById(authUser, params.id);
+    return c.json(GetPartnerPromotionByIdResponse.parse(row));
+  });
+
+  app.patch("/api/partner-promotions/:id", requireAuth, async (c) => {
+    const authUser = c.get("authUser")!;
+    const params = PatchPartnerPromotionParams.parse({ id: c.req.param("id") });
+    const body = PatchPartnerPromotionBody.parse(await c.req.json());
+    const updated = await updatePartnerPromotion(authUser, params.id, {
+      ...body,
+      startsAt: body.startsAt === undefined ? undefined : body.startsAt?.toISOString() ?? null,
+      endsAt: body.endsAt === undefined ? undefined : body.endsAt?.toISOString() ?? null,
+    });
+    return c.json(PatchPartnerPromotionResponse.parse(updated));
+  });
+
+  app.post("/api/partner-promotions/:id/transitions", requireAuth, async (c) => {
+    const authUser = c.get("authUser")!;
+    const params = TransitionPartnerPromotionParams.parse({ id: c.req.param("id") });
+    const body = TransitionPartnerPromotionBody.parse(await c.req.json());
+    const updated = await transitionPartnerPromotion(
+      authUser,
+      params.id,
+      body.action as PartnerPromotionTransitionAction,
+    );
+    return c.json(TransitionPartnerPromotionResponse.parse(updated));
+  });
+
   app.get("/api/app/admin/users", directorStaff, async (c) => {
     const query = ListAdminUsersQueryParams.parse(c.req.query());
     const result = await listAdminUsers({
@@ -482,7 +629,6 @@ export function registerAuthenticatedRoutes(
       pageSize: query.pageSize ?? 20,
       search: query.search,
     });
-
     return c.json(
       ListAdminUsersResponse.parse({
         data: result.data.map(serializeAdminUser),
@@ -490,6 +636,30 @@ export function registerAuthenticatedRoutes(
       }),
     );
   });
+
+  app.get(
+    "/api/app/admin/school-registrations",
+    requireRole("dvs_director", "dvs_staff", "drena_manager"),
+    async (c) => {
+      const authUser = c.get("authUser")!;
+      const query = ListSchoolRegistrationsQueryParams.parse(c.req.query());
+      const scope = await getUserScope(authUser);
+      const result = await listSchoolRegistrations({
+        page: query.page ?? 1,
+        pageSize: query.pageSize ?? 50,
+        drenaId: isNationalRole(scope.roleCodes) ? undefined : scope.drenaId ?? undefined,
+      });
+      return c.json(
+        ListSchoolRegistrationsResponse.parse({
+          data: result.data.map((item) => ({
+            ...item,
+            createdAt: item.createdAt.toISOString(),
+          })),
+          pagination: result.pagination,
+        }),
+      );
+    },
+  );
 
   app.post("/api/app/admin/users", directorStaff, async (c) => {
     const authUser = c.get("authUser")!;

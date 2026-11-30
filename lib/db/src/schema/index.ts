@@ -7,6 +7,8 @@ export * from './workflow';
 export * from './comms';
 export * from './documents';
 export * from './media-publications';
+export * from './partner-promotions';
+export * from './school-registrations';
 export * from './audit';
 export * from './sessions';
 export * from './relations';

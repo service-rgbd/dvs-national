@@ -583,6 +583,7 @@ paths:
         - $ref: "#/components/parameters/ActivityTypeParam"
         - $ref: "#/components/parameters/SchoolLevelParam"
         - $ref: "#/components/parameters/EstablishmentIdParam"
+        - $ref: "#/components/parameters/SearchParam"
       responses:
         "200":
           description: Liste paginée
@@ -1590,9 +1591,18 @@ components:
         establishmentId:
           type: string
           format: uuid
+        rubrics:
+          type: array
+          minItems: 2
+          maxItems: 3
+          items:
+            type: string
+            maxLength: 120
+          description: Rubriques d'activité (2 à 3 choix obligatoires).
         type:
           type: string
-          maxLength: 64
+          maxLength: 512
+          description: Rubriques sérialisées — ignoré si rubrics est fourni.
         title:
           type: string
           maxLength: 500
@@ -1606,7 +1616,6 @@ components:
           type: string
           maxLength: 500
       required:
-        - type
         - title
     RequestStatus:
       type: string
@@ -2048,12 +2057,17 @@ components:
         establishmentsActive:
           type: integer
           minimum: 0
+        establishmentsWithAdministrativeData:
+          type: integer
+          minimum: 0
+          description: Établissements avec au moins un contact ou courriel renseigné dans le référentiel.
         updatedAt:
           type: string
           format: date-time
       required:
         - establishments
         - establishmentsActive
+        - establishmentsWithAdministrativeData
         - updatedAt
     StatisticsBreakdownItem:
       type: object
