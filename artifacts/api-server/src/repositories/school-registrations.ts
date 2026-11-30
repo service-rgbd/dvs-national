@@ -118,7 +118,7 @@ export async function enrollSchoolEstablishment(input: {
       authorizedCycle: cycleValue,
       recognizedCycle: cycleValue,
       status: "active",
-      portalActivityAuthorized: false,
+      portalActivityAuthorized: true,
       sourceFile: "inscription-ecole",
     })
     .returning({

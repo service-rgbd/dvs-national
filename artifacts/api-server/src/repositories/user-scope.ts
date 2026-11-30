@@ -73,16 +73,22 @@ export async function getUserScope(user: AuthenticatedUser): Promise<UserScope> 
   let scopeLabel = "Périmètre national";
   let drenaId = scopedRow?.drenaId ?? undefined;
   let drenaName = scopedRow?.drenaName ?? undefined;
+  let portalActivityAuthorized: boolean | undefined;
 
   if (scopedRow?.establishmentId) {
     scopeLabel = scopedRow.establishmentName ?? "Votre établissement";
+    const [fromSchool] = await db
+      .select({
+        drenaId: establishments.drenaId,
+        drenaName: drena.name,
+        portalActivityAuthorized: establishments.portalActivityAuthorized,
+      })
+      .from(establishments)
+      .innerJoin(drena, eq(establishments.drenaId, drena.id))
+      .where(eq(establishments.id, scopedRow.establishmentId))
+      .limit(1);
+    portalActivityAuthorized = fromSchool?.portalActivityAuthorized;
     if (!drenaId) {
-      const [fromSchool] = await db
-        .select({ drenaId: establishments.drenaId, drenaName: drena.name })
-        .from(establishments)
-        .innerJoin(drena, eq(establishments.drenaId, drena.id))
-        .where(eq(establishments.id, scopedRow.establishmentId))
-        .limit(1);
       drenaId = fromSchool?.drenaId;
       drenaName = fromSchool?.drenaName ?? drenaName;
     }
@@ -105,5 +111,6 @@ export async function getUserScope(user: AuthenticatedUser): Promise<UserScope> 
     drenaId,
     drenaName,
     establishmentId: scopedRow?.establishmentId ?? undefined,
+    portalActivityAuthorized,
   };
 }
