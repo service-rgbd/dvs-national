@@ -13,8 +13,8 @@ export const ACTIVITY_RUBRICS = [
 
 const RUBRIC_SET = new Set<string>(ACTIVITY_RUBRICS);
 
-export const ACTIVITY_RUBRIC_MIN = 2;
-export const ACTIVITY_RUBRIC_MAX = 3;
+export const ACTIVITY_RUBRIC_MIN = 1;
+export const ACTIVITY_RUBRIC_MAX = ACTIVITY_RUBRICS.length;
 
 export function parseActivityRubrics(type: string): string[] {
   const raw = type.trim();
@@ -39,9 +39,9 @@ export function normalizeActivityType(input: {
 }): string {
   if (input.rubrics?.length) {
     if (input.rubrics.length < ACTIVITY_RUBRIC_MIN || input.rubrics.length > ACTIVITY_RUBRIC_MAX) {
-      throw new Error(`Sélectionnez entre ${ACTIVITY_RUBRIC_MIN} et ${ACTIVITY_RUBRIC_MAX} rubriques.`);
+      throw new Error("Indiquez une rubrique, ou plusieurs si vous le souhaitez.");
     }
-  const unique = new Set(input.rubrics);
+    const unique = new Set(input.rubrics);
     if (unique.size !== input.rubrics.length) {
       throw new Error("Chaque rubrique ne peut être choisie qu'une seule fois.");
     }
@@ -53,7 +53,7 @@ export function normalizeActivityType(input: {
 
   const parsed = parseActivityRubrics(input.type ?? "");
   if (parsed.length < ACTIVITY_RUBRIC_MIN || parsed.length > ACTIVITY_RUBRIC_MAX) {
-    throw new Error(`Sélectionnez entre ${ACTIVITY_RUBRIC_MIN} et ${ACTIVITY_RUBRIC_MAX} rubriques.`);
+    throw new Error("Indiquez une rubrique, ou plusieurs si vous le souhaitez.");
   }
   if (!parsed.every((item) => isActivityRubric(item))) {
     throw new Error("Une ou plusieurs rubriques sont invalides.");

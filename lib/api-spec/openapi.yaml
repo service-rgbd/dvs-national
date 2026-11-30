@@ -1593,12 +1593,12 @@ components:
           format: uuid
         rubrics:
           type: array
-          minItems: 2
-          maxItems: 3
+          minItems: 1
+          maxItems: 8
           items:
             type: string
             maxLength: 120
-          description: Rubriques d'activité (2 à 3 choix obligatoires).
+          description: Une rubrique, ou plusieurs si l'établissement le souhaite.
         type:
           type: string
           maxLength: 512

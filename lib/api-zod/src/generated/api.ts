@@ -574,14 +574,14 @@ export const createActivityBodyLocationMax = 500;
 
 export const CreateActivityBody = zod.object({
   "establishmentId": zod.string().uuid().optional(),
-  "rubrics": zod.array(zod.string().max(120)).min(2).max(3).optional(),
+  "rubrics": zod.array(zod.string().max(120)).min(1).max(8).optional(),
   "type": zod.string().max(createActivityBodyTypeMax).optional(),
   "title": zod.string().max(createActivityBodyTitleMax),
   "description": zod.string().max(createActivityBodyDescriptionMax).optional(),
   "scheduledAt": zod.coerce.date().optional(),
   "location": zod.string().max(createActivityBodyLocationMax).optional()
-}).refine((body) => Boolean(body.type?.trim()) || (body.rubrics?.length ?? 0) >= 2, {
-  message: "Indiquez 2 ou 3 rubriques d'activité.",
+}).refine((body) => Boolean(body.type?.trim()) || (body.rubrics?.length ?? 0) >= 1, {
+  message: "Indiquez une rubrique, ou plusieurs si vous le souhaitez.",
   path: ["rubrics"],
 })
 
