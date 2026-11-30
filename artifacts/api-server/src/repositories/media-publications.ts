@@ -26,7 +26,7 @@ import {
 } from "../lib/media-workflow";
 import type { AuthenticatedUser } from "./auth";
 import { getActivityById } from "./activities";
-import { getUserScope, isNationalRole, type UserScope } from "./user-scope";
+import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
 
 export type MediaFileSummary = {
   id: string;
@@ -132,6 +132,8 @@ function buildMediaFileDownloadUrl(
 }
 
 function publicationScopeCondition(scope: UserScope): SQL | undefined {
+  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
+  if (ownEstablishmentId) return eq(mediaPublications.establishmentId, ownEstablishmentId);
   if (scope.establishmentId) return eq(mediaPublications.establishmentId, scope.establishmentId);
   if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
   if (scope.regionId) return eq(establishments.regionId, scope.regionId);

@@ -28,7 +28,7 @@ import {
 } from "./establishment-access";
 import { getActivityById } from "./activities";
 import { notifyRequestTransition } from "./notifications";
-import { getUserScope, isNationalRole, type UserScope } from "./user-scope";
+import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
 
 export type RequestHistoryEntry = {
   id: string;
@@ -61,6 +61,8 @@ export type RequestDetail = RequestSummary & {
 };
 
 function requestScopeCondition(scope: UserScope): SQL | undefined {
+  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
+  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
   if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
   if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
   if (scope.regionId) return eq(establishments.regionId, scope.regionId);

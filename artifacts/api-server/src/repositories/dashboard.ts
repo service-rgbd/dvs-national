@@ -11,7 +11,7 @@ import {
 } from "@workspace/db";
 
 import type { AuthenticatedUser } from "./auth";
-import { getUserScope, type UserScope } from "./user-scope";
+import { getUserScope, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
 
 export type DashboardKpis = {
   establishments: number;
@@ -26,6 +26,8 @@ export type AppDashboard = {
 };
 
 function establishmentScopeCondition(scope: UserScope) {
+  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
+  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
   if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
   if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
   if (scope.regionId) return eq(establishments.regionId, scope.regionId);

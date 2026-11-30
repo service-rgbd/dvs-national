@@ -7,7 +7,7 @@ import type { AuthenticatedUser } from "./auth";
 import {
   assertEstablishmentInScope,
 } from "./establishment-access";
-import { getUserScope, isNationalRole, type UserScope } from "./user-scope";
+import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
 
 export type DocumentSummary = {
   id: string;
@@ -24,6 +24,8 @@ export type DocumentSummary = {
 const DOCUMENT_CATEGORIES = new Set(["circulaire", "rapport", "fichier_scolaire", "autre"]);
 
 function documentScopeCondition(scope: UserScope): SQL | undefined {
+  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
+  if (ownEstablishmentId) return eq(documents.establishmentId, ownEstablishmentId);
   if (scope.establishmentId) return eq(documents.establishmentId, scope.establishmentId);
   if (scope.drenaId) return eq(documents.drenaId, scope.drenaId);
   if (isNationalRole(scope.roleCodes)) return undefined;

@@ -6,7 +6,7 @@ import { badRequest, forbidden } from "../lib/errors";
 import { saveBinaryFile } from "../lib/file-storage";
 import type { AuthenticatedUser } from "./auth";
 import { getStatisticsSnapshot } from "./statistics";
-import { getUserScope, isNationalRole, type UserScope } from "./user-scope";
+import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
 
 export type ReportSummary = {
   id: string;
@@ -27,6 +27,8 @@ const REPORT_TYPE_LABELS: Record<string, string> = {
 };
 
 function reportScopeCondition(scope: UserScope): SQL | undefined {
+  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
+  if (ownEstablishmentId) return eq(reports.establishmentId, ownEstablishmentId);
   if (scope.establishmentId) return eq(reports.establishmentId, scope.establishmentId);
   if (scope.drenaId) return eq(reports.drenaId, scope.drenaId);
   if (scope.regionId) return eq(reports.regionId, scope.regionId);

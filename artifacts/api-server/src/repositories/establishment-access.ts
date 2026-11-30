@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db, establishments } from "@workspace/db";
 
 import { badRequest, forbidden, notFound } from "../lib/errors";
-import { isNationalRole, type UserScope } from "./user-scope";
+import { isNationalRole, isSchoolHeadRole, type UserScope } from "./user-scope";
 
 export async function assertEstablishmentInScope(
   scope: UserScope,
@@ -25,6 +25,13 @@ export async function assertEstablishmentInScope(
   }
 
   if (isNationalRole(scope.roleCodes)) {
+    return establishment;
+  }
+
+  if (isSchoolHeadRole(scope.roleCodes)) {
+    if (!scope.establishmentId || scope.establishmentId !== establishment.id) {
+      throw forbidden("Cet établissement est hors de votre périmètre.");
+    }
     return establishment;
   }
 
@@ -51,6 +58,10 @@ export function resolveEstablishmentIdForCreate(
   scope: UserScope,
   requestedEstablishmentId?: string,
 ): string {
+  if (isSchoolHeadRole(scope.roleCodes) && !scope.establishmentId) {
+    throw forbidden("Votre compte n’est pas encore rattaché à un établissement.");
+  }
+
   if (scope.establishmentId) {
     if (requestedEstablishmentId && requestedEstablishmentId !== scope.establishmentId) {
       throw forbidden("Vous ne pouvez créer des dossiers que pour votre établissement.");

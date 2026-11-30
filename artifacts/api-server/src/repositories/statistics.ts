@@ -4,7 +4,7 @@ import { activities, db, drena, establishments, requests, schoolRegistrations } 
 
 import type { AuthenticatedUser } from "./auth";
 import { getAppDashboard, type DashboardKpis } from "./dashboard";
-import { getUserScope, isNationalRole, type UserScope } from "./user-scope";
+import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
 
 export type BreakdownItem = {
   key: string;
@@ -52,6 +52,8 @@ const REQUEST_STATUS_LABELS: Record<string, string> = {
 };
 
 function establishmentScopeCondition(scope: UserScope) {
+  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
+  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
   if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
   if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
   if (scope.regionId) return eq(establishments.regionId, scope.regionId);
@@ -59,6 +61,8 @@ function establishmentScopeCondition(scope: UserScope) {
 }
 
 function activityScopeCondition(scope: UserScope) {
+  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
+  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
   if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
   if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
   if (scope.regionId) return eq(establishments.regionId, scope.regionId);

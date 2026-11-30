@@ -22,7 +22,7 @@ import {
 import { badRequest, forbidden, notFound } from "../lib/errors";
 import type { AuthenticatedUser } from "./auth";
 import { assertEstablishmentInScope } from "./establishment-access";
-import { getUserScope, isNationalRole, type UserScope } from "./user-scope";
+import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -171,6 +171,8 @@ function buildFilters(input: ListEstablishmentsInput): SQL[] {
 const NO_ACCESS_ESTABLISHMENT_ID = "00000000-0000-0000-0000-000000000000";
 
 function establishmentScopeCondition(scope: UserScope): SQL | undefined {
+  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
+  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
   if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
   if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
   if (scope.regionId) return eq(establishments.regionId, scope.regionId);

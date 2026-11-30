@@ -21,9 +21,23 @@ export type UserScope = {
 };
 
 const NATIONAL_ROLES = new Set(["dvs_director", "dvs_staff"]);
+const SCHOOL_HEAD_ROLES = new Set(["school_head_primary", "school_head_secondary"]);
+
+/** Identifiant impossible : un chef d’établissement sans rattachement ne voit aucun dossier. */
+export const UNLINKED_SCOPE_ID = "00000000-0000-0000-0000-000000000000";
 
 export function isNationalRole(roleCodes: string[]): boolean {
   return roleCodes.some((code) => NATIONAL_ROLES.has(code));
+}
+
+export function isSchoolHeadRole(roleCodes: string[]): boolean {
+  return roleCodes.some((code) => SCHOOL_HEAD_ROLES.has(code));
+}
+
+/** Un directeur ou fondateur ne voit que son établissement, jamais la DREN entière. */
+export function schoolHeadEstablishmentId(scope: UserScope): string | undefined {
+  if (!isSchoolHeadRole(scope.roleCodes)) return undefined;
+  return scope.establishmentId ?? UNLINKED_SCOPE_ID;
 }
 
 async function loadUserRoleRows(userId: string) {
