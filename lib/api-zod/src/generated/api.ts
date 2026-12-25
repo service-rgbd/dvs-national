@@ -238,6 +238,8 @@ export const ListAdminUsersResponse = zod.object({
   "roleLabel": zod.string(),
   "establishmentId": zod.string().uuid().nullish(),
   "establishmentName": zod.string().nullish(),
+  "drenaId": zod.string().uuid().nullish(),
+  "drenaName": zod.string().nullish(),
   "lastLoginAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })),
@@ -251,7 +253,7 @@ export const ListAdminUsersResponse = zod.object({
 
 
 /**
- * @summary Créer un compte directeur / fondateur d'établissement
+ * @summary Créer un compte directeur, fondateur ou responsable de DREN
  */
 export const createAdminUserBodyFullNameMin = 2;
 export const createAdminUserBodyFullNameMax = 255;
@@ -265,8 +267,9 @@ export const CreateAdminUserBody = zod.object({
   "email": zod.string().email(),
   "fullName": zod.string().min(createAdminUserBodyFullNameMin).max(createAdminUserBodyFullNameMax),
   "password": zod.string().min(createAdminUserBodyPasswordMin).max(createAdminUserBodyPasswordMax),
-  "roleCode": zod.enum(['school_head_primary', 'school_head_secondary']),
-  "establishmentId": zod.string().uuid()
+  "roleCode": zod.enum(['school_head_primary', 'school_head_secondary', 'drena_manager']).describe('Rôles qu\'un administrateur DVS peut ouvrir depuis Comptes.'),
+  "establishmentId": zod.string().uuid().nullish().describe('Requis pour un directeur ou fondateur. Ignoré pour un responsable DREN.'),
+  "drenaId": zod.string().uuid().nullish().describe('Requis pour un responsable DREN. Une seule DREN par compte (user_roles.drena_id).')
 })
 
 export const CreateAdminUserResponse = zod.object({
@@ -278,6 +281,8 @@ export const CreateAdminUserResponse = zod.object({
   "roleLabel": zod.string(),
   "establishmentId": zod.string().uuid().nullish(),
   "establishmentName": zod.string().nullish(),
+  "drenaId": zod.string().uuid().nullish(),
+  "drenaName": zod.string().nullish(),
   "lastLoginAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })
@@ -303,6 +308,8 @@ export const UpdateAdminUserResponse = zod.object({
   "roleLabel": zod.string(),
   "establishmentId": zod.string().uuid().nullish(),
   "establishmentName": zod.string().nullish(),
+  "drenaId": zod.string().uuid().nullish(),
+  "drenaName": zod.string().nullish(),
   "lastLoginAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })
@@ -333,7 +340,8 @@ export const GetAppDashboardResponse = zod.object({
   "establishmentId": zod.string().uuid().nullish(),
   "drenaName": zod.string().nullish(),
   "drenaContactName": zod.string().nullish(),
-  "drenaContactEmail": zod.string().email().nullish()
+  "drenaContactEmail": zod.string().email().nullish(),
+  "portalActivityAuthorized": zod.boolean().nullish().describe('Feu vert DVS pour que le directeur enregistre une activité et dépose des photos.')
 }),
   "kpis": zod.object({
   "establishments": zod.number().int().min(getAppDashboardResponseKpisEstablishmentsMin),
@@ -512,6 +520,8 @@ export const ListPublicActivitiesResponse = zod.object({
   "description": zod.string().nullish(),
   "scheduledAt": zod.coerce.date().nullish(),
   "location": zod.string().nullish(),
+  "drenaName": zod.string().nullish().describe('DREN de rattachement de l\'établissement.'),
+  "submittedAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })),
   "pagination": zod.object({
@@ -535,7 +545,8 @@ export const listActivitiesQueryPageSizeMax = 100;
 
 export const ListActivitiesQueryParams = zod.object({
   "page": zod.coerce.number().int().min(1).default(listActivitiesQueryPageDefault),
-  "pageSize": zod.coerce.number().int().min(1).max(listActivitiesQueryPageSizeMax).default(listActivitiesQueryPageSizeDefault)
+  "pageSize": zod.coerce.number().int().min(1).max(listActivitiesQueryPageSizeMax).default(listActivitiesQueryPageSizeDefault),
+  "month": zod.enum(['current', 'next']).optional().describe('Mois calendaire des activités (mois en cours ou mois suivant, UTC).')
 })
 
 export const ListActivitiesResponse = zod.object({
@@ -548,6 +559,8 @@ export const ListActivitiesResponse = zod.object({
   "description": zod.string().nullish(),
   "scheduledAt": zod.coerce.date().nullish(),
   "location": zod.string().nullish(),
+  "drenaName": zod.string().nullish().describe('DREN de rattachement de l\'établissement.'),
+  "submittedAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })),
   "pagination": zod.object({
@@ -562,6 +575,10 @@ export const ListActivitiesResponse = zod.object({
 /**
  * @summary Créer une activité scolaire
  */
+export const createActivityBodyRubricsItemMax = 120;
+
+export const createActivityBodyRubricsMax = 8;
+
 export const createActivityBodyTypeMax = 512;
 
 export const createActivityBodyTitleMax = 500;
@@ -574,15 +591,12 @@ export const createActivityBodyLocationMax = 500;
 
 export const CreateActivityBody = zod.object({
   "establishmentId": zod.string().uuid().optional(),
-  "rubrics": zod.array(zod.string().max(120)).min(1).max(8).optional(),
-  "type": zod.string().max(createActivityBodyTypeMax).optional(),
+  "rubrics": zod.array(zod.string().max(createActivityBodyRubricsItemMax)).min(1).max(createActivityBodyRubricsMax).optional().describe('Une rubrique, ou plusieurs si l\'établissement le souhaite.'),
+  "type": zod.string().max(createActivityBodyTypeMax).optional().describe('Rubriques sérialisées — ignoré si rubrics est fourni.'),
   "title": zod.string().max(createActivityBodyTitleMax),
   "description": zod.string().max(createActivityBodyDescriptionMax).optional(),
   "scheduledAt": zod.coerce.date().optional(),
   "location": zod.string().max(createActivityBodyLocationMax).optional()
-}).refine((body) => Boolean(body.type?.trim()) || (body.rubrics?.length ?? 0) >= 1, {
-  message: "Indiquez une rubrique, ou plusieurs si vous le souhaitez.",
-  path: ["rubrics"],
 })
 
 export const CreateActivityResponse = zod.object({
@@ -594,6 +608,8 @@ export const CreateActivityResponse = zod.object({
   "description": zod.string().nullish(),
   "scheduledAt": zod.coerce.date().nullish(),
   "location": zod.string().nullish(),
+  "drenaName": zod.string().nullish().describe('DREN de rattachement de l\'établissement.'),
+  "submittedAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })
 
@@ -614,6 +630,8 @@ export const GetActivityByIdResponse = zod.object({
   "description": zod.string().nullish(),
   "scheduledAt": zod.coerce.date().nullish(),
   "location": zod.string().nullish(),
+  "drenaName": zod.string().nullish().describe('DREN de rattachement de l\'établissement.'),
+  "submittedAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })
 
@@ -818,6 +836,7 @@ export const ListPublicMediaPublicationsResponse = zod.object({
   "requestId": zod.string().uuid().nullish(),
   "status": zod.enum(['draft', 'submitted', 'under_review', 'approved', 'published', 'rejected', 'cancelled']),
   "title": zod.string(),
+  "albumPhase": zod.enum(['before', 'after']).optional().describe('Photos avant ou après la sortie.'),
   "description": zod.string().nullish(),
   "decisionReason": zod.string().nullish(),
   "fileCount": zod.number().int().min(listPublicMediaPublicationsResponseDataItemFileCountMin),
@@ -865,6 +884,7 @@ export const GetPublicMediaPublicationByIdResponse = zod.object({
   "requestId": zod.string().uuid().nullish(),
   "status": zod.enum(['draft', 'submitted', 'under_review', 'approved', 'published', 'rejected', 'cancelled']),
   "title": zod.string(),
+  "albumPhase": zod.enum(['before', 'after']).optional().describe('Photos avant ou après la sortie.'),
   "description": zod.string().nullish(),
   "decisionReason": zod.string().nullish(),
   "fileCount": zod.number().int().min(getPublicMediaPublicationByIdResponseOneFileCountMin),
@@ -932,6 +952,7 @@ export const ReportMediaPublicationIncidentResponse = zod.object({
   "requestId": zod.string().uuid().nullish(),
   "status": zod.enum(['draft', 'submitted', 'under_review', 'approved', 'published', 'rejected', 'cancelled']),
   "title": zod.string(),
+  "albumPhase": zod.enum(['before', 'after']).optional().describe('Photos avant ou après la sortie.'),
   "description": zod.string().nullish(),
   "decisionReason": zod.string().nullish(),
   "fileCount": zod.number().int().min(reportMediaPublicationIncidentResponseOneFileCountMin),
@@ -998,6 +1019,7 @@ export const ListMediaPublicationsResponse = zod.object({
   "requestId": zod.string().uuid().nullish(),
   "status": zod.enum(['draft', 'submitted', 'under_review', 'approved', 'published', 'rejected', 'cancelled']),
   "title": zod.string(),
+  "albumPhase": zod.enum(['before', 'after']).optional().describe('Photos avant ou après la sortie.'),
   "description": zod.string().nullish(),
   "decisionReason": zod.string().nullish(),
   "fileCount": zod.number().int().min(listMediaPublicationsResponseDataItemFileCountMin),
@@ -1046,6 +1068,7 @@ export const createMediaPublicationBodyFilesMax = 12;
 
 export const CreateMediaPublicationBody = zod.object({
   "activityId": zod.string().uuid(),
+  "albumPhase": zod.enum(['before', 'after']).optional().describe('Photos avant ou après la sortie. Défaut after si absent.'),
   "title": zod.string().min(createMediaPublicationBodyTitleMin).max(createMediaPublicationBodyTitleMax),
   "description": zod.string().max(createMediaPublicationBodyDescriptionMax).optional(),
   "files": zod.array(zod.object({
@@ -1075,6 +1098,7 @@ export const CreateMediaPublicationResponse = zod.object({
   "requestId": zod.string().uuid().nullish(),
   "status": zod.enum(['draft', 'submitted', 'under_review', 'approved', 'published', 'rejected', 'cancelled']),
   "title": zod.string(),
+  "albumPhase": zod.enum(['before', 'after']).optional().describe('Photos avant ou après la sortie.'),
   "description": zod.string().nullish(),
   "decisionReason": zod.string().nullish(),
   "fileCount": zod.number().int().min(createMediaPublicationResponseOneFileCountMin),
@@ -1133,6 +1157,7 @@ export const GetMediaPublicationByIdResponse = zod.object({
   "requestId": zod.string().uuid().nullish(),
   "status": zod.enum(['draft', 'submitted', 'under_review', 'approved', 'published', 'rejected', 'cancelled']),
   "title": zod.string(),
+  "albumPhase": zod.enum(['before', 'after']).optional().describe('Photos avant ou après la sortie.'),
   "description": zod.string().nullish(),
   "decisionReason": zod.string().nullish(),
   "fileCount": zod.number().int().min(getMediaPublicationByIdResponseOneFileCountMin),
@@ -1200,6 +1225,7 @@ export const TransitionMediaPublicationResponse = zod.object({
   "requestId": zod.string().uuid().nullish(),
   "status": zod.enum(['draft', 'submitted', 'under_review', 'approved', 'published', 'rejected', 'cancelled']),
   "title": zod.string(),
+  "albumPhase": zod.enum(['before', 'after']).optional().describe('Photos avant ou après la sortie.'),
   "description": zod.string().nullish(),
   "decisionReason": zod.string().nullish(),
   "fileCount": zod.number().int().min(transitionMediaPublicationResponseOneFileCountMin),
@@ -1298,6 +1324,10 @@ export const getPublicStatisticsResponseEstablishmentsActiveMin = 0;
 
 export const getPublicStatisticsResponseEstablishmentsWithAdministrativeDataMin = 0;
 
+export const getPublicStatisticsResponseByDrenaItemEstablishmentsActiveMin = 0;
+
+export const getPublicStatisticsResponseByDrenaItemSchoolRegistrationsMin = 0;
+
 
 
 export const GetPublicStatisticsResponse = zod.object({
@@ -1306,11 +1336,11 @@ export const GetPublicStatisticsResponse = zod.object({
   "establishmentsWithAdministrativeData": zod.number().int().min(getPublicStatisticsResponseEstablishmentsWithAdministrativeDataMin).describe('Établissements avec au moins un contact ou courriel renseigné dans le référentiel.'),
   "updatedAt": zod.coerce.date(),
   "byDrena": zod.array(zod.object({
-    "id": zod.string().uuid(),
-    "name": zod.string(),
-    "establishmentsActive": zod.number().int(),
-    "schoolRegistrations": zod.number().int(),
-  })).optional(),
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "establishmentsActive": zod.number().int().min(getPublicStatisticsResponseByDrenaItemEstablishmentsActiveMin),
+  "schoolRegistrations": zod.number().int().min(getPublicStatisticsResponseByDrenaItemSchoolRegistrationsMin)
+}))
 })
 
 
@@ -1330,6 +1360,12 @@ export const getAppStatisticsResponseRequestsByStatusItemCountMin = 0;
 
 export const getAppStatisticsResponseActivitiesByTypeItemCountMin = 0;
 
+export const getAppStatisticsResponseParticipationEstablishmentsWithActivityMin = 0;
+
+export const getAppStatisticsResponseParticipationEstablishmentsActiveMin = 0;
+
+export const getAppStatisticsResponseParticipationPercentageMin = 0;
+
 
 
 export const GetAppStatisticsResponse = zod.object({
@@ -1348,7 +1384,12 @@ export const GetAppStatisticsResponse = zod.object({
   "key": zod.string(),
   "label": zod.string(),
   "count": zod.number().int().min(getAppStatisticsResponseActivitiesByTypeItemCountMin)
-}))
+})),
+  "participation": zod.object({
+  "establishmentsWithActivity": zod.number().int().min(getAppStatisticsResponseParticipationEstablishmentsWithActivityMin),
+  "establishmentsActive": zod.number().int().min(getAppStatisticsResponseParticipationEstablishmentsActiveMin),
+  "percentage": zod.number().min(getAppStatisticsResponseParticipationPercentageMin)
+}).describe('Écoles avec au moins une activité \/ établissements actifs du périmètre.')
 })
 
 

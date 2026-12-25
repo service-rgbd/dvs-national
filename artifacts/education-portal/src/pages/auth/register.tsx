@@ -1,11 +1,11 @@
 import { FormEvent, useMemo, useState } from 'react';
-import { Link } from 'wouter';
 import { Loader2 } from 'lucide-react';
 
 import { PasswordInput } from '@/components/auth/PasswordInput';
-import { publicPortalUrl } from '@/config/agents-portal';
+import { DvsLogo } from '@/components/brand/DvsLogo';
+import { agentsLoginUrl, publicPortalUrl } from '@/config/agents-portal';
 import { institution } from '@/config/institution';
-import { appRoutes, publicRoutes } from '@/content/routes';
+import { publicRoutes } from '@/content/routes';
 import { usePageSeo } from '@/hooks/use-page-seo';
 import { ApiError, useListPublicDrena, useRegisterSchool } from '@workspace/api-client-react';
 
@@ -31,6 +31,7 @@ export default function RegisterPage() {
 
   const drenaQuery = useListPublicDrena();
   const drenaList = drenaQuery.data?.data ?? [];
+  const loginHref = agentsLoginUrl();
   const selectedDrena = useMemo(
     () => drenaList.find((item) => item.id === drenaId) ?? null,
     [drenaList, drenaId],
@@ -76,7 +77,7 @@ export default function RegisterPage() {
     <div className="login-screen">
       <header className="login-screen-top">
         <a href={publicPortalUrl(publicRoutes.home)} className="login-screen-brand">
-          <span className="login-screen-mark" aria-hidden="true" />
+          <DvsLogo className="login-screen-mark" />
           <span>
             {institution.platform.name} — {institution.direction.shortName}
           </span>
@@ -122,7 +123,7 @@ export default function RegisterPage() {
                 <p>
                   DREN retenue : <strong>{success.drenaName}</strong>.
                 </p>
-                <Link href={appRoutes.login}>Aller à la connexion</Link>
+                <a href={loginHref}>Aller à la connexion</a>
               </div>
             ) : (
               <form className="login-screen-form" onSubmit={handleSubmit} noValidate>
@@ -179,9 +180,17 @@ export default function RegisterPage() {
                       {selectedDrena.establishmentsActive > 1 ? 's' : ''} déjà référencé
                       {selectedDrena.establishmentsActive > 1 ? 's' : ''} dans cette DREN.
                     </span>
+                  ) : drenaQuery.isError ? (
+                    <span className="login-screen-hint">
+                      La liste des DREN n’a pas pu être chargée.
+                    </span>
+                  ) : !drenaQuery.isLoading && drenaList.length === 0 ? (
+                    <span className="login-screen-hint">
+                      Aucune DREN n’est publiée pour le moment.
+                    </span>
                   ) : (
                     <span className="login-screen-hint">
-                      Choisissez DREN Abidjan 1, 2, 3 ou 4.
+                      Choisissez la DREN de rattachement de l’établissement.
                     </span>
                   )}
                 </fieldset>
@@ -266,7 +275,16 @@ export default function RegisterPage() {
 
                 {drenaQuery.isError ? (
                   <p className="login-screen-error" role="alert">
-                    Impossible de charger la liste des DREN. Réessayez.
+                    Impossible de charger la liste des DREN.{' '}
+                    <button
+                      type="button"
+                      className="outline-btn"
+                      onClick={() => {
+                        void drenaQuery.refetch();
+                      }}
+                    >
+                      Réessayer
+                    </button>
                   </p>
                 ) : null}
 
@@ -288,7 +306,7 @@ export default function RegisterPage() {
             )}
 
             <p className="login-screen-note">
-              Déjà un compte ? <Link href={appRoutes.login}>Se connecter</Link>
+              Déjà un compte ? <a href={loginHref}>Se connecter</a>
               {' · '}
               <a href={publicPortalUrl(publicRoutes.contact)}>Assistance</a>
             </p>

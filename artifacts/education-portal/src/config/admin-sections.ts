@@ -1,7 +1,7 @@
 import {
   FileText,
   LayoutDashboard,
-  Settings,
+  Megaphone,
   Shield,
   Users,
   type LucideIcon,
@@ -9,7 +9,7 @@ import {
 
 import { appRoutes } from '@/content/routes';
 
-export type AdminSectionId = 'overview' | 'accounts' | 'roles' | 'settings' | 'audit';
+export type AdminSectionId = 'overview' | 'accounts' | 'roles' | 'audit' | 'partners';
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -23,43 +23,43 @@ export type AdminSection = {
 export const ADMIN_SECTIONS: AdminSection[] = [
   {
     id: 'overview',
-    label: 'Vue d\'ensemble',
-    shortLabel: 'Aperçu',
-    description: 'Session active, périmètre et raccourcis administration.',
+    label: 'Analyse',
+    shortLabel: 'Analyse',
+    description: 'DREN, zones, collèges et dossiers du périmètre national.',
     href: appRoutes.administration,
     icon: LayoutDashboard,
   },
   {
     id: 'accounts',
-    label: 'Comptes agents',
+    label: 'Comptes',
     shortLabel: 'Comptes',
-    description: 'Création, désactivation et réinitialisation des accès.',
+    description: 'Ouverture des comptes directeurs, fondateurs et responsables de DREN.',
     href: appRoutes.adminAccounts,
     icon: Users,
   },
   {
     id: 'roles',
-    label: 'Rôles & permissions',
-    shortLabel: 'Rôles',
-    description: 'Matrice RBAC et périmètres géographiques.',
+    label: 'Rangs',
+    shortLabel: 'Rangs',
+    description: 'Hiérarchie DVS, staff et DREN par profil.',
     href: appRoutes.adminRoles,
     icon: Shield,
   },
   {
-    id: 'settings',
-    label: 'Paramètres',
-    shortLabel: 'Réglages',
-    description: 'Configuration plateforme, sécurité et variables.',
-    href: appRoutes.adminSettings,
-    icon: Settings,
-  },
-  {
     id: 'audit',
-    label: 'Journal d\'activité',
+    label: 'Journal',
     shortLabel: 'Journal',
-    description: 'Traçabilité activités scolaires et demandes d’autorisation.',
+    description: 'Qui a accepté les sorties et les photos, et le fil des dossiers.',
     href: appRoutes.adminAudit,
     icon: FileText,
+  },
+  {
+    id: 'partners',
+    label: 'Partenaires',
+    shortLabel: 'Partenaires',
+    description: 'Campagnes sponsorisées sur le site public.',
+    href: appRoutes.adminPartners,
+    icon: Megaphone,
   },
 ];
 

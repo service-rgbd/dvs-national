@@ -1,6 +1,6 @@
-import { isDiscoverPortalSurface } from '@/config/agents-portal';
+import { exposesAgentsAccess, usesDiscoverPublicNavigation } from '@/config/agents-portal';
 
-import { publicRoutes } from './routes';
+import { appRoutes, publicRoutes } from './routes';
 
 export type FooterLink = {
   label: string;
@@ -14,56 +14,75 @@ export type FooterGroup = {
   links: FooterLink[];
 };
 
+/** Liens existants, regroupés par usage : consulter, accompagner. Contacter reste dans les mentions. */
 export const footerGroups: FooterGroup[] = [
   {
-    id: 'footer-pnigvs',
-    title: 'PNIGVS — Modules fonctionnels',
+    id: 'footer-consulter',
+    title: 'Consulter',
     links: [
-      { label: 'Connexion sécurisée et gestion des rôles', href: publicRoutes.espaceAgents },
-      { label: 'Tableau de bord intelligent', href: publicRoutes.services },
       { label: 'Gestion des activités scolaires', href: publicRoutes.vieScolaire },
-      { label: 'Demandes d\'autorisation (Établissement → DREN → DVS)', href: publicRoutes.services },
-      { label: 'Notifications et messagerie interne', href: publicRoutes.services },
-      { label: 'Gestion documentaire et archivage', href: publicRoutes.documents },
+      { label: 'Sorties publiées', href: publicRoutes.galerieSorties },
+      { label: 'Statistiques nationales de la vie scolaire', href: publicRoutes.statistiques },
+      { label: 'Documents publics DVS', href: publicRoutes.documents },
+      { label: 'Annuaire des établissements', href: publicRoutes.etablissements },
+      { label: 'Données ouvertes — data.gouv.ci', href: 'https://data.gouv.ci', external: true },
     ],
   },
   {
-    id: 'footer-reports',
-    title: 'Rapports, publications et statistiques',
+    id: 'footer-accompagner',
+    title: 'Accompagner',
     links: [
-      { label: 'Rapports mensuels et annuels DVS', href: publicRoutes.documents, external: true },
-      { label: 'Statistiques nationales de la vie scolaire', href: publicRoutes.statistiques, external: true },
-      { label: 'Rapports régionaux DREN', href: publicRoutes.documents, external: true },
-      { label: 'Exports PDF, Excel et Word', href: publicRoutes.documents, external: true },
-      { label: 'Données ouvertes — data.gouv.ci', href: 'https://data.gouv.ci', external: true },
+      { label: 'Connexion sécurisée et gestion des rôles', href: publicRoutes.espaceAgents },
+      { label: 'Inscrire un établissement', href: appRoutes.register },
+      { label: 'Services PNIGVS', href: publicRoutes.services },
+      { label: 'Vie scolaire', href: publicRoutes.vieScolaire },
+      { label: 'Documents publics', href: publicRoutes.documents },
+      { label: 'Contactez la DVS', href: publicRoutes.contact },
+    ],
+  },
+];
+
+export const discoverFooterGroups: FooterGroup[] = [
+  {
+    id: 'footer-consulter',
+    title: 'Consulter',
+    links: [
+      { label: 'Activités scolaires autorisées', href: publicRoutes.activites },
+      { label: 'Sorties publiées', href: publicRoutes.galerieSorties },
+      { label: 'Statistiques publiques', href: publicRoutes.statistiques },
+      { label: 'Annuaire des établissements', href: publicRoutes.etablissements },
+      { label: 'Actualités', href: publicRoutes.actualites },
+    ],
+  },
+  {
+    id: 'footer-accompagner',
+    title: 'Accompagner',
+    links: [
+      { label: 'Inscrire un établissement', href: appRoutes.register },
+      { label: 'Vie scolaire', href: publicRoutes.vieScolaire },
+      { label: 'Services PNIGVS', href: publicRoutes.services },
+      { label: 'Recherche', href: publicRoutes.recherche },
+      { label: 'Contactez la DVS', href: publicRoutes.contact },
     ],
   },
 ];
 
 export const footerLegalLinks = [
   { id: 'contact', label: 'Contactez la DVS', href: publicRoutes.contact },
-  { id: 'legal', label: 'Mentions légales', href: publicRoutes.contact },
-  { id: 'privacy', label: 'Données personnelles et cookies', href: publicRoutes.contact },
-  { id: 'cookies', label: 'Gestion des cookies', href: publicRoutes.contact, isCookieAction: true },
-  { id: 'accessibility', label: 'Déclaration d\'accessibilité : partiellement conforme', href: publicRoutes.contact },
+  { id: 'legal', label: 'Mentions légales', href: publicRoutes.mentionsLegales },
+  { id: 'privacy', label: 'Données personnelles et cookies', href: publicRoutes.confidentialite },
+  { id: 'cookies', label: 'Gestion des cookies', href: publicRoutes.confidentialite, isCookieAction: true },
+  { id: 'accessibility', label: 'Accessibilité', href: publicRoutes.accessibilite },
   { id: 'gov', label: 'gouvernement.ci', href: 'https://www.gouv.ci', external: true },
   { id: 'mena', label: 'Ministère de l\'Éducation Nationale et de l\'Alphabétisation', href: 'https://www.education.gouv.ci', external: true },
   { id: 'data', label: 'data.gouv.ci', href: 'https://data.gouv.ci', external: true },
 ] as const;
 
 export function getFooterGroups(): FooterGroup[] {
-  if (!isDiscoverPortalSurface()) {
-    return footerGroups;
-  }
-
-  return footerGroups.map((group) => ({
+  const groups = usesDiscoverPublicNavigation() ? discoverFooterGroups : footerGroups;
+  if (exposesAgentsAccess()) return groups;
+  return groups.map((group) => ({
     ...group,
-    links: group.links.map((link) =>
-      link.href === publicRoutes.espaceAgents
-        ? { label: 'Activités scolaires autorisées', href: publicRoutes.activites }
-        : link.href === publicRoutes.documents
-          ? { label: 'Statistiques publiques', href: publicRoutes.statistiques }
-          : link,
-    ),
+    links: group.links.filter((link) => link.href !== publicRoutes.espaceAgents),
   }));
 }

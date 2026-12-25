@@ -1,0 +1,284 @@
+/**
+ * Chrome ERP (référence captures International School) —
+ * menu latéral sombre, carte marque blanche, contenu gris clair.
+ * Routes, rôles et modules inchangés.
+ */
+
+.dash-shell.app-pro-shell.erp-shell {
+  --app-sidebar-width: 16.25rem;
+  --erp-sidebar: #0e1a2b;
+  --erp-sidebar-text: #c9d4e0;
+  --erp-sidebar-muted: #7d8b9a;
+  --erp-canvas: #eef2f6;
+  grid-template-columns: var(--app-sidebar-width) 1fr;
+  grid-template-rows: 1fr;
+  background: var(--erp-canvas);
+}
+
+.dash-shell.app-pro-shell.erp-shell > .gov-banner {
+  display: none;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-sidebar,
+.dash-shell.app-pro-shell.erp-shell .app-pro-main {
+  grid-row: 1;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-sidebar {
+  width: var(--app-sidebar-width);
+  padding: 1.05rem 0.85rem 1rem;
+  background: #f4faf6;
+  border-top: 0;
+  box-shadow: none;
+  color: #173028;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-sidebar-brand {
+  margin: 0 0 1.35rem;
+  padding: 0;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 0;
+  padding: 0.15rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1a2e28;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-sidebar-brand .brand-mark {
+  width: 3.25rem;
+  height: auto;
+  margin: 0;
+  object-fit: contain;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+}
+
+.dash-shell.app-pro-shell.erp-shell .institution-brand--sidebar .institution-brand-text {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: #1a2e28;
+}
+
+.dash-shell.app-pro-shell.erp-shell .institution-brand--sidebar .institution-brand-text small {
+  margin-top: 0.18rem;
+  font-family: var(--pnigvs-font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #7b8f86;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-group + .app-pro-nav-group {
+  margin-top: 0.95rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-group-label {
+  margin: 0 0 0.55rem;
+  padding: 0 0.15rem;
+  color: #8ea399;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-link,
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-row .app-pro-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.7rem;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #173028;
+  font-size: 0.875rem;
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(16, 42, 32, 0.04);
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-link:hover {
+  background: #f7fcf9;
+  color: #006b40;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-link.is-active {
+  background: #008751;
+  box-shadow: none;
+  color: #fff;
+  font-weight: 700;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-icon {
+  width: 1.35rem;
+  opacity: 0.95;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-chevron,
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-sub-chevron {
+  display: block;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-left: auto;
+  margin-top: 0;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(-45deg);
+  opacity: 0.7;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-item-has-sub.is-open .app-pro-nav-sub-chevron {
+  transform: rotate(45deg);
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-sub-count {
+  display: none;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-sub-toggle {
+  width: 2.1rem;
+  color: #6d7f76;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-sub {
+  padding: 0.4rem 0.4rem 0.45rem 1.05rem;
+  border-radius: 0;
+  background: #e3f5eb;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-sublink {
+  color: #6d7f76;
+  border-radius: 0;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-sublink.is-active,
+.dash-shell.app-pro-shell.erp-shell .app-pro-nav-sublink:hover {
+  color: #006b40;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-footer-link {
+  color: #008751;
+  border-radius: 0;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-main {
+  background: var(--erp-canvas);
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-topbar {
+  min-height: 3.35rem;
+  padding: 0.5rem 1.15rem;
+  background: var(--erp-canvas);
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-search {
+  margin-left: auto;
+  max-width: 18rem;
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-search button {
+  display: none;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-icon-btn,
+.dash-shell.app-pro-shell.erp-shell .app-pro-topbar .dash-icon-btn,
+.dash-shell.app-pro-shell.erp-shell .app-pro-topbar .dash-dren-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #3d4a5c;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-icon-btn:hover,
+.dash-shell.app-pro-shell.erp-shell .app-pro-topbar .dash-icon-btn:hover,
+.dash-shell.app-pro-shell.erp-shell .app-pro-topbar .dash-dren-btn:hover {
+  background: #fff;
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-menu-btn {
+  display: grid;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-topbar .dash-dren-btn span {
+  display: none;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-content.dash-main {
+  padding: 0.15rem 1.15rem 1.35rem;
+}
+
+.dash-shell.app-pro-shell.erp-shell .app-pro-page--dashboard {
+  gap: 0.65rem;
+}
+
+.dash-shell.app-pro-shell.erp-shell .dash-main-inner {
+  max-width: none;
+}
+
+@media (max-width: 768px) {
+  .dash-shell.app-pro-shell.erp-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell .app-pro-content.dash-main {
+    padding: var(--pnigvs-space-3) var(--pnigvs-space-4) var(--pnigvs-space-4);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell .app-pro-search {
+    margin-left: 0;
+    max-width: none;
+    flex: 1;
+  }
+}
+
+@media (min-width: 64em) {
+  .dash-shell.app-pro-shell.erp-shell .app-pro-content.dash-main {
+    padding: 0.15rem 1.15rem 1.35rem;
+  }
+}
+
+@media (min-width: 769px) {
+  .dash-shell.app-pro-shell.erp-shell.is-sidebar-collapsed:not(.is-compact-nav) {
+    --app-sidebar-width: 5.25rem;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell.is-sidebar-collapsed:not(.is-compact-nav) .app-pro-nav-chevron,
+  .dash-shell.app-pro-shell.erp-shell.is-sidebar-collapsed:not(.is-compact-nav) .app-pro-nav-sub-toggle,
+  .dash-shell.app-pro-shell.erp-shell.is-sidebar-collapsed:not(.is-compact-nav) .institution-brand--sidebar .institution-brand-text {
+    display: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell.is-sidebar-collapsed:not(.is-compact-nav) .app-pro-brand-link {
+    justify-content: center;
+    padding: 0.65rem;
+  }
+}

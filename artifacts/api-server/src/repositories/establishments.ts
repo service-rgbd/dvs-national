@@ -6,9 +6,11 @@ import {
   eq,
   ilike,
   or,
+  type Column,
   type SQL,
 } from "drizzle-orm";
 
+import { OFFICIAL_TEACHING_ORDERS } from "@workspace/api-zod";
 import {
   db,
   ddena,
@@ -17,12 +19,21 @@ import {
   establishments,
   localities,
   regions,
+  roles,
+  userRoles,
+  users,
 } from "@workspace/db";
 
-import { badRequest, forbidden, notFound } from "../lib/errors";
-import type { AuthenticatedUser } from "./auth";
+import { ApiError, badRequest, forbidden, notFound } from "../lib/errors";
+import { verifyPassword, type AuthenticatedUser } from "./auth";
 import { assertEstablishmentInScope } from "./establishment-access";
-import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
+import {
+  establishmentScopeCondition,
+  getUserScope,
+  isNationalRole,
+  isSchoolHeadRoleCode,
+  type UserScope,
+} from "./user-scope";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -90,11 +101,7 @@ function likeTerm(value: string): string {
   return `%${value.trim()}%`;
 }
 
-function matchCodeOrName(
-  codeColumn: typeof regions.code,
-  nameColumn: typeof regions.name,
-  value: string,
-): SQL {
+function matchCodeOrName(codeColumn: Column, nameColumn: Column, value: string): SQL {
   const term = likeTerm(value);
   return or(ilike(codeColumn, term), ilike(nameColumn, term))!;
 }
@@ -168,26 +175,10 @@ function buildFilters(input: ListEstablishmentsInput): SQL[] {
   return filters;
 }
 
-const NO_ACCESS_ESTABLISHMENT_ID = "00000000-0000-0000-0000-000000000000";
-
-function establishmentScopeCondition(scope: UserScope): SQL | undefined {
-  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
-  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
-  if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
-  if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
-  if (scope.regionId) return eq(establishments.regionId, scope.regionId);
-  if (isNationalRole(scope.roleCodes)) return undefined;
-  return eq(establishments.id, NO_ACCESS_ESTABLISHMENT_ID);
-}
-
 function withScopeFilters(filters: SQL[], scope?: UserScope): SQL[] {
   if (!scope) return filters;
   const scopeCondition = establishmentScopeCondition(scope);
-  if (scopeCondition) return [...filters, scopeCondition];
-  if (!isNationalRole(scope.roleCodes)) {
-    return [...filters, eq(establishments.id, NO_ACCESS_ESTABLISHMENT_ID)];
-  }
-  return filters;
+  return scopeCondition ? [...filters, scopeCondition] : filters;
 }
 
 function sortColumn(sort: ListEstablishmentsInput["sort"]) {
@@ -383,6 +374,102 @@ export async function setEstablishmentPortalActivityAuthorized(
     .returning();
 
   if (!updated) throw badRequest("Mise à jour impossible.");
+
+  const detail = await getEstablishmentById(establishmentId);
+  if (!detail) throw notFound("Établissement introuvable.");
+  return detail;
+}
+
+const OFFICIAL_TEACHING_ORDER_SET = new Set<string>(OFFICIAL_TEACHING_ORDERS);
+
+export type EstablishmentFicheUpdate = {
+  name?: string;
+  email?: string | null;
+  contacts?: string | null;
+  teachingOrder?: string | null;
+  recognizedCycle?: string | null;
+};
+
+async function assertSchoolHeadOfEstablishment(
+  user: AuthenticatedUser,
+  establishmentId: string,
+): Promise<void> {
+  const rows = await db
+    .select({
+      roleCode: roles.code,
+      establishmentId: userRoles.establishmentId,
+    })
+    .from(userRoles)
+    .innerJoin(roles, eq(userRoles.roleId, roles.id))
+    .where(eq(userRoles.userId, user.id));
+
+  const owns = rows.some(
+    (row) => isSchoolHeadRoleCode(row.roleCode) && row.establishmentId === establishmentId,
+  );
+
+  if (!owns) {
+    throw forbidden("Seul le chef de cet établissement peut modifier la fiche.");
+  }
+}
+
+/**
+ * Met à jour la fiche de l'établissement du chef connecté.
+ * Le mot de passe est vérifié avant toute écriture. Les colonnes de rattachement
+ * (code, DREN, région, cycle autorisé, feu vert) ne sont jamais modifiées.
+ */
+export async function updateOwnEstablishmentFiche(
+  user: AuthenticatedUser,
+  establishmentId: string,
+  password: string,
+  patch: EstablishmentFicheUpdate,
+): Promise<EstablishmentDetail> {
+  await assertSchoolHeadOfEstablishment(user, establishmentId);
+
+  const existing = await getEstablishmentById(establishmentId);
+  if (!existing) throw notFound("Établissement introuvable.");
+
+  const [account] = await db
+    .select({
+      passwordHash: users.passwordHash,
+      status: users.status,
+    })
+    .from(users)
+    .where(eq(users.id, user.id))
+    .limit(1);
+
+  if (!account || account.status !== "active") {
+    throw forbidden("Votre compte ne peut pas modifier cette fiche.");
+  }
+
+  const passwordValid = await verifyPassword(password, account.passwordHash);
+  if (!passwordValid) {
+    throw new ApiError(403, "INVALID_PASSWORD", "Mot de passe incorrect.");
+  }
+
+  if (
+    patch.teachingOrder != null &&
+    !OFFICIAL_TEACHING_ORDER_SET.has(patch.teachingOrder) &&
+    patch.teachingOrder !== existing.teachingOrder
+  ) {
+    throw badRequest("Cet ordre d'enseignement ne fait pas partie du référentiel.");
+  }
+
+  const changes: {
+    name?: string;
+    email?: string | null;
+    contacts?: string | null;
+    teachingOrder?: string | null;
+    recognizedCycle?: string | null;
+    updatedAt: Date;
+  } = { updatedAt: new Date() };
+
+  if (patch.name !== undefined) changes.name = patch.name;
+  if (patch.email !== undefined) changes.email = patch.email;
+  if (patch.contacts !== undefined) changes.contacts = patch.contacts;
+  if (patch.teachingOrder !== undefined) changes.teachingOrder = patch.teachingOrder;
+  if (patch.recognizedCycle !== undefined) changes.recognizedCycle = patch.recognizedCycle;
+
+  await db.update(establishments).set(changes).where(eq(establishments.id, establishmentId));
 
   const detail = await getEstablishmentById(establishmentId);
   if (!detail) throw notFound("Établissement introuvable.");

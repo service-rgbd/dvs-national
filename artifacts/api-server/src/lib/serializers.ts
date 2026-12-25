@@ -9,6 +9,7 @@ export function serializeActivity(activity: ActivitySummary) {
   return {
     ...activity,
     scheduledAt: activity.scheduledAt?.toISOString() ?? null,
+    submittedAt: activity.submittedAt?.toISOString() ?? null,
     createdAt: activity.createdAt.toISOString(),
   };
 }

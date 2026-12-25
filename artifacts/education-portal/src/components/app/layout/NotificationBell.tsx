@@ -17,7 +17,7 @@ export function NotificationBell() {
   return (
     <Link
       href={appRoutes.notifications}
-      className={`dash-icon-btn dash-icon-btn--ghost${isActive ? ' is-active' : ''}`}
+      className={`app-pro-icon-btn dash-icon-btn dash-icon-btn--ghost${isActive ? ' is-active' : ''}`}
       aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`}
       aria-current={isActive ? 'page' : undefined}
     >

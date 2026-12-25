@@ -1,30 +1,59 @@
+import { useEffect, useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import {
+  Activity,
+  ArrowLeft,
+  BarChart3,
+  BookOpen,
+  Building2,
   CalendarDays,
-  Camera,
+  Check,
+  FileText,
+  Folder,
   GraduationCap,
-  Hash,
-  ListOrdered,
-  Mail,
+  Home,
+  Landmark,
+  Leaf,
+  Loader2,
+  Map as MapIcon,
   MapPin,
   Phone,
-  School,
+  QrCode,
   Shield,
-  type LucideIcon,
+  Users,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { Link } from 'wouter';
-import type { EstablishmentDetail } from '@workspace/api-client-react';
-import { useListActivities, useListPublicMediaPublications } from '@workspace/api-client-react';
+import type { ActivitySummary, EstablishmentDetail } from '@workspace/api-client-react';
+import { useListActivities, useListPublicActivities } from '@workspace/api-client-react';
 
+import {
+  EstablishmentFicheEditButton,
+  EstablishmentFicheEditor,
+  useCanEditOwnEstablishment,
+} from '@/components/app/establishments/EstablishmentFicheEditor';
+import { EstablishmentPortalActivityGate } from '@/components/app/establishments/EstablishmentPortalActivityGate';
+import { EstablishmentAvatar } from '@/components/public/EstablishmentAvatar';
+import { establishmentStatusLabel } from '@/components/public/EstablishmentRecord';
+import { parseActivityRubrics } from '@/config/activity-rubrics';
 import { appRoutes } from '@/content/routes';
+import { establishmentAvatarSource } from '@/lib/establishment-avatar';
 import { liveQueryHookOptions } from '@/lib/query-sync';
 
-const STATUS_LABELS: Record<string, string> = {
-  active: 'Actif',
-  inactive: 'Inactif',
-  pending: 'En attente',
-  archived: 'Archivé',
+type EstablishmentDetailViewProps = {
+  data: EstablishmentDetail;
 };
+
+type FicheTab = 'administrative' | 'results' | 'path' | 'documents';
+
+type Fact = {
+  id: string;
+  label: string;
+  value: string;
+  empty: boolean;
+  icon: LucideIcon;
+};
+
+const EMPTY = 'Non renseigné';
 
 const TEACHING_ORDER_LABELS: Record<string, string> = {
   LAIC: 'Enseignement laïc',
@@ -34,225 +63,435 @@ const TEACHING_ORDER_LABELS: Record<string, string> = {
   AUTRE_CONFESSION: 'Autre confession',
 };
 
-type EstablishmentDetailViewProps = {
-  data: EstablishmentDetail;
-};
+const TABS: { id: FicheTab; label: string; short: string; icon: LucideIcon }[] = [
+  { id: 'administrative', label: 'Fiche administrative', short: 'Fiche', icon: FileText },
+  { id: 'results', label: 'Résultats', short: 'Résultats', icon: BarChart3 },
+  { id: 'path', label: 'Parcours scolaire', short: 'Parcours', icon: CalendarDays },
+  { id: 'documents', label: 'Documents', short: 'Documents', icon: Folder },
+];
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+function filled(value: string | null | undefined): string | null {
+  const text = value?.trim();
+  return text ? text : null;
 }
 
-function displayValue(value: string | number | null | undefined, fallback = '—'): string {
-  if (value == null || value === '') return fallback;
-  return String(value);
+function shown(value: string | null | undefined): string {
+  return filled(value) ?? EMPTY;
 }
 
-function teachingOrderLabel(value: string | null | undefined): string {
-  if (!value) return '—';
-  return TEACHING_ORDER_LABELS[value] ?? value;
+function teachingValue(value: string | null | undefined): string {
+  const raw = filled(value);
+  if (!raw) return EMPTY;
+  return TEACHING_ORDER_LABELS[raw] ?? raw;
 }
 
-function statusLabel(status: string): string {
-  return STATUS_LABELS[status] ?? status;
+function mergeActivities(primary: ActivitySummary[], extra: ActivitySummary[]): ActivitySummary[] {
+  const map = new Map<string, ActivitySummary>();
+  for (const activity of [...primary, ...extra]) map.set(activity.id, activity);
+  return [...map.values()];
 }
 
-function Fact({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: ReactNode;
-  icon: LucideIcon;
-}) {
+function rubricIcon(type: string): LucideIcon {
+  const first = parseActivityRubrics(type)[0] ?? '';
+  if (first === 'Nature et Science') return Leaf;
+  if (first === 'Histoire et Culture' || first === 'Institutions et citoyenneté') return Landmark;
+  if (first === 'Sport et Loisirs') return Activity;
+  return BookOpen;
+}
+
+function FactList({ rows, withIcons = false }: { rows: Fact[]; withIcons?: boolean }) {
   return (
-    <div className="est-sheet-fact">
-      <dt>
-        <Icon size={13} aria-hidden="true" />
-        {label}
-      </dt>
-      <dd>{value}</dd>
-    </div>
+    <dl className="est-app-rows">
+      {rows.map((row) => {
+        const Icon = row.icon;
+        return (
+          <div key={row.id} className="est-app-row">
+            <dt>
+              {withIcons ? <Icon size={16} strokeWidth={2.1} aria-hidden="true" /> : null}
+              {row.label}
+            </dt>
+            <dd className={row.empty ? 'is-empty' : undefined}>{row.value}</dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 
-function EstablishmentRelated({
-  establishmentId,
-  establishmentName,
-}: {
-  establishmentId: string;
-  establishmentName: string;
-}) {
-  const { data: activitiesData } = useListActivities({ page: 1, pageSize: 50 }, liveQueryHookOptions());
-  const { data: photosData } = useListPublicMediaPublications(
-    { page: 1, pageSize: 12, establishmentId, mediaType: 'photo' },
+function EstablishmentActivities({ establishmentId }: { establishmentId: string }) {
+  const activitiesQuery = useListActivities({ page: 1, pageSize: 50 }, liveQueryHookOptions());
+  const publicActivitiesQuery = useListPublicActivities(
+    { establishmentId, page: 1, pageSize: 50 },
     liveQueryHookOptions(),
   );
 
-  const activities = (activitiesData?.data ?? [])
-    .filter((activity) => activity.establishmentId === establishmentId)
-    .slice(0, 6);
-  const photos = (photosData?.data ?? []).filter(
-    (item) => item.coverMediaType === 'photo' || item.fileCount > 0,
+  const activities = mergeActivities(
+    publicActivitiesQuery.data?.data ?? [],
+    (activitiesQuery.data?.data ?? []).filter((activity) => activity.establishmentId === establishmentId),
   );
 
-  return (
-    <div className="est-related">
-      <section className="est-sheet-section" aria-labelledby="est-activities-heading">
-        <header className="est-sheet-head">
-          <h2 id="est-activities-heading">Activités scolaires</h2>
-          <Link href={appRoutes.activities}>Toutes les activités</Link>
-        </header>
-        {activities.length === 0 ? (
-          <p className="est-related-empty">Aucune activité enregistrée pour {establishmentName}.</p>
-        ) : (
-          <ul className="est-related-list">
-            {activities.map((activity) => (
-              <li key={activity.id}>
-                <CalendarDays size={14} aria-hidden="true" />
-                <span>
-                  <strong>{activity.title}</strong>
-                  <em>
-                    {activity.type}
-                    {activity.scheduledAt ? ` · ${formatDate(activity.scheduledAt)}` : ''}
-                  </em>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+  const loading = activitiesQuery.isLoading || publicActivitiesQuery.isLoading;
+  const bothFailed = activitiesQuery.isError && publicActivitiesQuery.isError;
 
-      <section className="est-sheet-section" aria-labelledby="est-photos-heading">
-        <header className="est-sheet-head">
-          <h2 id="est-photos-heading">Photos publiées</h2>
-          <Link href={appRoutes.mediaPublications}>Galerie</Link>
-        </header>
-        {photos.length === 0 ? (
-          <p className="est-related-empty">Aucune photo publiée pour cet établissement.</p>
-        ) : (
-          <ul className="est-photo-grid">
-            {photos.map((photo) => (
-              <li key={photo.id}>
-                <Link href={appRoutes.mediaPublicationDetail(photo.id)} className="est-photo-link">
-                  {photo.coverDownloadUrl && photo.coverMediaType === 'photo' ? (
-                    <img src={photo.coverDownloadUrl} alt="" loading="lazy" />
-                  ) : (
-                    <span className="est-photo-fallback" aria-hidden="true">
-                      <Camera size={18} />
+  return (
+    <section className="est-app-activities" aria-labelledby="est-activities-heading">
+      <div className="est-app-card-head">
+        <BarChart3 size={18} strokeWidth={2.1} aria-hidden="true" />
+        <h2 id="est-activities-heading">Activités</h2>
+      </div>
+      {loading && activities.length === 0 ? (
+        <p className="est-app-inline" role="status">
+          <Loader2 className="spin" size={16} aria-hidden="true" />
+          Chargement des activités…
+        </p>
+      ) : null}
+      {!loading && bothFailed && activities.length === 0 ? (
+        <p className="est-app-empty-copy">Les activités de cet établissement ne sont pas disponibles pour le moment.</p>
+      ) : null}
+      {!loading && !bothFailed && activities.length === 0 ? (
+        <p className="est-app-empty-copy">Aucune activité enregistrée pour cet établissement.</p>
+      ) : null}
+      {activities.length > 0 ? (
+        <ul className="est-app-activity-list">
+          {activities.map((activity) => {
+            const Icon = rubricIcon(activity.type);
+            const rubric = parseActivityRubrics(activity.type).join(' · ');
+            const title = filled(activity.title);
+            const description = filled(activity.description);
+            const location = filled(activity.location);
+            return (
+              <li key={activity.id}>
+                <Link href={appRoutes.activityDetail(activity.id)} className="est-app-activity">
+                  <span className="est-app-activity-icon" aria-hidden="true">
+                    <Icon size={18} strokeWidth={2.1} />
+                  </span>
+                  <span className="est-app-activity-id">
+                    <span className="est-app-activity-rubric">{rubric || EMPTY}</span>
+                    <span className={title ? 'est-app-activity-title' : 'est-app-activity-title is-empty'}>
+                      {title ?? EMPTY}
                     </span>
-                  )}
-                  <span>{photo.title}</span>
+                  </span>
+                  <span className={description ? 'est-app-activity-text' : 'est-app-activity-text is-empty'}>
+                    {description ?? EMPTY}
+                  </span>
+                  <span className={location ? 'est-app-activity-place' : 'est-app-activity-place is-empty'}>
+                    <MapPin size={14} strokeWidth={2.2} aria-hidden="true" />
+                    Lieu : {location ?? EMPTY}
+                  </span>
                 </Link>
               </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+            );
+          })}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+function EmptyTab({
+  id,
+  labelledBy,
+  title,
+  text,
+}: {
+  id: string;
+  labelledBy: string;
+  title: string;
+  text: string;
+}) {
+  return (
+    <section className="est-app-empty" role="tabpanel" id={id} aria-labelledby={labelledBy}>
+      <h2>{title}</h2>
+      <p>{text}</p>
+    </section>
   );
 }
 
 export function EstablishmentDetailView({ data }: EstablishmentDetailViewProps) {
-  const locationLine = [data.region.name, data.drena.name, data.locality.name]
-    .filter(Boolean)
-    .join(' · ');
+  const [tab, setTab] = useState<FicheTab>('administrative');
+  const [editing, setEditing] = useState(false);
+  const canEdit = useCanEditOwnEstablishment(data.id);
 
-  const contactParts = data.contacts
-    ?.split(/[,;/|]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
+  useEffect(() => {
+    setEditing(false);
+  }, [data.id]);
+  const statusLabel = establishmentStatusLabel(data.status);
+  const statusTone =
+    data.status === 'active' ? 'is-on' : data.status === 'pending' ? 'is-wait' : 'is-off';
 
-  const hasContacts = Boolean(data.email || contactParts?.length);
+  const placeRows: Fact[] = [
+    {
+      id: 'region',
+      label: 'Région',
+      value: shown(data.region.name),
+      empty: !filled(data.region.name),
+      icon: MapPin,
+    },
+    {
+      id: 'dren',
+      label: 'DREN',
+      value: shown(data.drena.name),
+      empty: !filled(data.drena.name),
+      icon: Building2,
+    },
+    {
+      id: 'ddena',
+      label: 'DDENA',
+      value: shown(data.ddena?.name),
+      empty: !filled(data.ddena?.name),
+      icon: Shield,
+    },
+    {
+      id: 'department',
+      label: 'Département',
+      value: shown(data.department?.name),
+      empty: !filled(data.department?.name),
+      icon: MapIcon,
+    },
+    {
+      id: 'locality',
+      label: 'Localité',
+      value: shown(data.locality.name),
+      empty: !filled(data.locality.name),
+      icon: MapPin,
+    },
+  ];
 
-  const geoPath = [
-    { label: 'Région', name: data.region.name },
-    { label: 'DREN', name: data.drena.name },
-    data.ddena ? { label: 'DDEN', name: data.ddena.name } : null,
-    data.department ? { label: 'Département', name: data.department.name } : null,
-    { label: 'Localité', name: data.locality.name },
-  ].filter((item): item is { label: string; name: string } => Boolean(item));
+  const teachingRows: Fact[] = [
+    {
+      id: 'order',
+      label: "Ordre d'enseignement",
+      value: teachingValue(data.teachingOrder),
+      empty: !filled(data.teachingOrder),
+      icon: GraduationCap,
+    },
+    {
+      id: 'authorized',
+      label: 'Cycle autorisé',
+      value: shown(data.authorizedCycle),
+      empty: !filled(data.authorizedCycle),
+      icon: BookOpen,
+    },
+    {
+      id: 'recognized',
+      label: 'Cycle reconnu',
+      value: shown(data.recognizedCycle),
+      empty: !filled(data.recognizedCycle),
+      icon: BookOpen,
+    },
+    {
+      id: 'list',
+      label: 'N° de liste',
+      value: data.listNumber != null ? String(data.listNumber) : EMPTY,
+      empty: data.listNumber == null,
+      icon: FileText,
+    },
+  ];
+
+  const contactRows: Fact[] = [
+    {
+      id: 'email',
+      label: 'Courriel',
+      value: shown(data.email),
+      empty: !filled(data.email),
+      icon: Phone,
+    },
+    {
+      id: 'contacts',
+      label: 'Contacts',
+      value: shown(data.contacts),
+      empty: !filled(data.contacts),
+      icon: Phone,
+    },
+  ];
 
   return (
-    <div className="est-detail">
-      <header className="est-detail-hero">
-        <div className="est-detail-hero-main">
-          <div className="est-detail-hero-icon" aria-hidden="true">
-            <School size={36} strokeWidth={1.6} />
-          </div>
-          <div className="est-detail-hero-copy">
-            <p className="est-detail-hero-eyebrow">Établissement scolaire</p>
-            <h1 className="est-detail-hero-title">{data.name}</h1>
-            <p className="est-detail-hero-location">
-              <MapPin size={14} aria-hidden="true" />
-              {locationLine}
-            </p>
-            <p className="est-detail-hero-legend">
-              <span>{statusLabel(data.status)}</span>
-              {data.teachingOrder ? <span>{teachingOrderLabel(data.teachingOrder)}</span> : null}
-              <span>Code {data.establishmentCode}</span>
+    <article className="est-app-fiche">
+      <nav className="est-app-crumb" aria-label="Fil d'Ariane">
+        <Link href={appRoutes.app}>
+          <Home size={14} strokeWidth={2.2} aria-hidden="true" />
+          Accueil
+        </Link>
+        <span aria-hidden="true">&gt;</span>
+        <Link href={appRoutes.establishments}>Établissements</Link>
+        <span aria-hidden="true">&gt;</span>
+        <span aria-current="page">{data.name}</span>
+      </nav>
+
+      <header className="est-app-head">
+        <div className="est-app-identity">
+          <EstablishmentAvatar
+            {...establishmentAvatarSource(data)}
+            className="est-app-mark est-app-mark--photo"
+            variant="square"
+          />
+          <span className="est-app-mark est-app-mark--glyph" aria-hidden="true">
+            <GraduationCap size={26} strokeWidth={2.1} />
+          </span>
+          <div className="est-app-identity-copy">
+            <h1>{data.name}</h1>
+            <p>
+              {shown(data.establishmentCode)} · {shown(data.locality.name)} · {shown(data.drena.name)}
             </p>
           </div>
         </div>
+        <div className="est-app-head-actions">
+          <EstablishmentFicheEditButton
+            visible={canEdit}
+            open={editing}
+            onOpen={() => {
+              setTab('administrative');
+              setEditing(true);
+            }}
+          />
+          <Link href={appRoutes.establishments} className="est-app-back">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Annuaire
+          </Link>
+        </div>
       </header>
 
-      <section className="est-sheet-section" aria-labelledby="est-id-heading">
-        <h2 id="est-id-heading">Identification</h2>
-        <dl className="est-sheet-facts">
-          <Fact icon={Shield} label="Statut" value={statusLabel(data.status)} />
-          <Fact icon={Hash} label="Code" value={data.establishmentCode} />
-          <Fact icon={ListOrdered} label="N° de liste" value={displayValue(data.listNumber)} />
-          <Fact icon={CalendarDays} label="Mise à jour" value={formatDate(data.updatedAt)} />
-        </dl>
-      </section>
+      <ul className="est-app-kpis" aria-label="Repères de l'établissement">
+        <li className="est-app-kpi">
+          <span className="est-app-kpi-icon" aria-hidden="true">
+            <QrCode size={18} strokeWidth={2.1} />
+          </span>
+          <span className="est-app-kpi-copy">
+            <strong className={filled(data.establishmentCode) ? undefined : 'is-empty'}>
+              {shown(data.establishmentCode)}
+            </strong>
+            <span>Code élève</span>
+          </span>
+        </li>
+        <li className="est-app-kpi">
+          <span className="est-app-kpi-icon" aria-hidden="true">
+            <Users size={18} strokeWidth={2.1} />
+          </span>
+          <span className="est-app-kpi-copy">
+            <strong className={filled(data.locality.name) ? undefined : 'is-empty'}>
+              {shown(data.locality.name)}
+            </strong>
+            <span>Commune</span>
+          </span>
+        </li>
+        <li className="est-app-kpi">
+          <span className="est-app-kpi-icon" aria-hidden="true">
+            <Landmark size={18} strokeWidth={2.1} />
+          </span>
+          <span className="est-app-kpi-copy">
+            <strong className={filled(data.drena.name) ? undefined : 'is-empty'}>
+              {shown(data.drena.name)}
+            </strong>
+            <span>DREN</span>
+          </span>
+        </li>
+        <li className="est-app-kpi">
+          <span className="est-app-kpi-icon" aria-hidden="true">
+            <Activity size={18} strokeWidth={2.1} />
+          </span>
+          <span className="est-app-kpi-copy">
+            <strong className={`est-app-status ${statusTone}`}>
+              {data.status === 'active' ? <Check size={14} strokeWidth={2.8} aria-hidden="true" /> : null}
+              {statusLabel}
+            </strong>
+            <span>Statut</span>
+          </span>
+        </li>
+      </ul>
 
-      <section className="est-sheet-section" aria-labelledby="est-school-heading">
-        <h2 id="est-school-heading">Cycles</h2>
-        <dl className="est-sheet-facts">
-          <Fact icon={GraduationCap} label="Ordre" value={teachingOrderLabel(data.teachingOrder)} />
-          <Fact icon={GraduationCap} label="Autorisé" value={displayValue(data.authorizedCycle)} />
-          <Fact icon={GraduationCap} label="Reconnu" value={displayValue(data.recognizedCycle)} />
-        </dl>
-      </section>
+      <div className="est-app-tabs" role="tablist" aria-label="Sections de la fiche">
+        {TABS.map((item) => {
+          const Icon = item.icon;
+          const selected = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`est-tab-${item.id}`}
+              className={selected ? 'est-app-tab is-active' : 'est-app-tab'}
+              aria-selected={selected}
+              aria-controls={`est-panel-${item.id}`}
+              onClick={() => setTab(item.id)}
+            >
+              <Icon size={16} strokeWidth={2.1} aria-hidden="true" />
+              <span className="est-app-tab-full">{item.label}</span>
+              <span className="est-app-tab-short">{item.short}</span>
+            </button>
+          );
+        })}
+      </div>
 
-      <section className="est-sheet-section" aria-labelledby="est-geo-heading">
-        <h2 id="est-geo-heading">Localité</h2>
-        <p className="est-geo-line">
-          {geoPath.map((place, index) => (
-            <span key={`${place.label}-${place.name}`}>
-              {index > 0 ? ' · ' : null}
-              <em>{place.label}</em> {place.name}
-            </span>
-          ))}
-        </p>
-      </section>
+      {tab === 'administrative' ? (
+        <div role="tabpanel" id="est-panel-administrative" aria-labelledby="est-tab-administrative">
+          {editing && canEdit ? (
+            <EstablishmentFicheEditor key={data.id} data={data} onClose={() => setEditing(false)} />
+          ) : null}
+          <div className="est-app-grid">
+            <section className="est-app-card" aria-labelledby="est-general-heading">
+              <div className="est-app-card-head">
+                <Users size={18} strokeWidth={2.1} aria-hidden="true" />
+                <h2 id="est-general-heading">Informations générales</h2>
+              </div>
+              <div className="est-app-general">
+                <EstablishmentAvatar
+                  {...establishmentAvatarSource(data)}
+                  className="est-app-general-avatar"
+                  variant="rounded"
+                />
+                <FactList rows={placeRows} withIcons />
+              </div>
+            </section>
 
-      {hasContacts ? (
-        <section className="est-sheet-section est-sheet-contacts-block" aria-labelledby="est-contact-heading">
-          <h2 id="est-contact-heading">Coordonnées</h2>
-          <p className="est-contact-line">
-            {data.email ? (
-              <a href={`mailto:${data.email}`}>
-                <Mail size={14} aria-hidden="true" />
-                {data.email}
-              </a>
-            ) : null}
-            {contactParts?.map((contact) => (
-              <a key={contact} href={`tel:${contact.replace(/\s+/g, '')}`}>
-                <Phone size={14} aria-hidden="true" />
-                {contact}
-              </a>
-            ))}
-          </p>
-        </section>
+            <div className="est-app-stack">
+              <section className="est-app-card est-app-card--mint" aria-labelledby="est-school-heading">
+                <div className="est-app-card-head">
+                  <BookOpen size={18} strokeWidth={2.1} aria-hidden="true" />
+                  <h2 id="est-school-heading">Enseignement</h2>
+                </div>
+                <FactList rows={teachingRows} />
+              </section>
+              <section className="est-app-card est-app-card--mint" aria-labelledby="est-contact-heading">
+                <div className="est-app-card-head">
+                  <Phone size={18} strokeWidth={2.1} aria-hidden="true" />
+                  <h2 id="est-contact-heading">Coordonnées</h2>
+                </div>
+                <FactList rows={contactRows} />
+              </section>
+            </div>
+          </div>
+
+          <EstablishmentPortalActivityGate establishment={data} />
+          <EstablishmentActivities establishmentId={data.id} />
+        </div>
       ) : null}
 
-      <EstablishmentRelated establishmentId={data.id} establishmentName={data.name} />
-    </div>
+      {tab === 'results' ? (
+        <EmptyTab
+          id="est-panel-results"
+          labelledBy="est-tab-results"
+          title="Résultats"
+          text="Aucun résultat n'est enregistré pour cet établissement."
+        />
+      ) : null}
+
+      {tab === 'path' ? (
+        <EmptyTab
+          id="est-panel-path"
+          labelledBy="est-tab-path"
+          title="Parcours scolaire"
+          text="Aucun parcours scolaire n'est enregistré pour cet établissement."
+        />
+      ) : null}
+
+      {tab === 'documents' ? (
+        <EmptyTab
+          id="est-panel-documents"
+          labelledBy="est-tab-documents"
+          title="Documents"
+          text="Aucun document n'est enregistré sur cette fiche."
+        />
+      ) : null}
+    </article>
   );
 }

@@ -5,17 +5,18 @@ import { appRoutes } from '@/content/routes';
 export type MediaStatusFilter = {
   status: MediaPublicationStatus;
   label: string;
+  shortLabel: string;
   group: 'active' | 'closed';
 };
 
 export const MEDIA_STATUS_FILTERS: MediaStatusFilter[] = [
-  { status: 'draft', label: 'Brouillons', group: 'active' },
-  { status: 'submitted', label: 'Soumis', group: 'active' },
-  { status: 'under_review', label: 'En analyse', group: 'active' },
-  { status: 'approved', label: 'Validés DVS', group: 'active' },
-  { status: 'published', label: 'Publiés', group: 'closed' },
-  { status: 'rejected', label: 'Rejetés', group: 'closed' },
-  { status: 'cancelled', label: 'Annulés', group: 'closed' },
+  { status: 'draft', label: 'Brouillons', shortLabel: 'Brouillon', group: 'active' },
+  { status: 'submitted', label: 'Soumis', shortLabel: 'Soumis', group: 'active' },
+  { status: 'under_review', label: 'En analyse', shortLabel: 'Analyse', group: 'active' },
+  { status: 'approved', label: 'Validés DVS', shortLabel: 'Validés', group: 'active' },
+  { status: 'published', label: 'Publiés', shortLabel: 'Publiés', group: 'closed' },
+  { status: 'rejected', label: 'Rejetés', shortLabel: 'Rejetés', group: 'closed' },
+  { status: 'cancelled', label: 'Annulés', shortLabel: 'Annulés', group: 'closed' },
 ];
 
 export const MEDIA_STATUS_LABELS: Record<MediaPublicationStatus, string> = {

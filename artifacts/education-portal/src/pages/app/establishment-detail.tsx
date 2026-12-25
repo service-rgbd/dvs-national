@@ -1,5 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from 'wouter';
+import { useParams } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { getGetAppEstablishmentByIdQueryOptions } from '@workspace/api-client-react';
 
@@ -70,19 +69,7 @@ export default function AppEstablishmentDetailPage() {
   }
 
   return (
-    <AppPage
-      title={data.name}
-      hideHeading
-      breadcrumb={[
-        { label: 'Établissements', href: appRoutes.establishments },
-        { label: data.name },
-      ]}
-      action={
-        <Link href={appRoutes.establishments} className="dash-panel-link app-pro-header-action">
-          <ArrowLeft size={14} aria-hidden="true" /> Retour à l&apos;annuaire
-        </Link>
-      }
-    >
+    <AppPage className="ref-page ref-page--establishment" title={data.name} hideHeading>
       <AppProPageShell>
         <EstablishmentDetailView data={data} />
       </AppProPageShell>

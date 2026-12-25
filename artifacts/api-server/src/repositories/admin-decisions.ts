@@ -13,7 +13,7 @@ import {
   users,
 } from "@workspace/db";
 
-const ADMIN_ROLES = ["dvs_director", "dvs_staff", "drena_manager"] as const;
+import { ADMIN_ROLE_CODES } from "./user-scope";
 
 export type AdminDecision = {
   id: string;
@@ -49,7 +49,7 @@ export async function listAdminDecisions(): Promise<{ decisions: AdminDecision[]
     .innerJoin(users, eq(requestStatusHistory.changedBy, users.id))
     .innerJoin(userRoles, eq(userRoles.userId, users.id))
     .innerJoin(roles, eq(userRoles.roleId, roles.id))
-    .where(and(eq(requestStatusHistory.newStatus, "approved"), inArray(roles.code, [...ADMIN_ROLES])))
+    .where(and(eq(requestStatusHistory.newStatus, "approved"), inArray(roles.code, [...ADMIN_ROLE_CODES])))
     .orderBy(desc(requestStatusHistory.createdAt));
 
   const mediaRows = await db
@@ -74,7 +74,7 @@ export async function listAdminDecisions(): Promise<{ decisions: AdminDecision[]
     .where(
       and(
         inArray(mediaPublicationStatusHistory.newStatus, ["approved", "published"]),
-        inArray(roles.code, [...ADMIN_ROLES]),
+        inArray(roles.code, [...ADMIN_ROLE_CODES]),
       ),
     )
     .orderBy(desc(mediaPublicationStatusHistory.createdAt));

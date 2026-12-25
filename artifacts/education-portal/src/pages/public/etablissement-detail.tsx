@@ -1,28 +1,73 @@
-import { Building2, Loader2, Mail, MapPin, Phone } from 'lucide-react';
-import { Link, useParams } from 'wouter';
+import { Loader2 } from 'lucide-react';
+import { useParams } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
-import { getGetEstablishmentByIdQueryOptions } from '@workspace/api-client-react';
+import {
+  getGetEstablishmentByIdQueryOptions,
+  useListAuthorizedPublicActivities,
+} from '@workspace/api-client-react';
 
 import { EmptyState } from '@/components/portal/EmptyState';
 import { EstablishmentOutingsGallery } from '@/components/portal/EstablishmentOutingsGallery';
 import { PublicPage } from '@/components/portal/PublicPage';
-import { PublicPageHero } from '@/components/portal/PublicPageHero';
+import { ActionButton } from '@/components/public/ActionButton';
+import { EstablishmentFicheHeader } from '@/components/public/EstablishmentFicheHeader';
+import { EstablishmentRecord, establishmentStatusLabel } from '@/components/public/EstablishmentRecord';
+import { SectionHeader } from '@/components/public/SectionHeader';
 import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
+import { establishmentAvatarSource } from '@/lib/establishment-avatar';
 
-const STATUS_LABELS: Record<string, string> = {
-  active: 'Actif',
-  inactive: 'Inactif',
-  pending: 'En attente',
-  archived: 'Archivé',
-};
+function EstablishmentActivities({ establishmentId }: { establishmentId: string }) {
+  const { data, isLoading, isError, refetch } = useListAuthorizedPublicActivities({
+    establishmentId,
+    page: 1,
+    pageSize: 50,
+  });
+  const activities = data?.data ?? [];
 
-function cycleLabel(cycle: string | null | undefined): string {
-  if (!cycle) return '—';
-  if (cycle.includes('1') && cycle.includes('2')) return 'Primaire & secondaire';
-  if (cycle.includes('2')) return 'Secondaire';
-  if (cycle.includes('1')) return 'Primaire';
-  return cycle;
+  if (isLoading) {
+    return (
+      <section className="ps-section" aria-labelledby="est-activities-heading">
+        <SectionHeader title="Activités" titleId="est-activities-heading" />
+        <p className="ps-inline-status" role="status">
+          <Loader2 className="spin" size={18} aria-hidden="true" />
+          Chargement des activités…
+        </p>
+      </section>
+    );
+  }
+
+  if (isError) {
+    return (
+      <section className="ps-section" aria-labelledby="est-activities-heading">
+        <SectionHeader title="Activités" titleId="est-activities-heading" />
+        <p className="ps-note">Les activités liées à cet établissement ne sont pas disponibles pour le moment.</p>
+        <div className="ps-actions">
+          <ActionButton variant="secondary" onClick={() => refetch()}>
+            Réessayer
+          </ActionButton>
+        </div>
+      </section>
+    );
+  }
+
+  if (activities.length === 0) return null;
+
+  return (
+    <section className="est-sheet-activities" aria-labelledby="est-activities-heading">
+      <h2 id="est-activities-heading">Activités publiques</h2>
+      <ul>
+        {activities.map((activity) => (
+          <li key={activity.id}>
+            <p>{activity.type}</p>
+            <h3>{activity.title}</h3>
+            {activity.description ? <p>{activity.description}</p> : null}
+            {activity.location ? <p>Lieu : {activity.location}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 export default function EtablissementDetailPage() {
@@ -58,164 +103,48 @@ export default function EtablissementDetailPage() {
         { label: data?.name ?? 'Fiche établissement' },
       ]}
     >
-      {isLoading ? (
-        <div className="est-profile-state" role="status">
-          <Loader2 className="spin" size={24} aria-hidden="true" />
-          Chargement de la fiche…
-        </div>
-      ) : null}
+      <div className="ps-page ps-fiche ps-fiche--establishment">
+        {isLoading ? (
+          <p className="ps-inline-status" role="status">
+            <Loader2 className="spin" size={18} aria-hidden="true" />
+            Chargement de la fiche…
+          </p>
+        ) : null}
 
-      {isError ? (
-        <EmptyState
-          title="Fiche indisponible"
-          description={
-            error instanceof Error ? error.message : 'Impossible de charger cet établissement.'
-          }
-          action={
-            <div className="empty-state-action-group">
-              <button type="button" className="outline-btn" onClick={() => refetch()}>
-                Réessayer
-              </button>
-              <Link href={publicRoutes.etablissements} className="outline-btn">
-                Retour à l&apos;annuaire
-              </Link>
-            </div>
-          }
-        />
-      ) : null}
-
-      {data ? (
-        <>
-          <PublicPageHero
-            eyebrow="Fiche établissement · PNIGVS"
-            title={data.name}
-            description={`${data.locality.name} · ${data.drena.name} · ${data.region.name}`}
-            stats={[
-              { value: data.establishmentCode, label: 'Code établissement' },
-              { value: cycleLabel(data.authorizedCycle), label: 'Cycle autorisé' },
-              { value: STATUS_LABELS[data.status] ?? data.status, label: 'Statut' },
-            ]}
-            actions={[
-              { label: 'Retour à l\'annuaire', href: publicRoutes.etablissements, variant: 'outline' },
-              { label: 'Galerie nationale', href: publicRoutes.galerieSorties },
-            ]}
+        {isError ? (
+          <EmptyState
+            title="Fiche indisponible"
+            description={error instanceof Error ? error.message : 'Impossible de charger cet établissement.'}
+            action={
+              <div className="ps-actions">
+                <ActionButton variant="secondary" onClick={() => refetch()}>
+                  Réessayer
+                </ActionButton>
+                <ActionButton href={publicRoutes.etablissements} variant="secondary">
+                  Retour à l&apos;annuaire
+                </ActionButton>
+              </div>
+            }
           />
+        ) : null}
 
-          <div className="est-profile-grid">
-            <section className="est-profile-block" aria-labelledby="est-id-heading">
-              <header className="est-profile-block-head">
-                <Building2 size={18} aria-hidden="true" />
-                <h2 id="est-id-heading">Identification</h2>
-              </header>
-              <dl className="est-profile-facts">
-                <div>
-                  <dt>Code</dt>
-                  <dd>
-                    <code>{data.establishmentCode}</code>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Nom officiel</dt>
-                  <dd>{data.name}</dd>
-                </div>
-                {data.listNumber != null ? (
-                  <div>
-                    <dt>N° de liste</dt>
-                    <dd>{data.listNumber}</dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt>Statut</dt>
-                  <dd>{STATUS_LABELS[data.status] ?? data.status}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section className="est-profile-block" aria-labelledby="est-geo-heading">
-              <header className="est-profile-block-head">
-                <MapPin size={18} aria-hidden="true" />
-                <h2 id="est-geo-heading">Périmètre géographique</h2>
-              </header>
-              <dl className="est-profile-facts">
-                <div>
-                  <dt>Région</dt>
-                  <dd>{data.region.name}</dd>
-                </div>
-                <div>
-                  <dt>DRENA</dt>
-                  <dd>{data.drena.name}</dd>
-                </div>
-                <div>
-                  <dt>Localité</dt>
-                  <dd>{data.locality.name}</dd>
-                </div>
-                {data.department ? (
-                  <div>
-                    <dt>Département</dt>
-                    <dd>{data.department.name}</dd>
-                  </div>
-                ) : null}
-                {data.ddena ? (
-                  <div>
-                    <dt>DDENA</dt>
-                    <dd>{data.ddena.name}</dd>
-                  </div>
-                ) : null}
-              </dl>
-            </section>
-
-            <section className="est-profile-block" aria-labelledby="est-school-heading">
-              <header className="est-profile-block-head">
-                <h2 id="est-school-heading">Scolarité</h2>
-              </header>
-              <dl className="est-profile-facts">
-                <div>
-                  <dt>Ordre d&apos;enseignement</dt>
-                  <dd>{data.teachingOrder ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Cycle autorisé</dt>
-                  <dd>{data.authorizedCycle ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>Cycle reconnu</dt>
-                  <dd>{data.recognizedCycle ?? '—'}</dd>
-                </div>
-              </dl>
-            </section>
-
-            {data.email || data.contacts ? (
-              <section className="est-profile-block" aria-labelledby="est-contact-heading">
-                <header className="est-profile-block-head">
-                  <h2 id="est-contact-heading">Coordonnées</h2>
-                </header>
-                <dl className="est-profile-facts">
-                  {data.email ? (
-                    <div>
-                      <dt>
-                        <Mail size={14} aria-hidden="true" /> E-mail
-                      </dt>
-                      <dd>
-                        <a href={`mailto:${data.email}`}>{data.email}</a>
-                      </dd>
-                    </div>
-                  ) : null}
-                  {data.contacts ? (
-                    <div>
-                      <dt>
-                        <Phone size={14} aria-hidden="true" /> Contacts
-                      </dt>
-                      <dd>{data.contacts}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-              </section>
-            ) : null}
-          </div>
-
-          <EstablishmentOutingsGallery establishmentId={data.id} establishmentName={data.name} />
-        </>
-      ) : null}
+        {data ? (
+          <>
+            <EstablishmentFicheHeader
+              titleId="etablissement-hero-title"
+              establishmentCode={data.establishmentCode}
+              localityName={data.locality.name.trim() || 'Non renseigné'}
+              drenaName={data.drena.name.trim() || 'Non renseigné'}
+              statusLabel={establishmentStatusLabel(data.status)}
+              {...establishmentAvatarSource(data)}
+              title={data.name}
+            />
+            <EstablishmentOutingsGallery establishmentId={data.id} establishmentName={data.name} />
+            <EstablishmentRecord establishment={data} presentation="sheet" />
+            <EstablishmentActivities establishmentId={data.id} />
+          </>
+        ) : null}
+      </div>
     </PublicPage>
   );
 }

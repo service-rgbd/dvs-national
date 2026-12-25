@@ -10,6 +10,7 @@ import {
 } from "@workspace/api-zod";
 
 import { loadAuthSession, requireAuth } from "../middleware/auth";
+import { contentDisposition } from "../lib/http-download";
 import {
   createDocument,
   getDocumentDownloadPayload,
@@ -86,10 +87,8 @@ router.get("/documents/:id/download", loadAuthSession, async (req, res, next) =>
     const payload = await getDocumentDownloadPayload(req.authUser ?? null, params.id);
 
     res.setHeader("Content-Type", payload.mimeType);
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="${encodeURIComponent(payload.fileName)}"`,
-    );
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", contentDisposition(payload.fileName, "attachment"));
     res.send(payload.buffer);
   } catch (error) {
     next(error);

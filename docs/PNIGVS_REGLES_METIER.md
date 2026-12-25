@@ -6,6 +6,41 @@
 
 ---
 
+## 0. Parcours simplifié (sorties — 2026)
+
+La DREN est un **classement** : de quelle direction relève l'école (`establishments.drena_id`). Ce n'est pas une validation en ligne. Le circuit « Brouillon → Soumis DREN → Analyse DREN → Transmis DVS » n'est pas le parcours des écoles.
+
+| Étape | Qui | Règle |
+|-------|-----|--------|
+| 1 | DVS | Ouvre le compte école et donne le feu vert `portal_activity_authorized` |
+| 2 | École | Voit sa **DREN de rattachement** (lecture seule, héritée de l'annuaire) |
+| 3 | École | Choisit le type d'activité, décrit la sortie (titre, description, **date**) et enregistre |
+| 4 | École | Dépose les photos **avant** et **après** (`album_phase`) |
+| 5 | DVS | Consulte les activités, valide et publie les photos, voit les statistiques nationales |
+
+Consultation DVS : écoles qui ont une activité **ce mois-ci** et **le mois suivant** (date prévue de l'activité).
+
+Statistiques : nombre d'établissements actifs ayant au moins une activité / établissements actifs du périmètre, en pourcentage. Périmètre DVS = national (ou le périmètre du profil). La DREN, si elle consulte un tableau déjà borné, ne voit que sa région — elle ne pilote pas de demandes d'école.
+
+Accueil public : **information** sur les sorties scolaires. Grande mise en avant et petite lucarne alimentées par les sorties déjà **publiées** (activité, établissement, mois, lien galerie). Sans publication, état vide. Ce contenu n’est **pas** de la publicité partenaire.
+
+Le module **Demandes** reste accessible à la DVS pour les archives ; il est masqué pour les établissements.
+
+### 0.1 Contenus partenaires (site public)
+
+| Élément | Règle |
+|---------|--------|
+| Qui gère | **DVS uniquement** (`dvs_director`, `dvs_staff`) — création, modification, publication, archivage |
+| Où | Emplacements dédiés : `home_mid` (accueil), `galerie_top` (galerie des sorties) — pas dans le bloc « Sortie publiée » |
+| Étiquetage | Chaque encart affiche **« Partenaire »** / contenu sponsorisé, distinct des sorties officielles |
+| Diffusion | Statut **publié** + fenêtre `startsAt` / `endsAt` ; **une seule** campagne active par emplacement (v1) |
+| Liens | URL externe `https://` obligatoire, ouverture nouvel onglet, texte alternatif sur l’image |
+| Hors périmètre v1 | Pas d’auto-service partenaire, pas de facturation, pas de suivi de clics sans consentement cookies |
+
+Les partenaires externes ne se connectent pas au portail pour déposer ces contenus en v1.
+
+---
+
 ## 1. Comptes utilisateurs
 
 ### Règle métier
@@ -150,9 +185,9 @@ draft | submitted ── cancel ──► cancelled (retrait établissement / DV
 
 | Niveau | Qui | Contenu |
 |--------|-----|---------|
-| National | **DVS uniquement** | KPIs nationaux, rapports mensuels/annuels |
-| Régional | DRENA (optionnel — à valider) | Périmètre DRENA |
-| Public | Agrégats non sensibles | Nombre d'établissements actifs |
+| National | **DVS uniquement** | KPIs nationaux, participation (écoles avec activité / établissements actifs), rapports |
+| Régional | DRENA en lecture, si l'écran est déjà borné | Même indicateur, limité à sa DREN — pas de circuit de demande |
+| Public | Agrégats non sensibles | Nombre d'établissements actifs ; accueil = sorties publiées |
 
 **Règle stricte validée :** les statistiques **nationales** sont réservées à la DVS.
 

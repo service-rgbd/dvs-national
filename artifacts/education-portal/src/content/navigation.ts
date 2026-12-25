@@ -1,6 +1,11 @@
-import { agentsLoginUrl, isDiscoverPortalSurface } from '@/config/agents-portal';
+import {
+  agentsLoginUrl,
+  exposesAgentsAccess,
+  isAgentsDestinationHref,
+  usesDiscoverPublicNavigation,
+} from '@/config/agents-portal';
 
-import { publicRoutes } from './routes';
+import { appRoutes, publicRoutes } from './routes';
 
 const agentsLoginHref = agentsLoginUrl();
 
@@ -29,6 +34,7 @@ export const mainNavigation: NavItem[] = [
       { label: 'Le Ministère (MENA)', href: publicRoutes.ministere, description: 'Tutelle et cadre institutionnel' },
       { label: 'Direction de la Vie Scolaire', href: publicRoutes.ministere, description: 'Maître d\'ouvrage du PNIGVS' },
       { label: 'Espace agents', href: publicRoutes.espaceAgents, description: 'Accès sécurisé aux profils autorisés' },
+      { label: 'Inscrire un établissement', href: appRoutes.register, description: 'Nom de l’école et DREN de rattachement' },
     ],
   },
   {
@@ -73,7 +79,7 @@ export const mainNavigation: NavItem[] = [
       { label: 'Toutes les actualités', href: publicRoutes.actualites, description: 'Communiqués et informations DVS' },
       { label: 'Galerie des sorties', href: publicRoutes.galerieSorties, description: 'Photos et vidéos publiées' },
       { label: 'À la une', href: publicRoutes.home, description: 'Dernières nouvelles du portail' },
-      { label: 'Rentrée scolaire', href: `${publicRoutes.home}#rentree`, description: 'Démarches et ressources' },
+      { label: 'Activités publiées', href: publicRoutes.activites, description: 'Fiches rendues publiques' },
     ],
   },
   {
@@ -143,8 +149,17 @@ export const discoverNavigation: NavItem[] = [
   { id: 'contact', label: 'Contact', href: publicRoutes.contact },
 ];
 
+function stripAgentsSubmenus(items: NavItem[]): NavItem[] {
+  if (exposesAgentsAccess()) return items;
+  return items.map((item) => ({
+    ...item,
+    submenu: item.submenu?.filter((sub) => !isAgentsDestinationHref(sub.href)),
+  }));
+}
+
 export function getMainNavigation(): NavItem[] {
-  return isDiscoverPortalSurface() ? discoverNavigation : mainNavigation;
+  const base = usesDiscoverPublicNavigation() ? discoverNavigation : mainNavigation;
+  return stripAgentsSubmenus(base);
 }
 
 export const institutionalUtilityLinks = [
@@ -154,10 +169,12 @@ export const institutionalUtilityLinks = [
 ] as const;
 
 export const discoverUtilityLinks = [
-  { id: 'stats', label: 'Statistiques publiques', href: publicRoutes.statistiques },
-  { id: 'activites', label: 'Activités', href: publicRoutes.activites },
+  { id: 'connexion', label: 'Connexion', href: agentsLoginHref, external: /^https?:\/\//i.test(agentsLoginHref) },
 ] as const;
 
 export function getHeaderUtilityLinks() {
-  return isDiscoverPortalSurface() ? discoverUtilityLinks : institutionalUtilityLinks;
+  if (usesDiscoverPublicNavigation()) return [...discoverUtilityLinks];
+  const base = institutionalUtilityLinks;
+  if (exposesAgentsAccess()) return [...base];
+  return base.filter((link) => !isAgentsDestinationHref(link.href));
 }

@@ -1,5 +1,7 @@
 import { and, count, eq, inArray } from "drizzle-orm";
 
+import { submittedActivityCondition } from "./activities";
+
 import {
   activities,
   db,
@@ -11,7 +13,11 @@ import {
 } from "@workspace/db";
 
 import type { AuthenticatedUser } from "./auth";
-import { getUserScope, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
+import {
+  establishmentScopeCondition,
+  getUserScope,
+  type UserScope,
+} from "./user-scope";
 
 export type DashboardKpis = {
   establishments: number;
@@ -25,15 +31,6 @@ export type AppDashboard = {
   kpis: DashboardKpis;
 };
 
-function establishmentScopeCondition(scope: UserScope) {
-  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
-  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
-  if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
-  if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
-  if (scope.regionId) return eq(establishments.regionId, scope.regionId);
-  return undefined;
-}
-
 async function countEstablishments(scope: UserScope): Promise<number> {
   const condition = establishmentScopeCondition(scope);
   const query = db.select({ total: count() }).from(establishments);
@@ -43,17 +40,15 @@ async function countEstablishments(scope: UserScope): Promise<number> {
 
 async function countActivities(scope: UserScope): Promise<number> {
   const establishmentCondition = establishmentScopeCondition(scope);
-  if (!establishmentCondition) {
-    const [row] = await db.select({ total: count() }).from(activities);
-    return Number(row?.total ?? 0);
-  }
+  const visibility = submittedActivityCondition(scope);
+  const filters = [establishmentCondition, visibility].filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const whereClause = filters.length > 0 ? and(...filters) : undefined;
 
-  const [row] = await db
+  const query = db
     .select({ total: count() })
     .from(activities)
-    .innerJoin(establishments, eq(activities.establishmentId, establishments.id))
-    .where(establishmentCondition);
-
+    .innerJoin(establishments, eq(activities.establishmentId, establishments.id));
+  const [row] = whereClause ? await query.where(whereClause) : await query;
   return Number(row?.total ?? 0);
 }
 

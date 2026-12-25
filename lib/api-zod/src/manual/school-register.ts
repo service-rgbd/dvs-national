@@ -13,22 +13,6 @@ export const ListPublicDrenaResponse = zod.object({
   ),
 });
 
-export const ListDrenaEstablishmentsParams = zod.object({
-  id: zod.string().uuid(),
-});
-
-export const ListDrenaEstablishmentsResponse = zod.object({
-  data: zod.array(
-    zod.object({
-      id: zod.string().uuid(),
-      code: zod.string(),
-      name: zod.string(),
-      primaryAvailable: zod.boolean(),
-      secondaryAvailable: zod.boolean(),
-    }),
-  ),
-});
-
 export const RegisterSchoolBody = zod.object({
   fullName: zod.string().trim().min(2).max(255),
   email: zod.string().trim().email().max(255),
@@ -43,14 +27,6 @@ export const RegisterSchoolResponse = zod.object({
   matched: zod.boolean(),
   drenaName: zod.string(),
   establishmentName: zod.string(),
-});
-
-export const LinkSchoolRegistrationParams = zod.object({
-  id: zod.string().uuid(),
-});
-
-export const LinkSchoolRegistrationBody = zod.object({
-  establishmentId: zod.string().uuid(),
 });
 
 export const ListSchoolRegistrationsQueryParams = zod.object({
@@ -82,4 +58,18 @@ export const ListSchoolRegistrationsResponse = zod.object({
     total: zod.number().int(),
     totalPages: zod.number().int(),
   }),
+  canReview: zod.boolean(),
+});
+
+export const SetStaffRegistrationReviewParams = zod.object({
+  id: zod.string().uuid(),
+});
+
+export const SetStaffRegistrationReviewBody = zod.object({
+  authorized: zod.boolean(),
+});
+
+export const SetStaffRegistrationReviewResponse = zod.object({
+  id: zod.string().uuid(),
+  canReviewSchoolRegistrations: zod.boolean(),
 });

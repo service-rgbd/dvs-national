@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
+import { resolveDatabaseConnection } from "./ssl";
 
 const { Pool } = pg;
 
@@ -10,16 +11,16 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-const databaseUrl = process.env.DATABASE_URL;
+const resolved = resolveDatabaseConnection(process.env.DATABASE_URL);
 
 export const pool = new Pool({
-  connectionString: databaseUrl,
+  connectionString: resolved.connectionString,
   max: 10,
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 15_000,
   keepAlive: true,
   keepAliveInitialDelayMillis: 10_000,
-  ssl: databaseUrl?.includes("neon.tech") ? { rejectUnauthorized: false } : undefined,
+  ssl: resolved.ssl,
 });
 
 pool.on("error", (error) => {
@@ -30,3 +31,4 @@ export const db = drizzle(pool, { schema });
 
 export * from "./schema";
 export { isTransientDbError, withDbRetry } from "./retry";
+export { resolveDatabaseConnection, isLocalDatabaseHost } from "./ssl";

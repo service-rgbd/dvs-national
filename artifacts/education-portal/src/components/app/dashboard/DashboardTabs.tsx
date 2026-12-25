@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import { CalendarDays, FileBarChart, FolderOpen, LayoutDashboard } from 'lucide-react';
+
 type DashboardTab = {
   id: string;
   label: string;
@@ -8,6 +11,13 @@ type DashboardTabsProps = {
   activeId: string;
   onChange: (id: string) => void;
   ariaLabel?: string;
+};
+
+const TAB_ICONS: Record<string, ReactNode> = {
+  overview: <LayoutDashboard size={15} strokeWidth={1.85} />,
+  queue: <FolderOpen size={15} strokeWidth={1.85} />,
+  activities: <CalendarDays size={15} strokeWidth={1.85} />,
+  reports: <FileBarChart size={15} strokeWidth={1.85} />,
 };
 
 export function DashboardTabs({
@@ -29,6 +39,7 @@ export function DashboardTabs({
           className={activeId === tab.id ? 'dash-tab is-active' : 'dash-tab'}
           onClick={() => onChange(tab.id)}
         >
+          <span aria-hidden="true">{TAB_ICONS[tab.id]}</span>
           {tab.label}
         </button>
       ))}

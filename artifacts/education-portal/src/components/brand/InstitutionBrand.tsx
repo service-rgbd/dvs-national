@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 
+import { DvsLogo } from '@/components/brand/DvsLogo';
 import { institution } from '@/config/institution';
 
 type InstitutionBrandProps = {
@@ -25,14 +26,22 @@ export function InstitutionBrand({
   const content: ReactNode =
     variant === 'app-top' ? (
       <>
-        <span className="brand-mark" aria-hidden="true" />
+        <DvsLogo className="brand-mark" />
         <span className="institution-brand-text">
           <small>{institution.platform.name}</small>
         </span>
       </>
+    ) : variant === 'app-sidebar' ? (
+      <>
+        <DvsLogo className="brand-mark" />
+        <span className="institution-brand-text">
+          {institution.platform.name}
+          <small>{institution.direction.shortName}</small>
+        </span>
+      </>
     ) : (
       <>
-        <span className="brand-mark" aria-hidden="true" />
+        <DvsLogo className="brand-mark" />
         <span className="institution-brand-text">
           {institution.ministry.brandLines.map((line, index) => (
             <span key={line}>
@@ -42,11 +51,7 @@ export function InstitutionBrand({
           ))}
           {variant === 'public' ? (
             <small>{institution.motto}</small>
-          ) : (
-            <small>
-              {institution.direction.shortName} · {institution.platform.name}
-            </small>
-          )}
+          ) : null}
         </span>
       </>
     );

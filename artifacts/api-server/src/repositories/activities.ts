@@ -1,15 +1,23 @@
-import { and, count, desc, eq, gte, like, lt, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, isNull, like, lt, type SQL } from "drizzle-orm";
 
-import { activities, db, drena, establishments, requests } from "@workspace/db";
+import { activities, activityPublications, db, drena, establishments, requests } from "@workspace/db";
+import { publicActivityPublicationCondition } from "./activity-publications";
 
 import { normalizeActivityType } from "../lib/activity-rubrics";
-import { badRequest, notFound } from "../lib/errors";
+import { writeAuditLog } from "../lib/audit";
+import { badRequest, forbidden, notFound } from "../lib/errors";
 import type { AuthenticatedUser } from "./auth";
 import {
   assertEstablishmentInScope,
   resolveEstablishmentIdForCreate,
 } from "./establishment-access";
-import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
+import {
+  establishmentScopeCondition,
+  getUserScope,
+  isNationalRole,
+  isSchoolHeadRole,
+  type UserScope,
+} from "./user-scope";
 
 export type ActivitySummary = {
   id: string;
@@ -23,8 +31,15 @@ export type ActivitySummary = {
   /** DREN héritée de l'établissement — pas de colonne sur l'activité. */
   drenaId: string | null;
   drenaName: string | null;
+  submittedAt: Date | null;
   createdAt: Date;
 };
+
+/** Hors de l'établissement, seules les activités soumises sont visibles. */
+export function submittedActivityCondition(scope: UserScope): SQL | undefined {
+  if (isSchoolHeadRole(scope.roleCodes)) return undefined;
+  return isNotNull(activities.submittedAt);
+}
 
 export type ActivityMonthFilter = "current" | "next";
 
@@ -33,16 +48,6 @@ export function activityMonthBounds(month: ActivityMonthFilter, now = new Date()
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + (month === "next" ? 1 : 0), 1));
   const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
   return { start, end };
-}
-
-function activityScopeCondition(scope: UserScope): SQL | undefined {
-  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
-  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
-  if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
-  if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
-  if (scope.regionId) return eq(establishments.regionId, scope.regionId);
-  if (isNationalRole(scope.roleCodes)) return undefined;
-  return eq(establishments.id, "00000000-0000-0000-0000-000000000000");
 }
 
 function mapActivity(row: {
@@ -62,6 +67,7 @@ function mapActivity(row: {
     location: row.activity.location,
     drenaId: row.drenaId,
     drenaName: row.drenaName,
+    submittedAt: row.activity.submittedAt,
     createdAt: row.activity.createdAt,
   };
 }
@@ -87,8 +93,10 @@ export async function listActivities(
 ) {
   const scope = await getUserScope(user);
   const filters: SQL[] = [];
-  const scopeCondition = activityScopeCondition(scope);
+  const scopeCondition = establishmentScopeCondition(scope);
   if (scopeCondition) filters.push(scopeCondition);
+  const visibility = submittedActivityCondition(scope);
+  if (visibility) filters.push(visibility);
   if (input.month) {
     const { start, end } = activityMonthBounds(input.month);
     filters.push(gte(activities.scheduledAt, start));
@@ -124,7 +132,7 @@ export async function listActivities(
 
 export async function getActivityById(user: AuthenticatedUser, activityId: string) {
   const scope = await getUserScope(user);
-  const condition = activityScopeCondition(scope);
+  const condition = establishmentScopeCondition(scope);
 
   const [row] = await activitiesWithDrena()
     .where(
@@ -135,6 +143,9 @@ export async function getActivityById(user: AuthenticatedUser, activityId: strin
     .limit(1);
 
   if (!row) throw notFound("Activité introuvable.");
+  if (!row.activity.submittedAt && !isSchoolHeadRole(scope.roleCodes)) {
+    throw notFound("Activité introuvable.");
+  }
   return mapActivity(row);
 }
 
@@ -191,12 +202,47 @@ export async function createActivity(
       scheduledAt: input.scheduledAt ?? null,
       location: input.location?.trim() || null,
       createdBy: user.id,
+      submittedAt: isSchoolHeadRole(scope.roleCodes) ? null : new Date(),
     })
     .returning();
 
   if (!created) throw badRequest("Impossible de créer l'activité.");
 
   return getActivityById(user, created.id);
+}
+
+export async function submitActivity(user: AuthenticatedUser, activityId: string) {
+  const scope = await getUserScope(user);
+  if (!isSchoolHeadRole(scope.roleCodes)) {
+    throw forbidden("Seul le directeur de l'établissement peut soumettre l'activité.");
+  }
+  const current = await getActivityById(user, activityId);
+  if (current.submittedAt) return current;
+
+  const submittedAt = new Date();
+  await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(activities)
+      .set({ submittedAt, updatedAt: submittedAt })
+      .where(and(eq(activities.id, activityId), isNull(activities.submittedAt)))
+      .returning();
+
+    if (!updated) return;
+
+    await writeAuditLog(
+      {
+        userId: user.id,
+        action: "activity.submit",
+        entityType: "activity",
+        entityId: activityId,
+        previousValues: { submittedAt: null },
+        newValues: { submittedAt: submittedAt.toISOString() },
+      },
+      tx,
+    );
+  });
+
+  return getActivityById(user, activityId);
 }
 
 /** Activités avec demande validée — visible sur la vitrine publique. */
@@ -208,8 +254,7 @@ export async function listPublicActivities(input: {
 }) {
   const offset = (input.page - 1) * input.pageSize;
   const filters: SQL[] = [
-    eq(requests.status, "approved"),
-    eq(establishments.status, "active"),
+    publicActivityPublicationCondition()!,
   ];
 
   if (input.type?.trim()) {
@@ -223,9 +268,10 @@ export async function listPublicActivities(input: {
   const whereClause = and(...filters);
 
   const rows = await activitiesWithDrena()
-    .innerJoin(requests, eq(requests.activityId, activities.id))
+    .innerJoin(activityPublications, eq(activityPublications.activityId, activities.id))
+    .innerJoin(requests, eq(activityPublications.requestId, requests.id))
     .where(whereClause)
-    .orderBy(desc(activities.scheduledAt), desc(activities.createdAt))
+    .orderBy(desc(activities.scheduledAt), desc(activities.createdAt), desc(activities.id))
     .limit(input.pageSize)
     .offset(offset);
 
@@ -233,7 +279,8 @@ export async function listPublicActivities(input: {
     .select({ total: count() })
     .from(activities)
     .innerJoin(establishments, eq(activities.establishmentId, establishments.id))
-    .innerJoin(requests, eq(requests.activityId, activities.id))
+    .innerJoin(activityPublications, eq(activityPublications.activityId, activities.id))
+    .innerJoin(requests, eq(activityPublications.requestId, requests.id))
     .where(whereClause);
 
   const total = Number(totalRow?.total ?? 0);

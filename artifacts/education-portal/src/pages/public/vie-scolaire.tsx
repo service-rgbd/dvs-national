@@ -1,152 +1,85 @@
-import {
-  BarChart3,
-  CalendarDays,
-  Camera,
-  ClipboardCheck,
-  FileText,
-  Shield,
-  Users,
-} from 'lucide-react';
+import { PublicRubricMark } from '@/components/public/PublicRubricMark';
+import { ArrowRight, BarChart3, BookOpen, Building2, ClipboardList, Image, MapPinned, ShieldCheck, Users } from 'lucide-react';
 import { Link } from 'wouter';
-
-import { PublicFeatureGrid } from '@/components/portal/PublicFeatureGrid';
-import { PortalLink } from '@/components/portal/PortalLink';
 import { PublicPage } from '@/components/portal/PublicPage';
-import { PublicPageHero } from '@/components/portal/PublicPageHero';
-import { PublicWorkflowTimeline } from '@/components/portal/PublicWorkflowTimeline';
-import { exposesAgentsAccess } from '@/config/agents-portal';
-import { activityTypes, authorizationWorkflow } from '@/config/roles';
-import { featuredOutingAlbum } from '@/content/featured-outings';
-import { publicPageContent, vieScolaireModules } from '@/content/pages';
+import { agentsLoginUrl } from '@/config/agents-portal';
+import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
+import '@/styles/vie-scolaire-editorial.css';
+
+const missions = [
+  { Icon: ClipboardList, title: 'Encadrer les activités', text: 'Accompagner les établissements dans la préparation et le suivi de leurs activités scolaires.' },
+  { Icon: ShieldCheck, title: 'Organiser les autorisations', text: 'Inscrire chaque demande dans un circuit de validation entre établissement, DREN et DVS.' },
+  { Icon: Users, title: 'Valoriser la vie scolaire', text: 'Mettre en lumière les initiatives éducatives dont la publication a été autorisée.' },
+];
+const steps = [
+  { title: 'Établissement', action: 'Déposer le dossier', text: 'Préparation de la demande et des pièces justificatives.' },
+  { title: 'DREN', action: 'Examiner la demande', text: 'Contrôle de conformité et transmission de l’avis.' },
+  { title: 'Direction de la Vie Scolaire', action: 'Prendre une décision', text: 'Validation, demande de correction ou rejet motivé.' },
+  { title: 'Établissement', action: 'Recevoir la notification', text: 'Consultation de la décision dans l’espace agents.' },
+];
+const resources = [
+  { Icon: BookOpen, title: 'Activités scolaires', text: 'Consulter les fiches publiques des activités.', href: publicRoutes.activites },
+  { Icon: Image, title: 'Galerie des sorties', text: 'Découvrir les photos et vidéos publiées.', href: publicRoutes.galerieSorties },
+  { Icon: Building2, title: 'Annuaire des établissements', text: 'Rechercher un établissement référencé.', href: publicRoutes.etablissements },
+  { Icon: BarChart3, title: 'Observatoire de la vie scolaire', text: 'Explorer les indicateurs nationaux et territoriaux.', href: publicRoutes.statistiques },
+];
 
 export default function VieScolairePage() {
   const content = publicPageContent.vieScolaire;
-
-  const features = [
-    {
-      title: 'Activités scolaires',
-      description: 'Planification, programmation et suivi des sorties, compétitions et événements.',
-      icon: CalendarDays,
-      href: publicRoutes.services,
-    },
-    {
-      title: 'Demandes d\'autorisation',
-      description: 'Circuit Établissement → DREN → DVS avec notifications à chaque étape.',
-      icon: ClipboardCheck,
-      href: publicRoutes.services,
-    },
-    {
-      title: 'Publications média',
-      description: 'Photos et vidéos de sorties validées avant publication sur le portail.',
-      icon: Camera,
-      href: publicRoutes.galerieSorties,
-    },
-    {
-      title: 'Statistiques nationales',
-      description: 'Indicateurs de pilotage et rapports d\'activités sur l\'ensemble du territoire.',
-      icon: BarChart3,
-      href: publicRoutes.statistiques,
-    },
-    {
-      title: 'Archives documentaires',
-      description: 'Circulaires, rapports et ressources de vie scolaire accessibles au public.',
-      icon: FileText,
-      href: exposesAgentsAccess() ? publicRoutes.documents : publicRoutes.statistiques,
-    },
-    ...(exposesAgentsAccess()
-      ? [
-          {
-            title: 'Espace agents sécurisé',
-            description: 'Connexion réservée aux profils DVS, DREN, établissements et partenaires.',
-            icon: Shield,
-            href: publicRoutes.espaceAgents,
-          },
-        ]
-      : []),
-  ];
-
   return (
-    <PublicPage
-      title={content.title}
-      description={content.description}
-      seoDescription={content.seoDescription}
-      variant="editorial"
-      breadcrumbs={[
-        { label: 'Accueil', href: publicRoutes.home },
-        { label: content.title },
-      ]}
-    >
-      <PublicPageHero
-        eyebrow="PNIGVS · Vie scolaire"
-        title="Digitaliser, coordonner et suivre les activités scolaires"
-        description="La Direction de la Vie Scolaire centralise la gestion des activités, les demandes d'autorisation, les médias de sortie et le pilotage statistique sur l'ensemble du territoire national."
-        image={featuredOutingAlbum.heroImage}
-        visualSize="large"
-        stats={[
-          { value: '6', label: 'Piliers numériques' },
-          { value: '3', label: 'Niveaux de validation' },
-          { value: String(activityTypes.length), label: 'Types d\'activités' },
-        ]}
-        actions={[
-          { label: 'Voir la galerie des sorties', href: publicRoutes.galerieSorties },
-          { label: 'Services PNIGVS', href: publicRoutes.services, variant: 'outline' },
-        ]}
-      />
-
-      <section className="public-section" aria-labelledby="vs-modules-heading">
-        <div className="public-section-head">
-          <h2 id="vs-modules-heading">Périmètre de la vie scolaire</h2>
-          <p>Les modules PNIGVS couvrent l&apos;ensemble du cycle de vie des activités scolaires.</p>
-        </div>
-        <PublicFeatureGrid items={features} columns={3} />
-      </section>
-
-      <section className="public-section public-section--split" aria-labelledby="vs-types-heading">
-        <div className="public-block">
-          <h2 id="vs-types-heading">Types d&apos;activités suivies</h2>
-          <ul className="public-tag-list">
-            {activityTypes.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
+    <PublicPage title={content.title} description={content.description} seoDescription={content.seoDescription} variant="editorial" breadcrumbs={[{label:'Accueil',href:publicRoutes.home},{label:content.title}]}>
+      <div className="vie-editorial">
+        <header className="vie-intro">
+          <div className="vie-intro-copy">
+            <p className="vie-kicker">Direction de la Vie Scolaire · Côte d’Ivoire</p>
+            <h1 className="public-title-with-icon"><PublicRubricMark kind="school-life"/><span>La vie scolaire</span></h1>
+            <p className="vie-lead">Encadrer les activités, accompagner les établissements et valoriser les initiatives éducatives au service de la réussite des élèves.</p>
+            <div className="vie-actions">
+              <Link className="vie-primary" href={publicRoutes.activites}>Découvrir les activités <ArrowRight size={18} aria-hidden="true"/></Link>
+              <a className="vie-text-link" href="#parcours">Comprendre la démarche <ArrowRight size={16} aria-hidden="true"/></a>
+            </div>
+          </div>
+          <figure className="vie-illustration">
+            <img src="/home/programme-national.jpg" alt="Élèves participant à une activité scolaire" loading="eager" decoding="async"/>
+            <figcaption>Illustration du programme de la vie scolaire.</figcaption>
+          </figure>
+        </header>
+        <nav className="vie-contents" aria-label="Sommaire de la page">
+          <span>Dans cette page</span>
+          <a href="#missions">Missions</a>
+          <a href="#parcours">Circuit d’autorisation</a>
+          <a href="#ressources">Informations publiques</a>
+        </nav>
+        <section id="missions" className="vie-section" aria-labelledby="vie-missions-title">
+          <div className="vie-section-intro">
+            <p className="vie-kicker">Nos missions</p>
+            <h2 id="vie-missions-title">Accompagner la vie scolaire</h2>
+            <p>La plateforme PNIGVS contribue à la coordination entre les établissements et les services de la Direction de la Vie Scolaire.</p>
+          </div>
+          <ul className="vie-missions">
+            {missions.map(({Icon,title,text})=><li key={title}><Icon size={25} strokeWidth={1.7} aria-hidden="true"/><div><h3>{title}</h3><p>{text}</p></div></li>)}
           </ul>
-        </div>
-        <div className="public-block">
-          <h2>Capacités numériques</h2>
-          <ul className="public-check-list">
-            {vieScolaireModules.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
+        </section>
+        <section id="parcours" className="vie-section vie-process" aria-labelledby="vie-process-title">
+          <div className="vie-section-intro">
+            <p className="vie-kicker">Démarches des établissements</p>
+            <h2 id="vie-process-title">Le circuit d’autorisation</h2>
+            <p>Une demande suit les étapes administratives avant toute décision de la DVS.</p>
+          </div>
+          <ol className="vie-steps">
+            {steps.map((step,index)=><li key={step.action}><span className="vie-step-number">{String(index+1).padStart(2,'0')}</span><div><p className="vie-step-actor">{step.title}</p><h3>{step.action}</h3><p>{step.text}</p></div></li>)}
+          </ol>
+          <div className="vie-agent-access"><div><h3>Vous représentez un établissement ?</h3><p>Accédez à votre espace pour déposer et suivre vos demandes.</p></div><a className="vie-primary" href={agentsLoginUrl()}>Connexion à l’espace agents <ArrowRight size={18} aria-hidden="true"/></a></div>
+        </section>
+        <section id="ressources" className="vie-section" aria-labelledby="vie-resources-title">
+          <div className="vie-section-intro"><p className="vie-kicker">Consultation publique</p><h2 id="vie-resources-title">Explorer les informations</h2><p>Retrouvez les ressources disponibles directement sur le portail.</p></div>
+          <ul className="vie-resources">
+            {resources.map(({Icon,title,text,href})=><li key={href}><Link href={href}><Icon size={23} strokeWidth={1.7} aria-hidden="true"/><div><h3>{title}</h3><p>{text}</p></div><ArrowRight size={18} aria-hidden="true"/></Link></li>)}
           </ul>
-        </div>
-      </section>
-
-      <PublicWorkflowTimeline
-        title="Workflow de demande d'autorisation"
-        steps={authorizationWorkflow.map((step) => ({
-          step: step.step,
-          actor: step.actor,
-          action: step.action,
-        }))}
-      />
-
-      <section className="public-cta-band" aria-labelledby="vs-cta-heading">
-        <div>
-          <p className="public-cta-eyebrow">Exemple de sortie publiée</p>
-          <h2 id="vs-cta-heading">{featuredOutingAlbum.title}</h2>
-          <p>{featuredOutingAlbum.subtitle}</p>
-        </div>
-        <div className="public-cta-actions">
-          <Link href={publicRoutes.galerieSorties} className="public-hero-btn">
-            <Camera size={16} aria-hidden="true" /> Voir les photos
-          </Link>
-          {exposesAgentsAccess() ? (
-            <PortalLink href={publicRoutes.espaceAgents} className="outline-btn">
-              <Users size={16} aria-hidden="true" /> Espace agents
-            </PortalLink>
-          ) : null}
-        </div>
-      </section>
+        </section>
+        <aside className="vie-help"><MapPinned size={24} aria-hidden="true"/><div><h2>Besoin d’informations ?</h2><p>Contactez la Direction de la Vie Scolaire pour toute question relative aux démarches.</p></div><Link href={publicRoutes.contact} className="vie-text-link">Contacter la DVS <ArrowRight size={17} aria-hidden="true"/></Link></aside>
+      </div>
     </PublicPage>
   );
 }

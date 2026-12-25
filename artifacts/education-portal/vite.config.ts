@@ -5,6 +5,21 @@ import { defineConfig } from 'vite';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
 
+import {
+  PRODUCTION_LOGIN_PORTAL_ORIGIN,
+  PRODUCTION_API_ORIGIN,
+} from '../../deploy/production-urls.mjs';
+
+/** Défaut au build portail institutionnel si `VITE_LOGIN_PORTAL_URL` absent. */
+if (
+  process.env.NODE_ENV === 'production' &&
+  (process.env.VITE_PORTAL_SURFACE === 'public' ||
+    process.env.VITE_PORTAL_SURFACE === 'discover') &&
+  !process.env.VITE_LOGIN_PORTAL_URL?.trim()
+) {
+  process.env.VITE_LOGIN_PORTAL_URL = PRODUCTION_LOGIN_PORTAL_ORIGIN;
+}
+
 const rawPort = process.env.PORT ?? '4173';
 const port = Number(rawPort);
 
@@ -13,6 +28,29 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 const basePath = process.env.BASE_PATH ?? '/';
+
+function rewriteProxiedSessionCookies(cookie: string): string {
+  return cookie
+    .replace(/;\s*Secure/gi, '')
+    .replace(/;\s*Domain=[^;]*/gi, '')
+    .replace(/;\s*SameSite=None/gi, '; SameSite=Lax');
+}
+
+const apiProxy = {
+  target: process.env.VITE_API_PROXY_TARGET ?? PRODUCTION_API_ORIGIN,
+  changeOrigin: true,
+  cookieDomainRewrite: '',
+  configure(proxy: {
+    on: (event: 'proxyRes', handler: (proxyRes: { headers: Record<string, string | string[] | undefined> }) => void) => void;
+  }) {
+    proxy.on('proxyRes', (proxyRes) => {
+      const raw = proxyRes.headers['set-cookie'];
+      if (!raw) return;
+      const cookies = Array.isArray(raw) ? raw : [raw];
+      proxyRes.headers['set-cookie'] = cookies.map(rewriteProxiedSessionCookies);
+    });
+  },
+};
 
 export default defineConfig({
   base: basePath,
@@ -60,15 +98,15 @@ export default defineConfig({
       strict: true,
     },
     proxy: {
-      '/api': {
-        target: process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:5000',
-        changeOrigin: true,
-      },
+      '/api': apiProxy,
     },
   },
   preview: {
     port,
     host: '0.0.0.0',
     allowedHosts: true,
+    proxy: {
+      '/api': apiProxy,
+    },
   },
 });

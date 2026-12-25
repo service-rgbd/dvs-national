@@ -1,4 +1,5 @@
 import type { UserProfileId } from './roles';
+import { usesLegacyRequestModule } from '@/config/simplified-outings';
 import { appRoutes } from '@/content/routes';
 
 export type AppModuleId =
@@ -26,7 +27,7 @@ export const appModules: AppModule[] = [
   {
     id: 'dashboard',
     label: 'Tableau de bord',
-    shortLabel: 'Pilotage',
+    shortLabel: 'Tableau de bord',
     href: appRoutes.app,
     description: 'Vue d\'ensemble de votre périmètre.',
     roles: 'all',
@@ -65,15 +66,8 @@ export const appModules: AppModule[] = [
     label: 'Demandes d\'autorisation',
     shortLabel: 'Demandes',
     href: appRoutes.requests,
-    description: 'Workflow Établissement → DREN → DVS.',
-    roles: [
-      'dvs_director',
-      'dvs_staff',
-      'drena_manager',
-      'school_head_primary',
-      'school_head_secondary',
-      'education_officer',
-    ],
+    description: 'Archives dossiers — réservé à la DVS.',
+    roles: ['dvs_director', 'dvs_staff'],
   },
   {
     id: 'mediaPublications',
@@ -163,5 +157,10 @@ export function canAccessModule(module: AppModule, roleCodes: string[]): boolean
 }
 
 export function getAccessibleModules(roleCodes: string[]): AppModule[] {
-  return appModules.filter((module) => canAccessModule(module, roleCodes));
+  return appModules.filter((module) => {
+    if (module.id === 'requests' && !usesLegacyRequestModule(roleCodes)) {
+      return false;
+    }
+    return canAccessModule(module, roleCodes);
+  });
 }

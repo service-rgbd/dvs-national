@@ -6,10 +6,14 @@
  * OpenAPI spec version: 0.8.0
  */
 
+/**
+ * Rôles qu'un administrateur DVS peut ouvrir depuis Comptes.
+ */
 export type SchoolHeadRoleCode = typeof SchoolHeadRoleCode[keyof typeof SchoolHeadRoleCode];
 
 
 export const SchoolHeadRoleCode = {
   school_head_primary: 'school_head_primary',
   school_head_secondary: 'school_head_secondary',
+  drena_manager: 'drena_manager',
 } as const;

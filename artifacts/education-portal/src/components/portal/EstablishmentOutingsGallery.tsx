@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ImageIcon, Loader2, Video } from 'lucide-react';
+
+import { PublishedOutingCard } from '@/components/portal/PublishedOutingCard';
+import { SectionHeader } from '@/components/public/SectionHeader';
+import { MEDIA_ALBUM_PHASE_LABELS } from '@/config/simplified-outings';
+import { publicApiMediaUrl } from '@/lib/public-api-media-url';
 import { useQuery } from '@tanstack/react-query';
 import type { MediaPublicationSummary } from '@workspace/api-client-react';
 import {
@@ -7,8 +12,8 @@ import {
   useListPublicMediaPublications,
 } from '@workspace/api-client-react';
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return '—';
+function formatDate(value: string | null | undefined): string | null {
+  if (!value) return null;
   return new Date(value).toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'long',
@@ -16,22 +21,50 @@ function formatDate(value: string | null | undefined): string {
   });
 }
 
-function groupPublicationsByCategory(items: MediaPublicationSummary[]) {
-  const sorted = [...items].sort((a, b) => {
+const ALBUM_PHASES = ['before', 'after'] as const;
+
+function albumPhaseOf(item: MediaPublicationSummary): 'before' | 'after' | null {
+  const phase = (item as MediaPublicationSummary & { albumPhase?: string }).albumPhase;
+  return phase === 'before' || phase === 'after' ? phase : null;
+}
+
+function sortPublications(items: MediaPublicationSummary[]) {
+  return [...items].sort((a, b) => {
     const dateA = new Date(a.publishedAt ?? a.createdAt).getTime();
     const dateB = new Date(b.publishedAt ?? b.createdAt).getTime();
     return dateB - dateA;
   });
+}
 
-  const groups = new Map<string, MediaPublicationSummary[]>();
-  for (const item of sorted) {
-    const key = item.activityType || 'Autres sorties';
-    const bucket = groups.get(key) ?? [];
-    bucket.push(item);
-    groups.set(key, bucket);
+function groupPublicationsByPhase(items: MediaPublicationSummary[]) {
+  const sorted = sortPublications(items);
+  const phased = sorted.some((item) => albumPhaseOf(item) != null);
+
+  if (!phased) {
+    return sorted.length > 0
+      ? [{ phase: 'published' as const, label: 'Sorties publiées', items: sorted, showTitle: false }]
+      : [];
   }
 
-  return Array.from(groups.entries());
+  const groups = ALBUM_PHASES.map((phase) => ({
+    phase,
+    label: MEDIA_ALBUM_PHASE_LABELS[phase],
+    items: sorted.filter((item) => albumPhaseOf(item) === phase),
+    showTitle: true,
+  }));
+
+  const unphased = sorted.filter((item) => albumPhaseOf(item) == null);
+  if (unphased.length > 0) {
+    groups.find((group) => group.phase === 'after')?.items.push(...unphased);
+  }
+
+  return groups.filter((group) => group.items.length > 0);
+}
+
+function publishedOutingsLabel(count: number): string {
+  if (count === 0) return 'Cet établissement n’a publié aucune sortie.';
+  if (count === 1) return '1 sortie publiée.';
+  return `${count.toLocaleString('fr-FR')} sorties publiées.`;
 }
 
 type PublicationDossierProps = {
@@ -41,6 +74,7 @@ type PublicationDossierProps = {
 function PublicationDossier({ publication }: PublicationDossierProps) {
   const [open, setOpen] = useState(false);
   const displayDate = publication.publishedAt ?? publication.createdAt;
+  const formattedDate = formatDate(displayDate);
 
   const { data, isLoading, isError } = useQuery({
     ...getGetPublicMediaPublicationByIdQueryOptions(publication.id),
@@ -59,7 +93,7 @@ function PublicationDossier({ publication }: PublicationDossierProps) {
       >
         <div className="est-outing-dossier-preview">
           {publication.coverDownloadUrl && publication.coverMediaType === 'photo' ? (
-            <img src={publication.coverDownloadUrl} alt="" loading="lazy" />
+            <img src={publicApiMediaUrl(publication.coverDownloadUrl)} alt="" loading="lazy" />
           ) : publication.coverDownloadUrl && publication.coverMediaType === 'video' ? (
             <span className="est-outing-dossier-video-badge" aria-hidden="true">
               <Video size={20} />
@@ -73,7 +107,7 @@ function PublicationDossier({ publication }: PublicationDossierProps) {
         <div className="est-outing-dossier-copy">
           <h4>{publication.title}</h4>
           <p>{publication.activityTitle}</p>
-          <time dateTime={displayDate}>Ajouté le {formatDate(displayDate)}</time>
+          {formattedDate ? <time dateTime={displayDate}>Ajouté le {formattedDate}</time> : null}
           <span className="est-outing-dossier-count">
             {publication.fileCount} fichier{publication.fileCount > 1 ? 's' : ''}
           </span>
@@ -105,11 +139,15 @@ function PublicationDossier({ publication }: PublicationDossierProps) {
               {files.map((file) => (
                 <figure className="est-outing-media-item" key={file.id}>
                   {file.mediaType === 'photo' ? (
-                    <a href={file.downloadUrl} target="_blank" rel="noreferrer">
-                      <img src={file.downloadUrl} alt={file.caption ?? file.fileName} loading="lazy" />
+                    <a href={publicApiMediaUrl(file.downloadUrl)} target="_blank" rel="noreferrer">
+                      <img
+                        src={publicApiMediaUrl(file.downloadUrl)}
+                        alt={file.caption ?? file.fileName}
+                        loading="lazy"
+                      />
                     </a>
                   ) : (
-                    <video src={file.downloadUrl} controls preload="metadata" />
+                    <video src={publicApiMediaUrl(file.downloadUrl)} controls preload="metadata" />
                   )}
                   <figcaption>{file.caption ?? file.fileName}</figcaption>
                 </figure>
@@ -125,11 +163,13 @@ function PublicationDossier({ publication }: PublicationDossierProps) {
 type EstablishmentOutingsGalleryProps = {
   establishmentId: string;
   establishmentName: string;
+  publicationHref?: (id: string) => string;
 };
 
 export function EstablishmentOutingsGallery({
   establishmentId,
   establishmentName,
+  publicationHref,
 }: EstablishmentOutingsGalleryProps) {
   const { data, isLoading, isError } = useListPublicMediaPublications({
     establishmentId,
@@ -137,17 +177,17 @@ export function EstablishmentOutingsGallery({
     pageSize: 50,
   });
 
-  const groups = useMemo(() => groupPublicationsByCategory(data?.data ?? []), [data?.data]);
+  const publications = data?.data ?? [];
+  const publishedCount = data?.pagination.total ?? publications.length;
+  const groups = useMemo(() => groupPublicationsByPhase(publications), [publications]);
 
   if (isLoading) {
     return (
-      <section className="est-outings-section" aria-labelledby="est-outings-heading">
-        <header className="est-outings-head">
-          <h2 id="est-outings-heading">Sorties et médias publiés</h2>
-          <p>Chargement des publications de {establishmentName}…</p>
-        </header>
-        <p className="est-outing-state" role="status">
-          <Loader2 className="spin" size={18} aria-hidden="true" /> Chargement…
+      <section className="ps-section" aria-labelledby="est-outings-heading">
+        <SectionHeader title="Sorties publiées" titleId="est-outings-heading" />
+        <p className="ps-inline-status" role="status">
+          <Loader2 className="spin" size={18} aria-hidden="true" />
+          Chargement des sorties de {establishmentName}…
         </p>
       </section>
     );
@@ -155,49 +195,50 @@ export function EstablishmentOutingsGallery({
 
   if (isError) {
     return (
-      <section className="est-outings-section" aria-labelledby="est-outings-heading">
-        <header className="est-outings-head">
-          <h2 id="est-outings-heading">Sorties et médias publiés</h2>
-        </header>
-        <p className="est-outing-state est-outing-state--muted">
-          Les publications de sortie ne sont pas disponibles pour le moment.
-        </p>
-      </section>
-    );
-  }
-
-  if (groups.length === 0) {
-    return (
-      <section className="est-outings-section" aria-labelledby="est-outings-heading">
-        <header className="est-outings-head">
-          <h2 id="est-outings-heading">Sorties et médias publiés</h2>
-          <p>
-            Aucune photo ou vidéo publiée pour le moment. Les dossiers validés par la DREN et la DVS
-            apparaîtront ici, classés par type de sortie.
-          </p>
-        </header>
+      <section className="ps-section" aria-labelledby="est-outings-heading">
+        <SectionHeader title="Sorties publiées" titleId="est-outings-heading" />
+        <p className="ps-note">Les sorties publiées ne sont pas disponibles pour le moment.</p>
       </section>
     );
   }
 
   return (
-    <section className="est-outings-section" aria-labelledby="est-outings-heading">
-      <header className="est-outings-head">
-        <h2 id="est-outings-heading">Sorties et médias publiés</h2>
-        <p>
-          Photos et vidéos de sorties validées, classées par catégorie et triées par date
-          d&apos;ajout (du plus récent au plus ancien).
-        </p>
-      </header>
+    <section className="ps-section est-outings-section" aria-labelledby="est-outings-heading">
+      <SectionHeader
+        title="Sorties publiées"
+        titleId="est-outings-heading"
+        description={publishedCount > 0 ? publishedOutingsLabel(publishedCount) : undefined}
+      />
 
-      {groups.map(([category, publications]) => (
-        <div className="est-outings-category" key={category}>
-          <h3 className="est-outings-category-title">{category}</h3>
-          <div className="est-outings-dossiers">
-            {publications.map((publication) => (
-              <PublicationDossier key={publication.id} publication={publication} />
-            ))}
-          </div>
+      {groups.length === 0 ? (
+        <p className="est-outing-status" role="status">
+          Aucune sortie n’a encore été publiée pour {establishmentName}.
+        </p>
+      ) : null}
+
+      {groups.map((group) => (
+        <div className="est-outings-category" key={group.phase}>
+          {group.showTitle ? <h3 className="est-outings-category-title">{group.label}</h3> : null}
+          {publicationHref ? (
+            <div className="home-outings-scroll est-outings-scroll" role="region" aria-label={group.label}>
+              <div className="home-outings-track">
+                {group.items.map((publication) => (
+                  <PublishedOutingCard
+                    key={publication.id}
+                    item={publication}
+                    className="home-outings-card"
+                    href={publicationHref(publication.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="est-outings-dossiers">
+              {group.items.map((publication) => (
+                <PublicationDossier key={publication.id} publication={publication} />
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </section>

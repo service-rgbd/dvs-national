@@ -15,5 +15,8 @@ export interface ActivitySummary {
   description?: string | null;
   scheduledAt?: Date | null;
   location?: string | null;
+  /** DREN de rattachement de l'établissement. */
+  drenaName?: string | null;
+  submittedAt?: Date | null;
   createdAt: Date;
 }

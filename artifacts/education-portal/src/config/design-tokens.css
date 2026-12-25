@@ -60,8 +60,8 @@
   --pnigvs-content-max: 82rem;
 
   /* Typographie */
-  --pnigvs-font-sans: 'DM Sans', sans-serif;
-  --pnigvs-font-mono: 'Space Mono', monospace;
+  --pnigvs-font-sans: 'Poppins', sans-serif;
+  --pnigvs-font-mono: 'Poppins', sans-serif;
   --pnigvs-text-xs: 0.8125rem;
   --pnigvs-text-sm: 0.875rem;
   --pnigvs-text-base: 1rem;
@@ -75,6 +75,7 @@
   --pnigvs-space-2: 0.5rem;
   --pnigvs-space-3: 0.75rem;
   --pnigvs-space-4: 1rem;
+  --pnigvs-space-5: 1.25rem;
   --pnigvs-space-6: 1.5rem;
   --pnigvs-space-8: 2rem;
   --pnigvs-space-12: 3rem;
@@ -142,4 +143,18 @@
   --app-kpi-purple: var(--pnigvs-primary);
   --app-tab-active: var(--pnigvs-primary);
   --app-tab-accent: var(--pnigvs-accent);
+
+  /* Shell administratif — alias sémantiques (pas de palette concurrente) */
+  --gov-banner-bg: var(--pnigvs-primary-dark);
+  --gov-banner-fg: var(--pnigvs-footer-text);
+  --gov-header-bg: var(--pnigvs-surface);
+  --gov-header-border: var(--pnigvs-border);
+  --gov-search-bg: var(--pnigvs-paper);
+  --gov-alert-info-bg: var(--pnigvs-info-bg);
+  --gov-alert-warning-bg: var(--pnigvs-accent-light);
+  --gov-alert-error-bg: var(--pnigvs-error-bg);
+  --gov-alert-success-bg: var(--pnigvs-primary-muted);
+  --gov-table-header-bg: var(--pnigvs-paper);
+  --gov-kpi-border: var(--app-card-border);
+  --text-inverse: var(--pnigvs-primary-foreground);
 }

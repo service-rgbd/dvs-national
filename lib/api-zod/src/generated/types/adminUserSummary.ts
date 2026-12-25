@@ -16,6 +16,8 @@ export interface AdminUserSummary {
   roleLabel: string;
   establishmentId?: string | null;
   establishmentName?: string | null;
+  drenaId?: string | null;
+  drenaName?: string | null;
   lastLoginAt?: Date | null;
   createdAt: Date;
 }

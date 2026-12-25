@@ -1,0 +1,1869 @@
+/**
+ * Bureau de l'espace agents — uniquement au-dessus de 1024px.
+ * Le téléphone (.is-compact-nav, media queries max-width) n'est pas modifié.
+ * Langage visuel du portail public : papier, filet, boutons carrés 46px, survol orange.
+ */
+
+@media (min-width: 1024px) {
+  .dash-shell.app-pro-shell:not(.is-compact-nav) {
+    --desk-line: var(--line, #d9d9d4);
+    --desk-paper: var(--pnigvs-paper, #fbfaf7);
+    --desk-green: var(--primary-color, #008751);
+    --desk-green-dark: var(--pnigvs-primary-dark, #006b40);
+    background: var(--desk-paper);
+  }
+
+  /* ── Chrome : menu latéral et barre ── */
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--desk-paper);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-main {
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-content.dash-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background-color: #f4faf6;
+    background-image: var(--side-wave-top), var(--side-wave-bottom);
+    background-repeat: no-repeat, no-repeat;
+    background-position: top center, bottom center;
+    background-size: 100% 7.25rem, 100% 8.75rem;
+    color: #173028;
+    border-right: 0;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-sidebar-footer {
+    flex: none;
+    margin-top: auto;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-brand-link {
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #1a2e28;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-sidebar-brand .brand-mark {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .institution-brand--sidebar .institution-brand-text {
+    color: #1a2e28;
+    text-transform: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .institution-brand--sidebar .institution-brand-text small {
+    color: #7b8f86;
+    text-transform: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-sidebar-user {
+    margin-bottom: 1rem;
+    padding: 0.62rem 0.7rem;
+    border: 0;
+    border-radius: 0;
+    background: #e5f6ec;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-sidebar-user .app-pro-avatar {
+    width: 2.55rem;
+    height: 2.55rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--desk-green);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .app-pro-avatar {
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 0;
+    background: var(--desk-green);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-group-label {
+    color: #8ea399;
+    letter-spacing: 0.12em;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-link,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-row .app-pro-nav-link {
+    min-height: 2.7rem;
+    border: 0;
+    border-radius: 0;
+    color: #173028;
+    font-weight: 650;
+    box-shadow: 0 1px 2px rgba(16, 42, 32, 0.04);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-row {
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-link:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-link:focus-visible {
+    background: #f7fcf9;
+    color: var(--desk-green-dark);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) li:not(.app-pro-nav-item-has-sub) > .app-pro-nav-link.is-active,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub.is-open > .app-pro-nav-row {
+    background: var(--desk-green);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 16px rgba(0, 135, 81, 0.16);
+    font-weight: 700;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub.is-open > .app-pro-nav-row .app-pro-nav-link,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub.is-open > .app-pro-nav-row .app-pro-nav-link:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub.is-open > .app-pro-nav-row .app-pro-nav-link:focus-visible {
+    background: transparent;
+    color: #fff;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-sub {
+    border-radius: 0;
+    background: #e3f5eb;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-sublink {
+    color: #6d7f76;
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-sublink.is-active {
+    background: #d3f0e2;
+    color: var(--desk-green-dark);
+    font-weight: 750;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-sublink:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-sublink:focus-visible {
+    color: var(--desk-green-dark);
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-footer-link,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) button.app-pro-footer-link {
+    min-height: 2.6rem;
+    padding: 0 0.8rem;
+    border: 1.5px solid var(--desk-green);
+    border-radius: 0;
+    background: #fff;
+    color: var(--desk-green);
+    font-weight: 700;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-footer-link:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-footer-link:focus-visible {
+    color: var(--desk-green-dark);
+    border-color: var(--desk-green-dark);
+    background: #f4fbf7;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-account {
+    min-height: 46px;
+    border: 1.5px solid var(--desk-green);
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-account .dash-avatar {
+    width: 2.55rem;
+    height: 2.55rem;
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-dropdown {
+    min-width: 18rem;
+    padding: 0;
+    border: 1px solid var(--desk-line);
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-dropdown-head {
+    padding: 0.75rem 0.85rem 0.55rem;
+    border-bottom: 1px solid var(--desk-line);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-dropdown-group {
+    padding: 0.35rem 0;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-dropdown-item {
+    min-height: 46px;
+    padding: 0 0.85rem;
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-dropdown-item--exit {
+    box-sizing: border-box;
+    width: calc(100% - 1.7rem);
+    margin: 0.65rem 0.85rem 0.85rem;
+    border: 1.5px solid var(--desk-green);
+    border-radius: 0;
+    border-top: 1.5px solid var(--desk-green);
+    color: var(--desk-green);
+    background: #fff;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-dropdown-item--exit:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-dropdown-item--exit:focus-visible {
+    color: var(--desk-green-dark);
+    border-color: var(--desk-green-dark);
+    background: #f4fbf7;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-main,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .app-pro-content.dash-main,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .dash-main:has(.acx-page) {
+    background: var(--desk-paper);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar {
+    min-height: 64px;
+    padding: 8px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--desk-line);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-search {
+    height: 46px;
+    min-height: 46px;
+    max-width: 22rem;
+    border: 1px solid var(--desk-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-icon-btn,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar .dash-icon-btn,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar .dash-dren-btn {
+    width: 46px;
+    height: 46px;
+    border: 1.5px solid var(--desk-green);
+    border-radius: 0;
+    background: #fff;
+    color: var(--desk-green);
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-icon-btn:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar .dash-icon-btn:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar .dash-dren-btn:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-icon-btn:focus-visible,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar .dash-icon-btn:focus-visible {
+    color: var(--portal-hover-color, #f77f00);
+    border-color: var(--portal-hover-color, #f77f00);
+    background: #fff;
+    box-shadow: var(--portal-hover-shadow);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .app-pro-content.dash-main,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-content.dash-main {
+    padding: 12px 28px 36px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .dash-main-inner,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .app-pro-page,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .dash-v2 {
+    width: min(1240px, 100%);
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .app-pro-page--dashboard {
+    gap: 16px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .dash-page-header--dashboard {
+    align-items: center;
+    gap: 12px 18px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .dash-page-title,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-title h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    color: var(--desk-green);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .dash-page-subtitle,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-title p {
+    margin-top: 6px;
+    max-width: 42rem;
+    color: #45454b;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .dash-breadcrumb--compact {
+    margin: 0 0 6px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── Boutons et cartes ── */
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(
+    .dash-chip-btn,
+    .acx-add,
+    .btn-secondary,
+    .app-pro-submit,
+    .outline-btn
+  ) {
+    min-height: 46px;
+    height: auto;
+    padding: 12px 17px;
+    border: 1.5px solid var(--desk-green);
+    border-radius: 0;
+    box-shadow: none;
+    font-weight: 700;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(
+    .dash-page-header-action .dash-chip-btn,
+    .acx-add,
+    .dash-chip-btn.is-active,
+    .app-pro-submit
+  ) {
+    background: var(--desk-green);
+    color: #fff;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(
+    .dash-surface,
+    .erp-card,
+    .acx-card,
+    .acx-kpi,
+    .stats-panel,
+    .stats-chart,
+    .profile-hero,
+    .app-directory-card,
+    .media-card,
+    .activities-card,
+    .activity-fiche,
+    .est-fiche,
+    .notif-priority
+  ) {
+    background: #fff;
+    border: 1px solid var(--desk-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(
+    a.acx-kpi,
+    a.media-card,
+    a.activities-card,
+    a.app-directory-card,
+    a.dash-surface,
+    a.erp-card,
+    .activity-fiche-album,
+    .activity-fiche-auth-card
+  ) {
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(
+    a.acx-kpi,
+    a.media-card,
+    a.activities-card,
+    a.app-directory-card,
+    a.dash-surface,
+    a.erp-card,
+    .activity-fiche-album,
+    .activity-fiche-auth-card
+  ):hover,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(
+    a.acx-kpi,
+    a.media-card,
+    a.activities-card,
+    a.app-directory-card,
+    .activity-fiche-album,
+    .activity-fiche-auth-card
+  ):focus-visible {
+    border-color: var(--portal-hover-color, #f77f00);
+    box-shadow: var(--portal-hover-shadow);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(
+    .acx-card-head h2,
+    .erp-card-head h2,
+    .stats-panel-head h2,
+    .activity-fiche-section-head h2,
+    .est-fiche-block h3,
+    .profile-name
+  ) {
+    color: var(--desk-green);
+    letter-spacing: -0.03em;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .erp-card-head,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-card-head {
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--desk-line);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .erp-card .erp-card-head {
+    margin: 0;
+    padding: 14px 18px;
+    background: #fff;
+  }
+
+  /* Pas de carte flottante dans une carte. */
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .erp-card :is(
+    .activity-scope-banner,
+    .request-scope-banner,
+    .media-scope-banner,
+    .doc-scope-banner,
+    .est-scope-banner,
+    .dash-surface
+  ) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  /* ── Accueil ── */
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-home,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-main,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-rail {
+    gap: 18px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-top {
+    align-items: center;
+    padding: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-kpi {
+    min-height: 7.25rem;
+    padding: 1.15rem 1.05rem;
+    gap: 0.75rem;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-kpi-icon,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-kpi-icon--mark,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-kpi-icon--mark img,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-kpi-icon--glyph,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-card-mark--art,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-card-mark--art img {
+    width: 3.5rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    min-height: 3.5rem;
+    background: transparent;
+    object-fit: contain;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-kpi-icon--glyph {
+    background: transparent;
+    color: #008751;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-page .acx-home .acx-kpi-icon--orange {
+    background: #f77f00;
+    color: #fff;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-board {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-charts > .acx-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+    border: 1px solid var(--line, #d9d9d4);
+    border-radius: var(--app-card-radius);
+    box-shadow: var(--app-card-shadow);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-charts .acx-chart-head {
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid var(--desk-line, #e6ebf0);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-charts .acx-chart-head-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-charts .acx-chart-head h2 {
+    margin: 0;
+    overflow: hidden;
+    color: var(--pnigvs-primary-dark, #0d3d2b);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-charts .acx-chart-head p {
+    margin: 0.2rem 0 0;
+    overflow: hidden;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-charts .acx-legend {
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 11rem;
+    line-height: 1.35;
+    text-align: right;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-charts .acx-chart-body {
+    flex: 1;
+    min-height: 220px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-school {
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-school.acx-school--21 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-school-photos {
+    grid-column: 1 / -1;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-school .acx-card {
+    min-height: 0;
+    padding: 14px 16px 12px;
+    border-radius: var(--app-card-radius);
+    border: 1px solid var(--line, #d9d9d4);
+    box-shadow: var(--app-card-shadow);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-school .acx-card-head {
+    margin-bottom: 0.4rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--desk-line, #e6ebf0);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-school .acx-card-head h2 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--pnigvs-primary-dark, #0d3d2b);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-school-more {
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid > .acx-card {
+    min-height: 252px;
+    border: 1px solid var(--line, #d9d9d4);
+    border-radius: var(--app-card-radius);
+    box-shadow: var(--app-card-shadow);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid > .acx-messages {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-card-head {
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid var(--desk-line, #e6ebf0);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-card-head h2 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--pnigvs-primary-dark, #0d3d2b);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-card-head a {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-card {
+    padding: 18px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-month {
+    min-height: 46px;
+    border-radius: 0;
+    border: 1.5px solid var(--desk-green);
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-phase-links a {
+    min-height: 32px;
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-tip {
+    border: 1px solid var(--desk-line);
+    border-radius: 0;
+    background: var(--cream, #fff8ee);
+    color: var(--pnigvs-ink, #1a1a1f);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-message-icon {
+    border-radius: 0;
+  }
+
+  /* ── Activités, circuits, galerie, documents ── */
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .mod-desk {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .mod-rail {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .mod-rail button {
+    width: 100%;
+    flex: none;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .mod-desk-body.erp-card {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-month-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin: 0;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--desk-line);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-month-bar p {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--desk-green);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-month-bar div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-schools {
+    margin: 0;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--desk-line);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-schools h2 {
+    margin: 0 0 10px;
+    color: var(--desk-green);
+    font-size: 1.05rem;
+    letter-spacing: -0.03em;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-schools ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 18px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(.activities-table, .dash-table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(.activities-table th, .dash-table th) {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--desk-line);
+    background: #fff;
+    color: var(--desk-green);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(.activities-table td, .dash-table td) {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--desk-line);
+    vertical-align: middle;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(.activities-table tbody tr, .dash-table tbody tr):hover {
+    background: var(--pnigvs-accent-light, #fff4e6);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .media-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .media-card {
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .media-card-fallback,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .status-badge,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .app-directory-status {
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-fiche {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-fiche-rail {
+    background: var(--desk-paper);
+    border-left: 1px solid var(--desk-line);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-fiche-title {
+    display: none;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .activity-fiche-kicker {
+    color: var(--desk-green);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(
+    .request-status-groups,
+    .request-scope-banner
+  ) {
+    align-items: start;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .request-status-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* ── Établissements ── */
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .app-directory .dash-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px 16px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--desk-line);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .dash-filter select,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .app-directory .dash-search input {
+    min-height: 46px;
+    border: 1.5px solid var(--desk-green);
+    border-radius: 0;
+    background: #fff;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .est-fiche {
+    overflow: hidden;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .est-fiche-grid,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .est-fiche-related {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .ps-page .ps-section {
+    gap: 18px;
+    padding-block: 18px 8px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .ps-grid--auto,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .ref-page--establishment .ps-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* ── Statistiques ── */
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .stats-charts,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .stats-reports {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .stats-chart,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .stats-panel {
+    padding: 18px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .stats-report-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .stats-report-list li {
+    border: 1px solid var(--desk-line);
+    border-radius: 0;
+    background: #fff;
+  }
+
+  /* ── Notifications : le détail est dans notifications.css ── */
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .notif-home :is(a, button) {
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease !important;
+  }
+
+  /* ── Profil ── */
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-desk {
+    gap: 18px;
+    padding-bottom: 8px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-overview {
+    grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 0.8fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-hero {
+    padding: 18px 20px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-avatar {
+    border-radius: 999px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-edit {
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line, #d9d9d4);
+    border-radius: var(--app-card-radius);
+    background: #fff;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-edit:hover,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-edit:focus-visible {
+    color: var(--portal-hover-color, #f77f00);
+    border-color: var(--portal-hover-color, #f77f00);
+    box-shadow: var(--portal-hover-shadow);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-settings {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-tabs,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-status {
+    border-radius: var(--app-card-radius);
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-tabs {
+    gap: 0;
+    padding: 0;
+    border: 1px solid var(--line, #d9d9d4);
+    background: #fff;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-tabs button {
+    min-height: 2.75rem;
+    border-radius: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-tabs button:hover,
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .profile-tabs button:focus-visible {
+    color: var(--portal-hover-color, #f77f00);
+  }
+
+  /* ── Formulaires de création (dialogues, hors du shell) ── */
+  :is(
+    .activity-compose-dialog,
+    .media-compose-dialog,
+    .request-compose-dialog,
+    .document-compose-dialog
+  ) {
+    width: min(44rem, calc(100vw - 48px));
+    max-width: 44rem;
+    padding: 22px 24px 20px;
+    border: 1px solid var(--line, #d9d9d4);
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 5px 5px 0 var(--primary-color, #008751);
+  }
+
+  :is(
+    .activity-compose-dialog,
+    .media-compose-dialog,
+    .request-compose-dialog,
+    .document-compose-dialog
+  ) :is(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) {
+    min-height: 46px;
+    border: 1.5px solid var(--primary-color, #008751);
+    border-radius: 0;
+    background: #fff;
+  }
+
+  :is(
+    .activity-compose-dialog,
+    .media-compose-dialog,
+    .request-compose-dialog,
+    .document-compose-dialog
+  ) textarea {
+    min-height: 7rem;
+  }
+
+  :is(
+    .activity-compose-dialog,
+    .media-compose-dialog,
+    .request-compose-dialog,
+    .document-compose-dialog
+  ) :is(.dash-chip-btn, .app-pro-submit, button[type='submit']) {
+    min-height: 46px;
+    border: 1.5px solid var(--primary-color, #008751);
+    border-radius: 0;
+    font-weight: 700;
+  }
+
+  :is(
+    .activity-compose-dialog,
+    .media-compose-dialog,
+    .request-compose-dialog,
+    .document-compose-dialog
+  ) :is(.app-pro-submit, button[type='submit']) {
+    background: var(--primary-color, #008751);
+    color: #fff;
+  }
+
+  :is(
+    .activity-compose-dialog,
+    .media-compose-dialog,
+    .request-compose-dialog,
+    .document-compose-dialog
+  ) :is(.dash-chip-btn, .app-pro-submit, button[type='submit']):hover:not(:disabled),
+  :is(
+    .activity-compose-dialog,
+    .media-compose-dialog,
+    .request-compose-dialog,
+    .document-compose-dialog
+  ) :is(.dash-chip-btn, .app-pro-submit, button[type='submit']):focus-visible {
+    border-color: var(--portal-hover-color, #f77f00);
+    box-shadow: var(--portal-hover-shadow);
+  }
+
+  .activity-compose-dialog .activity-stepper,
+  .media-compose-dialog .activity-stepper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 8px;
+  }
+
+  .activity-compose-dialog .activity-stepper button,
+  .media-compose-dialog .activity-stepper button {
+    width: 100%;
+    min-height: 46px;
+    border: 1.5px solid var(--primary-color, #008751);
+    border-radius: 0;
+    background: #fff;
+  }
+
+  .activity-compose-dialog .activity-type-grid,
+  .activity-compose-dialog .activity-rubrics-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .activity-compose-dialog .activity-type-grid legend {
+    grid-column: 1 / -1;
+    color: var(--primary-color, #008751);
+  }
+
+  .activity-compose-dialog .activity-type-grid label {
+    min-height: 46px;
+    border: 1.5px solid var(--primary-color, #008751);
+    border-radius: 0;
+  }
+
+  .activity-compose-dialog .activity-type-grid label:hover:not(.is-selected) {
+    border-color: var(--portal-hover-color, #f77f00);
+    background: #fff;
+    box-shadow: var(--portal-hover-shadow);
+  }
+
+  .activity-compose-dialog .activity-create-form,
+  .media-compose-dialog .media-create-form,
+  .request-compose-dialog .request-create-form,
+  .document-compose-dialog form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+    align-items: start;
+  }
+
+  .activity-compose-dialog .activity-create-form > :not(.form-field),
+  .media-compose-dialog .media-create-form > :not(.form-field),
+  .request-compose-dialog .request-create-activity,
+  .request-compose-dialog .request-create-form > :not(.form-field),
+  .document-compose-dialog form > :not(.form-field),
+  :is(.activity-compose-dialog, .media-compose-dialog, .request-compose-dialog, .document-compose-dialog)
+    .form-field:has(textarea),
+  :is(.activity-compose-dialog, .media-compose-dialog, .request-compose-dialog, .document-compose-dialog)
+    .form-field:has(input[type='file']),
+  :is(.activity-compose-dialog, .media-compose-dialog, .request-compose-dialog, .document-compose-dialog)
+    .form-field:has(.app-pro-file-drop) {
+    grid-column: 1 / -1;
+  }
+
+  .activity-compose-dialog .activity-school-chip {
+    border: 1px solid var(--line, #d9d9d4);
+    border-radius: 0;
+    background: #fff;
+    color: var(--primary-color, #008751);
+  }
+
+  .activity-compose-dialog .activity-recap,
+  .media-compose-dialog .activity-recap {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(a, button, .dash-chip-btn, .acx-add, .mod-rail button):focus-visible {
+    outline: 3px solid var(--pnigvs-focus, var(--portal-hover-color, #f77f00));
+    outline-offset: 3px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .media-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .dash-shell.app-pro-shell:not(.is-compact-nav) :is(a, button, .acx-kpi, .media-card, .dash-surface) {
+    transition: none !important;
+  }
+}
+
+/*
+ * Accueil — les 4 cartes KPI et les pastilles du bandeau.
+ * Même rayon que les autres cartes de l'espace connecté : border-radius: 0
+ * (.dash-surface, .acx-card, .gov-kpi-card, .dash-chip-btn).
+ * Le sélecteur .acx-home limite ce réglage à ce bandeau.
+ */
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-title p span,
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-title p span + span,
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-month {
+  border-radius: 0;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpis.acx-kpis--tiles {
+  gap: 0.45rem;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home a.acx-kpi,
+.dash-shell.app-pro-shell .acx-page .acx-home article.acx-kpi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 6.75rem;
+  padding: 0.95rem 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+  transition:
+    color var(--portal-hover-duration, 200ms) var(--portal-hover-ease, ease),
+    background-color var(--portal-hover-duration, 200ms) var(--portal-hover-ease, ease),
+    border-color var(--portal-hover-duration, 200ms) var(--portal-hover-ease, ease),
+    box-shadow var(--portal-hover-duration, 200ms) var(--portal-hover-ease, ease);
+}
+
+@media (hover: hover) {
+  .dash-shell.app-pro-shell .acx-page .acx-home a.acx-kpi:hover,
+  .dash-shell.app-pro-shell .acx-page .acx-home article.acx-kpi:hover {
+    background: color-mix(in srgb, var(--portal-hover-color, #f77f00) 16%, #fff);
+    box-shadow: var(--portal-hover-shadow, 5px 5px 0 #f77f00);
+  }
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home a.acx-kpi:focus-visible {
+  background: color-mix(in srgb, var(--portal-hover-color, #f77f00) 16%, #fff);
+  box-shadow: var(--portal-hover-shadow, 5px 5px 0 #f77f00);
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home a.acx-kpi:active {
+  background: color-mix(in srgb, var(--portal-hover-color, #f77f00) 12%, #fff);
+  box-shadow: var(--portal-hover-shadow, 5px 5px 0 #f77f00);
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home a.acx-kpi:is(:hover, :focus-visible, :active) {
+  color: inherit;
+}
+
+/* KPI accueil — tuiles (icône + pastille, comme Statistiques) */
+.dash-shell.app-pro-shell .acx-page .acx-home a.acx-kpi.acx-kpi--tile,
+.dash-shell.app-pro-shell .acx-page .acx-home article.acx-kpi.acx-kpi--tile {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  min-height: 5.65rem;
+  padding: 0.8rem 0.55rem 0.7rem;
+  text-align: center;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon-wrap.acx-kpi-icon--mark,
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon-wrap.acx-kpi-icon--glyph {
+  width: 3.15rem;
+  height: 3.15rem;
+  min-width: 3.15rem;
+  min-height: 3.15rem;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-badge {
+  position: absolute;
+  top: -3px;
+  right: -9px;
+  z-index: 1;
+  min-width: 1.2rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--portal-hover-color, #f77f00);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-tile-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--primary-color, #008751);
+  overflow-wrap: anywhere;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi--tile .acx-kpi-chevron {
+  display: none;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi::after {
+  content: none;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  color: transparent;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  opacity: 1;
+  visibility: visible;
+  background: transparent !important;
+}
+
+.dash-shell.app-pro-shell :is(
+  .acx-kpi-icon--mark img,
+  .acx-card-mark--art img,
+  .acx-message-icon--art img,
+  .gov-kpi-icon--mark img,
+  .adx-kpi-icon--mark img,
+  .app-pro-nav-icon-img,
+  .pwa-bottom-nav-icon-img,
+  img.notif-head-icon
+) {
+  object-fit: contain;
+  background: transparent !important;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark svg {
+  display: none;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-chevron {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #cbd5e1;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi strong {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #111827;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi em {
+  display: -webkit-box;
+  margin-top: 0.15rem;
+  overflow: hidden;
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #64748b;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-card-mark.acx-card-mark--art {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  min-width: 3rem;
+  background: transparent;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-card-mark.acx-card-mark--art img,
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-message-icon.acx-message-icon--art img {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  max-width: none;
+  object-fit: contain;
+  opacity: 1;
+  visibility: visible;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-message-icon.acx-message-icon--art {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.85rem;
+  background: transparent;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-message-icon.acx-message-icon--art svg {
+  display: none;
+}
+
+@media (min-width: 40em) {
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark,
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-card-mark.acx-card-mark--art,
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-message-icon.acx-message-icon--art {
+    width: 3.5rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    min-height: 3.5rem;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-card-mark.acx-card-mark--art img,
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-message-icon.acx-message-icon--art img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpis.acx-kpis--tiles {
+    gap: 6px;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home a.acx-kpi,
+  .dash-shell.app-pro-shell .acx-page .acx-home article.acx-kpi {
+    min-height: 7.25rem;
+    padding: 1.15rem 1.05rem;
+    gap: 0.75rem;
+    border-radius: 0;
+  }
+}
+
+/*
+ * Accueil — icônes visibles pour tous les rôles.
+ * Le PNG officiel remplace le Lucide quand la carte a une image.
+ * « En analyse » (DREN) garde les deux. Les autres cartes gardent
+ * un glyphe de la même taille, pas un SVG de 14 px.
+ */
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--glyph,
+.dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--glyph {
+  width: 3rem;
+  height: 3rem;
+  min-width: 3rem;
+  min-height: 3rem;
+  border-radius: 0;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--glyph svg,
+.dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--glyph svg {
+  width: 1.85rem;
+  height: 1.85rem;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark.acx-kpi-icon--dual {
+  display: grid;
+  grid-template-columns: 3rem auto;
+  align-items: center;
+  width: auto;
+  min-width: 3rem;
+  gap: 0.15rem;
+  background: transparent;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark.acx-kpi-icon--dual img {
+  width: 3rem;
+  height: 3rem;
+}
+
+.dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark.acx-kpi-icon--dual svg,
+.dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark.acx-kpi-icon--dual svg {
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: #008751;
+}
+
+@media (min-width: 40em) {
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--glyph,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--glyph {
+    width: 3.5rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    min-height: 3.5rem;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--glyph svg,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--glyph svg {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark.acx-kpi-icon--dual {
+    grid-template-columns: 3.5rem auto;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi-icon.acx-kpi-icon--mark.acx-kpi-icon--dual img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+/* Statistiques, pilotage, circuits, administration, feu vert — même charte, tous profils. */
+.dash-shell.app-pro-shell .gov-kpi-card,
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card,
+.dash-shell.app-pro-shell .pilot-page a.gov-kpi-card {
+  min-height: 6.5rem;
+  border: 1px solid var(--line, #d9d9d4);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell a.gov-kpi-card:hover,
+.dash-shell.app-pro-shell a.gov-kpi-card:focus-visible,
+.dash-shell.app-pro-shell .pilot-page a.gov-kpi-card:hover,
+.dash-shell.app-pro-shell .pilot-page a.gov-kpi-card:focus-visible {
+  border-color: var(--portal-hover-color, #f77f00);
+  background: #fff;
+  box-shadow: var(--portal-hover-shadow);
+}
+
+.dash-shell.app-pro-shell .gov-kpi-icon,
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0;
+}
+
+.dash-shell.app-pro-shell .gov-kpi-icon svg,
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.dash-shell.app-pro-shell .gov-kpi-icon.gov-kpi-icon--mark,
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-icon.gov-kpi-icon--mark {
+  width: 3rem;
+  height: 3rem;
+  background: transparent;
+}
+
+.dash-shell.app-pro-shell .gov-kpi-icon.gov-kpi-icon--mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dash-shell.app-pro-shell .gov-kpi-icon.gov-kpi-icon--mark:not(.gov-kpi-icon--dual) svg {
+  display: none;
+}
+
+.dash-shell.app-pro-shell .gov-kpi-icon.gov-kpi-icon--dual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  width: auto;
+  min-width: 3rem;
+}
+
+.dash-shell.app-pro-shell .gov-kpi-icon.gov-kpi-icon--dual svg {
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--primary-color, #008751);
+}
+
+.dash-shell.app-pro-shell .stats-report-form select {
+  min-height: 46px;
+  border: 1.5px solid var(--primary-color, #008751);
+  border-radius: 0;
+  background: #fff;
+}
+
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-switch,
+.dash-shell.app-pro-shell.is-compact-nav .ref-page--requests .request-lane-switch {
+  border: 1px solid var(--line, #d9d9d4);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-switch button,
+.dash-shell.app-pro-shell.is-compact-nav .ref-page--requests .request-lane-switch button,
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-item,
+.dash-shell.app-pro-shell .request-pwa-pills button,
+.dash-shell.app-pro-shell .ref-page--requests .dash-status-chip,
+.dash-shell.app-pro-shell .ref-page--media .dash-status-chip {
+  min-height: 46px;
+  border: 1.5px solid var(--primary-color, #008751);
+  border-radius: 0;
+  background: #fff;
+  color: var(--primary-color, #008751);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-switch button:hover,
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-switch button:focus-visible,
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-item:hover,
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-item:focus-visible,
+.dash-shell.app-pro-shell .request-pwa-pills button:hover:not(.is-active),
+.dash-shell.app-pro-shell .request-pwa-pills button:focus-visible:not(.is-active),
+.dash-shell.app-pro-shell .ref-page--requests .dash-status-chip:hover,
+.dash-shell.app-pro-shell .ref-page--media .dash-status-chip:hover,
+.dash-shell.app-pro-shell .ref-page--media .dash-status-chip:focus-visible {
+  color: var(--portal-hover-color, #f77f00);
+  border-color: var(--portal-hover-color, #f77f00);
+  background: #fff;
+  box-shadow: var(--portal-hover-shadow);
+}
+
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-switch button.is-active,
+.dash-shell.app-pro-shell .ref-page--requests .request-lane-item.is-active,
+.dash-shell.app-pro-shell .request-pwa-pills button.is-active,
+.dash-shell.app-pro-shell .ref-page--requests .dash-status-chip.is-active,
+.dash-shell.app-pro-shell .ref-page--media .dash-status-chip.is-active {
+  background: var(--primary-color, #008751);
+  border-color: var(--primary-color, #008751);
+  color: #fff;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell .adx-tabs,
+.dash-shell.app-pro-shell .adx-kpi,
+.dash-shell.app-pro-shell .adx-search {
+  border: 1px solid var(--line, #d9d9d4);
+  border-radius: var(--app-card-radius);
+  background: #fff;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell .adx-canvas {
+  border: 1px solid var(--line, #d9d9d4);
+  border-radius: var(--app-card-radius);
+  background: #fff;
+  box-shadow: var(--app-card-shadow);
+}
+
+.dash-shell.app-pro-shell .adx-tabs a,
+.dash-shell.app-pro-shell .adx-chips button,
+.dash-shell.app-pro-shell .adx-plus,
+.dash-shell.app-pro-shell .adx-ghost,
+.dash-shell.app-pro-shell .adx-search {
+  min-height: 46px;
+  border-radius: 0;
+  border: 1.5px solid var(--primary-color, #008751);
+}
+
+.dash-shell.app-pro-shell .adx-tabs a,
+.dash-shell.app-pro-shell .adx-chips button,
+.dash-shell.app-pro-shell .adx-ghost {
+  background: #fff;
+  color: var(--primary-color, #008751);
+}
+
+.dash-shell.app-pro-shell .adx-tabs a:hover,
+.dash-shell.app-pro-shell .adx-tabs a:focus-visible,
+.dash-shell.app-pro-shell .adx-chips button:hover:not(.is-active),
+.dash-shell.app-pro-shell .adx-chips button:focus-visible:not(.is-active),
+.dash-shell.app-pro-shell .adx-ghost:hover,
+.dash-shell.app-pro-shell .adx-ghost:focus-visible {
+  color: var(--portal-hover-color, #f77f00);
+  border-color: var(--portal-hover-color, #f77f00);
+  background: #fff;
+  box-shadow: var(--portal-hover-shadow);
+}
+
+.dash-shell.app-pro-shell .adx-plus:hover,
+.dash-shell.app-pro-shell .adx-plus:focus-visible {
+  background: var(--primary-color, #008751);
+  color: #fff;
+  border-color: var(--portal-hover-color, #f77f00);
+  box-shadow: var(--portal-hover-shadow);
+}
+
+.dash-shell.app-pro-shell .adx-tabs a.is-active,
+.dash-shell.app-pro-shell .adx-chips button.is-active,
+.dash-shell.app-pro-shell .adx-plus {
+  background: var(--primary-color, #008751);
+  border-color: var(--primary-color, #008751);
+  color: #fff;
+}
+
+.dash-shell.app-pro-shell .ps-btn:hover:not(:disabled),
+.dash-shell.app-pro-shell .ps-btn:focus-visible:not(:disabled) {
+  background: #fff;
+  color: var(--portal-hover-color, #f77f00);
+  border-color: var(--portal-hover-color, #f77f00);
+  box-shadow: var(--portal-hover-shadow);
+}
+
+/* Compte DVS — listes, filets et 46 px, y compris sous la nav compacte. */
+.dash-shell.app-pro-shell .ref-page--requests .request-pwa-pills,
+.dash-shell.app-pro-shell.is-compact-nav .ref-page--requests .request-pwa-pills,
+.dash-shell.app-pro-shell .request-pwa-pills {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell .request-pwa-pills button + button::before,
+.dash-shell.app-pro-shell.is-compact-nav .request-pwa-pills button + button::before {
+  content: none;
+}
+
+.dash-shell.app-pro-shell .acx-notice-lead b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 12px 17px;
+  border: 1.5px solid var(--primary-color, #008751);
+  border-radius: 0;
+  background: var(--primary-color, #008751);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dash-shell.app-pro-shell .acx-notice-lead:hover b,
+.dash-shell.app-pro-shell .acx-notice-lead:focus-visible b {
+  background: #fff;
+  color: var(--portal-hover-color, #f77f00);
+  border-color: var(--portal-hover-color, #f77f00);
+  box-shadow: var(--portal-hover-shadow, 5px 5px 0 #f77f00);
+}
+
+.dash-shell.app-pro-shell.is-compact-nav .adx-tabs a,
+.dash-shell.app-pro-shell.is-compact-nav .adx-chips button,
+.dash-shell.app-pro-shell.is-compact-nav .adx-plus,
+.dash-shell.app-pro-shell.is-compact-nav .adx-ghost,
+.dash-shell.app-pro-shell.is-compact-nav .adx-submit,
+.dash-shell.app-pro-shell .adx-submit {
+  box-sizing: border-box;
+  min-height: 46px;
+  border-radius: 0;
+  border: 1.5px solid var(--primary-color, #008751);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dash-shell.app-pro-shell.is-compact-nav .adx-tabs a,
+.dash-shell.app-pro-shell.is-compact-nav .adx-ghost {
+  background: #fff;
+  color: var(--primary-color, #008751);
+}
+
+.dash-shell.app-pro-shell.is-compact-nav .adx-tabs a.is-active,
+.dash-shell.app-pro-shell.is-compact-nav .adx-plus,
+.dash-shell.app-pro-shell .adx-submit {
+  background: var(--primary-color, #008751);
+  color: #fff;
+}
+
+.dash-shell.app-pro-shell.is-compact-nav .adx-tabs a:hover:not(.is-active),
+.dash-shell.app-pro-shell.is-compact-nav .adx-ghost:hover {
+  color: var(--portal-hover-color, #f77f00);
+  border-color: var(--portal-hover-color, #f77f00);
+  background: #fff;
+  box-shadow: var(--portal-hover-shadow, 5px 5px 0 #f77f00);
+}
+
+.dash-shell.app-pro-shell.is-compact-nav .adx-tabs a.is-active:hover,
+.dash-shell.app-pro-shell.is-compact-nav .adx-plus:hover,
+.dash-shell.app-pro-shell.is-compact-nav .adx-submit:hover,
+.dash-shell.app-pro-shell .adx-submit:hover {
+  background: var(--primary-color, #008751);
+  color: #fff;
+  border-color: var(--portal-hover-color, #f77f00);
+  box-shadow: var(--portal-hover-shadow, 5px 5px 0 #f77f00);
+}
+
+.dash-shell.app-pro-shell .adx-kpi:not(.adx-kpi--tile) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 6.5rem;
+}
+
+.dash-shell.app-pro-shell .adx-kpi.adx-kpi--tile {
+  display: grid;
+  justify-items: center;
+  min-height: 0;
+  padding: 0.65rem 0.45rem 0.55rem;
+  border: 1px solid var(--line, #d9d9d4);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell .adx-kpi.adx-kpi--tile .adx-kpi-icon-wrap.adx-kpi-icon--mark,
+.dash-shell.app-pro-shell .adx-kpi.adx-kpi--tile .adx-kpi-icon-wrap.adx-kpi-icon--glyph {
+  width: 3.15rem;
+  height: 3.15rem;
+  min-width: 3.15rem;
+  min-height: 3.15rem;
+}
+
+.dash-shell.app-pro-shell .adx-kpis--tiles {
+  gap: 6px;
+}
+
+.dash-shell.app-pro-shell .adx-kpi-icon,
+.dash-shell.app-pro-shell.is-compact-nav .adx-kpi-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+  border-radius: 0.95rem;
+  color: #fff;
+}
+
+.dash-shell.app-pro-shell .adx-kpi-icon--mark,
+.dash-shell.app-pro-shell.is-compact-nav .adx-kpi-icon--mark {
+  background: transparent;
+}
+
+.dash-shell.app-pro-shell .adx-kpi-icon--mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dash-shell.app-pro-shell .adx-kpi-icon--glyph {
+  background: transparent;
+  color: #008751;
+}
+
+.dash-shell.app-pro-shell .adx-kpi-icon--glyph svg,
+.dash-shell.app-pro-shell .gov-kpi-grid .gov-kpi-icon.gov-kpi-icon--glyph svg,
+.dash-shell.app-pro-shell .gov-kpi-grid .gov-kpi-icon.gov-kpi-icon--dual svg,
+.dash-shell.app-pro-shell.is-compact-nav .gov-kpi-grid .gov-kpi-icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.dash-shell.app-pro-shell .gov-kpi-grid .gov-kpi-icon.gov-kpi-icon--glyph,
+.dash-shell.app-pro-shell.is-compact-nav .gov-kpi-grid .gov-kpi-icon.gov-kpi-icon--glyph {
+  width: 3.5rem;
+  height: 3.5rem;
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+}
+
+@media (max-width: 1023px) {
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-charts.acx-desk-only {
+    display: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-notice {
+    display: block;
+  }
+}

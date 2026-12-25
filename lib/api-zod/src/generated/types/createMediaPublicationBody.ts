@@ -5,10 +5,13 @@
  * API PNIGVS — portail public, référentiel établissements, auth et application métier
  * OpenAPI spec version: 0.8.0
  */
+import type { CreateMediaPublicationBodyAlbumPhase } from './createMediaPublicationBodyAlbumPhase';
 import type { CreateMediaPublicationFileInput } from './createMediaPublicationFileInput';
 
 export interface CreateMediaPublicationBody {
   activityId: string;
+  /** Photos avant ou après la sortie. Défaut after si absent. */
+  albumPhase?: CreateMediaPublicationBodyAlbumPhase;
   /**
      * @minLength 3
      * @maxLength 200

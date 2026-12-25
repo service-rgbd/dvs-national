@@ -1,18 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Bell, Check, ChevronLeft, ChevronRight, LayoutGrid, Mail, MailOpen, Search } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { AppPage } from '@/components/app/AppPage';
 import { NotificationCenter } from '@/components/app/notifications/NotificationCenter';
+import { pageCountOf, pageSlice } from '@/components/app/ListPager';
 import { AppProLoading } from '@/components/app/pro/AppProLoading';
 import { AppProPageShell } from '@/components/app/pro/AppProPageShell';
-import { DashFilterBar } from '@/components/dash/DashFilterBar';
 import { getRequestActorKind } from '@/config/request-permissions';
-import {
-  groupNotifications,
-  notificationCenterIntro,
-  type NotificationGroupId,
-  type NotificationRecord,
-} from '@/lib/notifications';
+import { type NotificationRecord } from '@/lib/notifications';
 import { markNotificationReadOptimistic } from '@/lib/prefetch-app-data';
 import { invalidateNotifications, liveQueryHookOptions, notificationQueryHookOptions } from '@/lib/query-sync';
 import '@/styles/notifications.css';
@@ -24,7 +20,17 @@ import {
 } from '@workspace/api-client-react';
 
 type ReadFilter = 'all' | 'unread' | 'read';
-type GroupFilter = 'all' | NotificationGroupId;
+
+const PAGE_SIZE = 6;
+const NOTIF_SUBTITLE = 'Alertes et messages de votre espace.';
+
+function pageWindow(current: number, count: number): number[] {
+  const width = Math.min(3, count);
+  let start = Math.max(1, current - 1);
+  const end = Math.min(count, start + width - 1);
+  start = Math.max(1, end - width + 1);
+  return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+}
 
 export default function AppNotificationsPage() {
   const queryClient = useQueryClient();
@@ -36,12 +42,11 @@ export default function AppNotificationsPage() {
   );
 
   const [readFilter, setReadFilter] = useState<ReadFilter>('all');
-  const [groupFilter, setGroupFilter] = useState<GroupFilter>('all');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
 
   const kind = getRequestActorKind(dashboard?.profile.primaryRoleCode ?? '');
   const notifications = (notificationsData?.data ?? []) as NotificationRecord[];
-  const unreadCount = notifications.filter((item) => !item.isRead).length;
 
   const markRead = useMarkNotificationRead({
     mutation: {
@@ -54,13 +59,10 @@ export default function AppNotificationsPage() {
     },
   });
 
-  const filtered = useMemo(() => {
+  const searched = useMemo(() => {
     const query = search.trim().toLowerCase();
-
     return notifications
       .filter((item) => {
-        if (readFilter === 'unread' && item.isRead) return false;
-        if (readFilter === 'read' && !item.isRead) return false;
         if (!query) return true;
         return (
           item.title.toLowerCase().includes(query) ||
@@ -68,74 +70,139 @@ export default function AppNotificationsPage() {
         );
       })
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [notifications, readFilter, search]);
+  }, [notifications, search]);
 
-  const groups = useMemo(() => {
-    const all = groupNotifications(filtered, kind);
-    if (groupFilter === 'all') return all;
-    return all.filter((group) => group.id === groupFilter);
-  }, [filtered, groupFilter, kind]);
+  const counts = useMemo(
+    () => ({
+      all: searched.length,
+      unread: searched.filter((item) => !item.isRead).length,
+      read: searched.filter((item) => item.isRead).length,
+    }),
+    [searched],
+  );
+
+  const filtered = useMemo(() => {
+    if (readFilter === 'unread') return searched.filter((item) => !item.isRead);
+    if (readFilter === 'read') return searched.filter((item) => item.isRead);
+    return searched;
+  }, [readFilter, searched]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [readFilter, search]);
+
+  const pageCount = pageCountOf(filtered.length, PAGE_SIZE);
+  const safePage = Math.min(page, pageCount);
+  const paged = pageSlice(filtered, safePage, PAGE_SIZE);
 
   const emptyLabel =
     notifications.length === 0
-      ? 'Aucune notification sur ce compte.'
-      : 'Aucune notification pour ces critères.';
+      ? 'Aucune notification pour le moment.'
+      : 'Aucune notification pour cette recherche.';
 
-  const description =
-    unreadCount > 0
-      ? `${unreadCount.toLocaleString('fr-FR')} non lue${unreadCount > 1 ? 's' : ''}`
-      : dashboard
-        ? `${dashboard.profile.primaryRoleLabel} · ${dashboard.profile.scopeLabel}`
-        : notificationCenterIntro(kind);
+  const unreadIds = notifications.filter((item) => !item.isRead).map((item) => item.id);
+
+  function markAllRead() {
+    unreadIds.forEach((id) => markRead.mutate({ id }));
+  }
+
+  const filters: { id: ReadFilter; label: string; count: number; icon: typeof LayoutGrid }[] = [
+    { id: 'all', label: 'Toutes', count: counts.all, icon: LayoutGrid },
+    { id: 'unread', label: 'Non lues', count: counts.unread, icon: Mail },
+    { id: 'read', label: 'Lues', count: counts.read, icon: MailOpen },
+  ];
 
   return (
-    <AppPage title="Notifications" description={description}>
+    <AppPage title="Notifications" hideHeading className="acx-page">
       <AppProPageShell>
         {authLoading || isLoading || !authData?.user ? (
           <AppProLoading label="Chargement des notifications…" inline />
         ) : (
-          <div className="notif-page">
-            <DashFilterBar
-              search={search}
-              searchPlaceholder="Rechercher une notification"
-              onSearchChange={setSearch}
-              filters={[
-                {
-                  id: 'read',
-                  label: 'Statut de lecture',
-                  value: readFilter,
-                  onChange: (value) => setReadFilter(value as ReadFilter),
-                  options: [
-                    { value: 'all', label: `Toutes (${notifications.length})` },
-                    { value: 'unread', label: `Non lues (${unreadCount})` },
-                    {
-                      value: 'read',
-                      label: `Lues (${Math.max(0, notifications.length - unreadCount)})`,
-                    },
-                  ],
-                },
-                {
-                  id: 'group',
-                  label: 'Type',
-                  value: groupFilter,
-                  onChange: (value) => setGroupFilter(value as GroupFilter),
-                  options: [
-                    { value: 'all', label: 'Tous les types' },
-                    { value: 'inbox', label: kind === 'drena' ? 'À analyser' : kind === 'dvs' ? 'Transmissions' : 'Retours' },
-                    { value: 'circuit', label: 'Circuit' },
-                    { value: 'activities', label: 'Activités' },
-                    { value: 'other', label: 'Autres' },
-                  ],
-                },
-              ]}
-            />
+          <div className="notif-home">
+            <header className="notif-head">
+              <span className="notif-head-icon" aria-hidden="true">
+                <Bell size={22} strokeWidth={1.75} />
+              </span>
+              <div className="notif-head-copy">
+                <h1>Notifications</h1>
+                <p>{NOTIF_SUBTITLE}</p>
+              </div>
+              <button
+                type="button"
+                className="notif-primary"
+                onClick={markAllRead}
+                disabled={unreadIds.length === 0 || markRead.isPending}
+              >
+                <Check size={16} aria-hidden="true" />
+                Marquer tout lu
+              </button>
+            </header>
 
-            <NotificationCenter
-              groups={groups}
-              kind={kind}
-              emptyLabel={emptyLabel}
-              onMarkRead={(id) => markRead.mutate({ id })}
-            />
+            <div className="notif-toolbar">
+              <form className="notif-search" role="search" onSubmit={(event) => event.preventDefault()}>
+                <Search size={16} aria-hidden="true" />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Rechercher une notification..."
+                  aria-label="Rechercher une notification"
+                />
+              </form>
+              <div className="notif-chips" role="group" aria-label="Filtrer par lecture">
+                {filters.map((item) => {
+                  const Icon = item.icon;
+                  const active = readFilter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={active ? 'is-active' : undefined}
+                      aria-pressed={active}
+                      onClick={() => setReadFilter(item.id)}
+                    >
+                      <Icon size={15} aria-hidden="true" />
+                      {item.label}
+                      <span>{item.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <section className="notif-board" aria-label="Liste des notifications">
+              <NotificationCenter
+                items={paged}
+                kind={kind}
+                emptyLabel={emptyLabel}
+                onMarkRead={(id) => markRead.mutate({ id })}
+              />
+              <footer className="notif-foot">
+                <p>
+                  {filtered.length.toLocaleString('fr-FR')} notification{filtered.length > 1 ? 's' : ''} au total
+                  {' · '}
+                  Page {safePage} sur {pageCount}
+                </p>
+                <nav className="notif-pager" aria-label="Pagination des notifications">
+                  <button type="button" aria-label="Page précédente" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>
+                    <ChevronLeft size={16} aria-hidden="true" />
+                  </button>
+                  {pageWindow(safePage, pageCount).map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={item === safePage ? 'is-active' : undefined}
+                      aria-current={item === safePage ? 'page' : undefined}
+                      onClick={() => setPage(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                  <button type="button" aria-label="Page suivante" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)}>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </nav>
+              </footer>
+            </section>
           </div>
         )}
       </AppProPageShell>

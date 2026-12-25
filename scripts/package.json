@@ -7,6 +7,7 @@
     "hello": "tsx ./src/hello.ts",
     "import:establishments": "tsx ./src/import-establishments/index.ts",
     "bootstrap:auth": "tsx ./src/bootstrap-auth/index.ts",
+    "publish:zoo-outing": "tsx ./src/publish-zoo-outing/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

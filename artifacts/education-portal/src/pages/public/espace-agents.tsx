@@ -12,7 +12,7 @@ import { PortalLink } from '@/components/portal/PortalLink';
 import { PublicFeatureGrid } from '@/components/portal/PublicFeatureGrid';
 import { PublicPage } from '@/components/portal/PublicPage';
 import { PublicPageHero } from '@/components/portal/PublicPageHero';
-import { agentsAppUrl, agentsLoginUrl } from '@/config/agents-portal';
+import { agentsAppUrl, agentsLoginUrl, agentsRegisterUrl } from '@/config/agents-portal';
 import { userProfiles } from '@/config/roles';
 import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
@@ -84,6 +84,7 @@ const accessSteps = [
 
 const agentsLoginHref = agentsLoginUrl();
 const agentsAppHref = agentsAppUrl();
+const agentsRegisterHref = agentsRegisterUrl();
 
 const agentModules = [
   {
@@ -150,7 +151,7 @@ export default function EspaceAgentsPage() {
         ]}
         actions={[
           { label: 'Se connecter au PNIGVS', href: agentsLoginHref },
-          { label: 'Catalogue des services', href: publicRoutes.services, variant: 'outline' },
+          { label: 'Inscrire mon établissement', href: agentsRegisterHref, variant: 'outline' },
         ]}
       />
 
@@ -168,6 +169,9 @@ export default function EspaceAgentsPage() {
         <div className="agents-access-actions">
           <PortalLink href={agentsLoginHref} className="public-hero-btn">
             <LogIn size={16} aria-hidden="true" /> Se connecter
+          </PortalLink>
+          <PortalLink href={agentsRegisterHref} className="outline-btn">
+            Inscrire mon établissement
           </PortalLink>
           <PortalLink href={agentsAppHref} className="outline-btn">
             Accéder à l&apos;application

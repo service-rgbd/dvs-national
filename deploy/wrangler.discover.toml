@@ -5,3 +5,6 @@ pages_build_output_dir = "../artifacts/education-portal/dist/public"
 
 [vars]
 VITE_PORTAL_SURFACE = "discover"
+VITE_LOGIN_PORTAL_URL = "https://login-agent.voyagesdecouvertes-menaet.ci"
+VITE_PUBLIC_PORTAL_URL = "https://espace.voyagesdecouvertes-menaet.ci"
+API_ORIGIN = "https://api-dvs.voyagesdecouvertes-menaet.ci"

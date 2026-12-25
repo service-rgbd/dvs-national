@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * Build + déploiement Cloudflare Pages — vitrine publique PNIGVS
- * (accueil, activités, galerie, établissements, statistiques).
+ * Build + déploiement Cloudflare Pages — vitrine publique (espace.*).
  */
-import { cpSync, existsSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -18,6 +17,8 @@ if (existsSync(node22Bin)) {
 
 const distDir = path.join(root, 'artifacts/education-portal/dist/public');
 const portalDir = path.join(root, 'artifacts/education-portal');
+const wranglerConfig = path.join(root, 'deploy/wrangler.discover.toml');
+const portalWrangler = path.join(portalDir, 'wrangler.toml');
 
 const apiOrigin = (process.env.VITE_API_ORIGIN ?? '').replace(/\/$/, '');
 
@@ -27,6 +28,10 @@ const env = {
   BASE_PATH: '/',
   PORT: '4173',
   VITE_PORTAL_SURFACE: 'discover',
+  VITE_LOGIN_PORTAL_URL:
+    process.env.VITE_LOGIN_PORTAL_URL ?? 'https://login-agent.voyagesdecouvertes-menaet.ci',
+  VITE_PUBLIC_PORTAL_URL:
+    process.env.VITE_PUBLIC_PORTAL_URL ?? 'https://espace.voyagesdecouvertes-menaet.ci',
   ...(apiOrigin ? { VITE_API_ORIGIN: apiOrigin } : {}),
 };
 
@@ -42,16 +47,19 @@ function run(command, args, cwd = root) {
   }
 }
 
-console.log('\n→ Build vitrine publique (sans accès connexion)\n');
+console.log('\n→ Build vitrine espace.* (sans login ni /app)\n');
 if (apiOrigin) {
   console.log(`→ API distante : ${apiOrigin}\n`);
 }
+
 run('pnpm', ['--filter', '@workspace/education-portal', 'run', 'build']);
 
 cpSync(
   path.join(root, 'deploy/redirects/discover/_redirects'),
   path.join(distDir, '_redirects'),
 );
+
+copyFileSync(wranglerConfig, portalWrangler);
 
 console.log('\n→ Déploiement Cloudflare Pages (pnigvs-decouvrir)\n');
 const deployArgs = [
@@ -73,4 +81,4 @@ if (!existsSync(path.join(distDir, 'index.html'))) {
   process.exit(1);
 }
 
-console.log('\n✓ Vitrine publique déployée.\n');
+console.log('\n✓ Vitrine déployée → espace.voyagesdecouvertes-menaet.ci\n');

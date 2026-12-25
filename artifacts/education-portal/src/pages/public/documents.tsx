@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { ArrowRight, FileText, Loader2 } from 'lucide-react';
-import { Link } from 'wouter';
+import { Loader2 } from 'lucide-react';
 
 import { DocumentList } from '@/components/app/DocumentList';
 import { PublicPage } from '@/components/portal/PublicPage';
-import { PublicPageStrip } from '@/components/portal/PublicPageStrip';
+import { ActionButton } from '@/components/public/ActionButton';
+import { ContentCard } from '@/components/public/ContentCard';
+import { PageHero } from '@/components/public/PageHero';
+import { SectionHeader } from '@/components/public/SectionHeader';
 import {
   DOCUMENT_CATEGORY_LABELS,
   documentCategories,
   type DocumentCategory,
 } from '@/config/document-labels';
+import { isDiscoverPortalSurface } from '@/config/agents-portal';
 import { documentsPageContent } from '@/content/documents-page';
+import { outingsSection } from '@/content/homepage';
 import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
 import { useListPublicDocuments } from '@workspace/api-client-react';
@@ -41,16 +45,29 @@ export default function DocumentsPage() {
         { label: content.title },
       ]}
     >
-      <PublicPageStrip title={page.stripTitle} summary={page.stripSummary} />
+      <div className="ps-page">
+        <PageHero
+          titleId="documents-hero-title"
+          eyebrow="Documents"
+          title={page.stripTitle}
+          description={page.stripSummary}
+          image={{
+            src: outingsSection.photos[0].src,
+            alt: outingsSection.photos[0].alt,
+            caption: content.description,
+          }}
+          actions={
+            <ActionButton href={publicRoutes.statistiques}>Statistiques publiques</ActionButton>
+          }
+        />
 
-      <div className="documents-layout">
-        <main className="documents-main">
-          <section className="public-section" aria-labelledby="public-docs-heading">
-            <div className="public-section-head editorial-section-heading">
-              <h2 id="public-docs-heading">
-                <FileText size={18} aria-hidden="true" /> Bibliothèque documentaire
-              </h2>
-            </div>
+        <section className="ps-section" aria-labelledby="public-docs-heading">
+          <div className="documents-layout">
+            <div className="documents-main">
+              <SectionHeader
+                title="Bibliothèque documentaire"
+                titleId="public-docs-heading"
+              />
 
             <div className="public-filter-row public-filter-row--compact" role="tablist" aria-label="Filtrer par catégorie">
               <button
@@ -101,28 +118,31 @@ export default function DocumentsPage() {
                 emptyDescription="Les circulaires et rapports officiels seront publiés ici dès leur mise à disposition par la DVS."
               />
             ) : null}
-          </section>
-        </main>
+            </div>
 
-        <aside className="documents-spots" aria-labelledby="documents-spots-heading">
-          <h2 id="documents-spots-heading" className="documents-spots-title">
-            Ressources liées
-          </h2>
-          <ul className="documents-spots-list">
-            {page.spots.map((spot) => (
-              <li key={spot.id}>
-                <Link href={spot.href} className="documents-spot">
-                  <span className="documents-spot-tag">{spot.tag}</span>
-                  <strong>{spot.title}</strong>
-                  <span className="documents-spot-text">{spot.text}</span>
-                  <span className="documents-spot-link">
-                    Accéder <ArrowRight size={14} aria-hidden="true" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </aside>
+            <aside className="documents-spots" aria-labelledby="documents-spots-heading">
+              <SectionHeader title="Ressources liées" titleId="documents-spots-heading" />
+              <ul className="ps-grid">
+                {page.spots
+                  .filter((spot) => !(isDiscoverPortalSurface() && spot.href === publicRoutes.espaceAgents))
+                  .map((spot) => (
+                  <li key={spot.id}>
+                    <ContentCard
+                      badge={spot.tag}
+                      title={spot.title}
+                      text={spot.text}
+                      action={
+                        <ActionButton href={spot.href} variant="secondary">
+                          Accéder
+                        </ActionButton>
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          </div>
+        </section>
       </div>
     </PublicPage>
   );

@@ -28,3 +28,17 @@ export const appModuleIcons: Record<AppModuleId, LucideIcon> = {
 export function getModuleIcon(id: AppModuleId): LucideIcon {
   return appModuleIcons[id];
 }
+
+type ModuleNavIconProps = {
+  id: AppModuleId;
+  size?: number;
+  className?: string;
+};
+
+export function ModuleNavIcon({ id, size = 18, className }: ModuleNavIconProps) {
+  const Icon = appModuleIcons[id];
+  if (!Icon) {
+    return null;
+  }
+  return <Icon size={size} strokeWidth={1.85} aria-hidden="true" className={className} />;
+}

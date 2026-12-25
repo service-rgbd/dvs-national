@@ -64,6 +64,7 @@ export function DocumentComposeDialog({
     mutation: {
       onSuccess: async (_result, variables) => {
         await queryClient.invalidateQueries({ queryKey: ['/api/documents'] });
+        await queryClient.invalidateQueries({ queryKey: ['/api/documents/public'] });
         await invalidateDocuments(queryClient);
         setCreatedTitle(variables.data.title);
         setTitle('');
@@ -109,7 +110,18 @@ export function DocumentComposeDialog({
           category,
           isPublic: canPublishPublic ? isPublic : false,
           fileName: selectedFile.name,
-          mimeType: selectedFile.type || 'application/octet-stream',
+          mimeType:
+            selectedFile.type && selectedFile.type !== 'application/octet-stream'
+              ? selectedFile.type === 'image/jpg'
+                ? 'image/jpeg'
+                : selectedFile.type
+              : selectedFile.name.toLowerCase().endsWith('.pdf')
+                ? 'application/pdf'
+                : selectedFile.name.toLowerCase().endsWith('.png')
+                  ? 'image/png'
+                  : selectedFile.name.toLowerCase().match(/\.jpe?g$/)
+                    ? 'image/jpeg'
+                    : selectedFile.type || 'application/octet-stream',
           fileContentBase64,
         },
       });
@@ -203,7 +215,7 @@ export function DocumentComposeDialog({
                   id="document-file"
                   type="file"
                   className="app-pro-file-input"
-                  accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.json,.txt"
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,application/pdf,image/*"
                   onChange={handleFileChange}
                   required
                 />

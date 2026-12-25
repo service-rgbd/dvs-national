@@ -75,8 +75,8 @@ function RecentActivitiesFeed({ activities }: { activities: ActivityItem[] }) {
         {activities.map((activity) => (
           <li key={activity.id}>
             <DashboardFeedRow
-              href={appRoutes.activities}
-              ariaLabel={`Voir les activités — ${activity.title}`}
+              href={appRoutes.activityDetail(activity.id)}
+              ariaLabel={`Ouvrir ${activity.title}`}
               title={activity.title}
               meta={`${activity.establishmentName} · ${activity.type}`}
               date={formatDate(activity.createdAt)}

@@ -5,6 +5,8 @@ import {
   GetAppEstablishmentByIdResponse,
   ListAppEstablishmentsQueryParams,
   ListAppEstablishmentsResponse,
+  PatchAppEstablishmentFicheBody,
+  PatchAppEstablishmentFicheParams,
   PatchAppEstablishmentPortalActivityBody,
   PatchAppEstablishmentPortalActivityParams,
 } from "@workspace/api-zod";
@@ -16,9 +18,14 @@ import {
   getEstablishmentByIdForUser,
   listEstablishmentsForUser,
   setEstablishmentPortalActivityAuthorized,
+  updateOwnEstablishmentFiche,
 } from "../repositories/establishments";
 
 const router: IRouter = Router();
+
+function withPortalActivity<T extends object>(payload: T, authorized: boolean) {
+  return { ...payload, portalActivityAuthorized: authorized };
+}
 
 router.get("/app/dashboard", requireAuth, async (req, res, next) => {
   try {
@@ -116,11 +123,47 @@ router.get("/app/establishments/:id", requireAuth, async (req, res, next) => {
       updatedAt: establishment.updatedAt.toISOString(),
     });
 
-    res.json(payload);
+    res.json(withPortalActivity(payload, establishment.portalActivityAuthorized));
   } catch (error) {
     next(error);
   }
 });
+
+router.patch(
+  "/app/establishments/:id",
+  requireAuth,
+  requireRole("school_head_primary", "school_head_secondary"),
+  async (req, res, next) => {
+    try {
+      const params = PatchAppEstablishmentFicheParams.parse(req.params);
+      const body = PatchAppEstablishmentFicheBody.parse(req.body);
+      const establishment = await updateOwnEstablishmentFiche(
+        req.authUser!,
+        params.id,
+        body.password,
+        {
+          name: body.name,
+          email: body.email,
+          contacts: body.contacts,
+          teachingOrder: body.teachingOrder,
+          recognizedCycle: body.recognizedCycle,
+        },
+      );
+
+      const payload = GetAppEstablishmentByIdResponse.parse({
+        ...establishment,
+        ddena: establishment.ddena ?? null,
+        department: establishment.department ?? null,
+        createdAt: establishment.createdAt.toISOString(),
+        updatedAt: establishment.updatedAt.toISOString(),
+      });
+
+      res.json(withPortalActivity(payload, establishment.portalActivityAuthorized));
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.patch(
   "/app/establishments/:id/portal-activity",
@@ -144,7 +187,7 @@ router.patch(
         updatedAt: establishment.updatedAt.toISOString(),
       });
 
-      res.json(payload);
+      res.json(withPortalActivity(payload, establishment.portalActivityAuthorized));
     } catch (error) {
       next(error);
     }

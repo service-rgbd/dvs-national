@@ -20,6 +20,7 @@ export function resetLoginRateLimit(key: string): void {
   loginAttempts.delete(key);
 }
 
+/** Compteur mémoire de secours (inscription) ; le login s'appuie sur login_events. */
 export function isLoginRateLimited(key: string): boolean {
   const now = Date.now();
   const entry = loginAttempts.get(key);
@@ -34,6 +35,14 @@ export function isLoginRateLimited(key: string): boolean {
 
   entry.count += 1;
   return entry.count > LOGIN_RATE_LIMIT_MAX_ATTEMPTS;
+}
+
+export function loginRateLimitWindowMs(): number {
+  return LOGIN_RATE_LIMIT_WINDOW_MS;
+}
+
+export function loginRateLimitMaxAttempts(): number {
+  return LOGIN_RATE_LIMIT_MAX_ATTEMPTS;
 }
 
 function sessionCookieOptions(expires?: Date) {
@@ -56,10 +65,6 @@ export function clearSessionCookie(res: Response): void {
 }
 
 export function getClientIp(req: { ip?: string; headers: Record<string, unknown> }): string | undefined {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.length > 0) {
-    return forwarded.split(",")[0]?.trim();
-  }
   return req.ip;
 }
 
@@ -86,6 +91,7 @@ function isPrivateLanOrigin(origin: string): boolean {
 export function isAllowedCorsOrigin(origin?: string): boolean {
   if (!origin) return true;
   if (configuredCorsOrigins().includes(origin)) return true;
+  if (IS_PRODUCTION) return false;
   return isPrivateLanOrigin(origin);
 }
 

@@ -1,34 +1,61 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'wouter';
-import { Search } from 'lucide-react';
+import { Link, useLocation } from 'wouter';
+import { CheckCircle2, FileText, FolderOpen, Link2, School } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 
-import { AppProLoading } from '@/components/app/pro/AppProLoading';
-import { DashSurface } from '@/components/dash/DashSurface';
+import {
+  RosterBoard,
+  RosterCounters,
+  RosterFoot,
+  RosterHead,
+  RosterMore,
+  RosterPop,
+  RosterToolbar,
+  rosterSummary,
+  sliceRoster,
+  useRosterMenu,
+} from '@/components/app/admin/AdminRoster';
 import { REQUEST_STATUS_LABELS } from '@/config/workflow-labels';
 import { appRoutes } from '@/content/routes';
+import { fetchAdminDecisions, type AdminDecision } from '@/lib/admin-decisions';
 import {
   TRACE_KIND_LABELS,
   buildActivityRequestTrace,
   filterTraceEvents,
-  summarizeTrace,
+  type TraceEvent,
   type TraceFilter,
 } from '@/lib/admin-trace';
-import { liveQueryHookOptions } from '@/lib/query-sync';
+import { LIVE_POLL_MS, LIVE_STALE_MS, liveQueryHookOptions } from '@/lib/query-sync';
 import { useListActivities, useListRequests } from '@workspace/api-client-react';
 
-const FILTERS: { id: TraceFilter; label: string }[] = [
-  { id: 'all', label: 'Tout le circuit' },
+const TABS: { id: TraceFilter | 'acceptations'; label: string }[] = [
+  { id: 'all', label: 'Fil' },
   { id: 'activity', label: 'Activités' },
   { id: 'request', label: 'Dossiers' },
-  { id: 'circuit', label: 'Soumissions et décisions' },
   { id: 'orphan', label: 'Sans lien' },
+  { id: 'acceptations', label: 'Acceptées' },
 ];
 
-function formatDate(value: Date): string {
-  return value.toLocaleString('fr-FR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  });
+function formatDate(value: Date | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return date.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function decisionHref(item: AdminDecision): string {
+  return item.kind === 'sortie'
+    ? appRoutes.requestDetail(item.resourceId)
+    : appRoutes.mediaPublicationDetail(item.resourceId);
+}
+
+function eventHref(event: TraceEvent): string | null {
+  if (event.requestId) return appRoutes.requestDetail(event.requestId);
+  if (event.activityId) return appRoutes.activities;
+  return null;
+}
+
+function eventFollowUp(event: TraceEvent): string {
+  if (event.requestStatus) return REQUEST_STATUS_LABELS[event.requestStatus] ?? event.requestStatus;
+  return event.detail;
 }
 
 export function AdminActivityTrace() {
@@ -40,167 +67,250 @@ export function AdminActivityTrace() {
     { page: 1, pageSize: 100 },
     liveQueryHookOptions(),
   );
+  const { data: decisionsData, isLoading: decisionsLoading } = useQuery({
+    queryKey: ['/api/app/admin/decisions'],
+    queryFn: fetchAdminDecisions,
+    staleTime: LIVE_STALE_MS,
+    refetchInterval: LIVE_POLL_MS,
+    refetchOnWindowFocus: true,
+  });
 
-  const [filter, setFilter] = useState<TraceFilter>('all');
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('all');
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const { menu, toggle, close } = useRosterMenu();
+  const [, navigate] = useLocation();
 
   const activities = activitiesData?.data ?? [];
   const requests = requestsData?.data ?? [];
-  const summary = useMemo(() => summarizeTrace(activities, requests), [activities, requests]);
+  const decisions = decisionsData?.decisions ?? [];
+  const baseEvents = useMemo(
+    () => buildActivityRequestTrace(activities, requests),
+    [activities, requests],
+  );
   const events = useMemo(
-    () => filterTraceEvents(buildActivityRequestTrace(activities, requests), filter, query),
-    [activities, filter, query, requests],
+    () => filterTraceEvents(baseEvents, tab === 'acceptations' ? 'all' : tab, query),
+    [baseEvents, query, tab],
+  );
+  const acceptations = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return decisions;
+    return decisions.filter((item) =>
+      `${item.title} ${item.establishmentName} ${item.actorName}`.toLowerCase().includes(needle),
+    );
+  }, [decisions, query]);
+
+  const counts = useMemo(
+    () => ({
+      all: baseEvents.length,
+      activity: filterTraceEvents(baseEvents, 'activity', '').length,
+      request: filterTraceEvents(baseEvents, 'request', '').length,
+      orphan: filterTraceEvents(baseEvents, 'orphan', '').length,
+      acceptations: decisions.length,
+    }),
+    [baseEvents, decisions.length],
   );
 
-  const loading = activitiesLoading || requestsLoading;
+  const loading = tab === 'acceptations' ? decisionsLoading : activitiesLoading || requestsLoading;
+  const eventPage = sliceRoster(events, page);
+  const decisionPage = sliceRoster(acceptations, page);
+  const activePage = tab === 'acceptations' ? decisionPage : eventPage;
+  const { pageCount, safePage } = activePage;
+
+  const listedCount = tab === 'acceptations' ? acceptations.length : events.length;
+
+  function openRow(id: string, button: HTMLButtonElement) {
+    toggle(id, button, 180, 56);
+  }
 
   return (
-    <DashSurface className="admin-trace admin-sheet">
-      <header className="admin-trace-head">
-        <div>
-          <h2>Journal activités ↔ demandes</h2>
-          <p>Chaque sortie et chaque dossier d’autorisation, avec le lien entre les deux.</p>
-        </div>
-        <dl className="admin-trace-stats">
-          <div>
-            <strong>{summary.activities.toLocaleString('fr-FR')}</strong>
-            Activités
-          </div>
-          <div>
-            <strong>{summary.requests.toLocaleString('fr-FR')}</strong>
-            Dossiers
-          </div>
-          <div>
-            <strong>{summary.linked.toLocaleString('fr-FR')}</strong>
-            Liés
-          </div>
-          <div>
-            <strong>{summary.orphanActivities.toLocaleString('fr-FR')}</strong>
-            Sans dossier
-          </div>
-        </dl>
-      </header>
+    <RosterBoard>
+      <RosterHead
+        icon={FileText}
+        title="Journal"
+        subtitle="Fil des activités, des dossiers et des acceptations."
+      />
+      <RosterCounters
+        label="Filtrer le journal"
+        active={tab}
+        onChange={(id) => {
+          setTab(id as (typeof TABS)[number]['id']);
+          setPage(1);
+          close();
+        }}
+        items={[
+          { id: 'all', label: 'Fil', count: counts.all, icon: FileText },
+          { id: 'activity', label: 'Activités', count: counts.activity, icon: School },
+          { id: 'request', label: 'Dossiers', count: counts.request, icon: FolderOpen },
+          { id: 'orphan', label: 'Sans lien', count: counts.orphan, icon: Link2 },
+          { id: 'acceptations', label: 'Acceptées', count: counts.acceptations, icon: CheckCircle2 },
+        ]}
+      />
 
-      <div className="admin-trace-toolbar">
-        <div className="admin-trace-filters" role="group" aria-label="Filtrer le journal">
-          {FILTERS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={filter === item.id ? 'is-active' : undefined}
-              onClick={() => setFilter(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <label className="admin-trace-search">
-          <Search size={15} aria-hidden="true" />
-          <span className="sr-only">Rechercher dans le journal</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Activité, établissement, statut…"
-          />
-        </label>
-      </div>
-
-      {loading ? (
-        <AppProLoading label="Chargement du journal…" inline />
-      ) : events.length === 0 ? (
-        <p className="admin-trace-empty">Aucun événement pour ces critères.</p>
-      ) : (
-        <>
-          <div className="admin-trace-table-wrap">
-            <table className="admin-trace-table">
-              <caption className="sr-only">Traçabilité entre activités scolaires et demandes d’autorisation</caption>
+      <section className="adb-card" aria-labelledby="adb-journal-title">
+        <h2 id="adb-journal-title" className="sr-only">
+          Journal des activités et des dossiers
+        </h2>
+        <RosterToolbar
+          query={query}
+          placeholder="École, activité, personne…"
+          onQuery={(value) => {
+            setQuery(value);
+            setPage(1);
+          }}
+        />
+        {loading ? (
+          <p className="adb-note">Chargement…</p>
+        ) : activePage.rows.length === 0 ? (
+          <p className="adb-note">Aucun élément pour ce filtre.</p>
+        ) : tab === 'acceptations' ? (
+          <div className="adb-table-wrap">
+            <table className="adb-table">
+              <caption className="sr-only">Sorties et photos acceptées</caption>
               <thead>
                 <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Événement</th>
-                  <th scope="col">Objet</th>
+                  <th scope="col">Décision</th>
                   <th scope="col">Établissement</th>
-                  <th scope="col">Statut dossier</th>
-                  <th scope="col">Liens</th>
+                  <th scope="col">Quand</th>
+                  <th scope="col">Par</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {events.map((event) => (
-                  <tr key={event.id}>
-                    <td>
-                      <time dateTime={event.at.toISOString()}>{formatDate(event.at)}</time>
-                    </td>
-                    <td>
-                      <span className={`admin-trace-kind admin-trace-kind--${event.kind}`}>
-                        {TRACE_KIND_LABELS[event.kind]}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="admin-trace-title">{event.title}</span>
-                      <span className="admin-trace-detail">{event.detail}</span>
-                    </td>
-                    <td>{event.establishmentName}</td>
-                    <td>
-                      {event.requestStatus ? REQUEST_STATUS_LABELS[event.requestStatus] ?? event.requestStatus : '—'}
-                    </td>
-                    <td>
-                      <span className="admin-trace-links">
-                        {event.activityId ? (
-                          <Link href={appRoutes.activities}>Activité</Link>
-                        ) : null}
-                        {event.requestId ? (
-                          <Link href={appRoutes.requestDetail(event.requestId)}>Dossier</Link>
-                        ) : null}
-                        {!event.activityId && !event.requestId ? '—' : null}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {decisionPage.rows.map((item) => {
+                  const href = decisionHref(item);
+                  return (
+                    <tr
+                      key={item.id}
+                      className="adb-row is-action"
+                      tabIndex={0}
+                      onClick={() => navigate(href)}
+                      onKeyDown={(event) => {
+                        if (event.target !== event.currentTarget) return;
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          navigate(href);
+                        }
+                      }}
+                    >
+                      <td data-label="Décision">
+                        <span className="adb-who">
+                          <span>
+                            <strong>{item.title}</strong>
+                            <em>
+                              {item.kind === 'sortie' ? 'Sortie' : 'Photos'} ·{' '}
+                              {item.action === 'approved' ? 'Acceptée' : 'Publiée'}
+                            </em>
+                          </span>
+                        </span>
+                      </td>
+                      <td data-label="Établissement">{item.establishmentName}</td>
+                      <td data-label="Quand">{formatDate(item.at)}</td>
+                      <td data-label="Par">{item.actorName}</td>
+                      <td data-label="Actions">
+                        <RosterMore
+                          label={`Ouvrir ${item.title}`}
+                          expanded={menu?.id === item.id}
+                          onClick={(event) => openRow(item.id, event.currentTarget)}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
+        ) : (
+          <div className="adb-table-wrap">
+            <table className="adb-table">
+              <caption className="sr-only">Fil des activités et des dossiers</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Élément</th>
+                  <th scope="col">Établissement</th>
+                  <th scope="col">Quand</th>
+                  <th scope="col">Suivi</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {eventPage.rows.map((event) => {
+                  const href = eventHref(event);
+                  return (
+                    <tr
+                      key={event.id}
+                      className={href ? 'adb-row is-action' : 'adb-row'}
+                      tabIndex={href ? 0 : undefined}
+                      onClick={href ? () => navigate(href) : undefined}
+                      onKeyDown={
+                        href
+                          ? (keyEvent) => {
+                              if (keyEvent.target !== keyEvent.currentTarget) return;
+                              if (keyEvent.key === 'Enter' || keyEvent.key === ' ') {
+                                keyEvent.preventDefault();
+                                navigate(href);
+                              }
+                            }
+                          : undefined
+                      }
+                    >
+                      <td data-label="Élément">
+                        <span className="adb-who">
+                          <span>
+                            <strong>{event.title}</strong>
+                            <em>{TRACE_KIND_LABELS[event.kind]}</em>
+                          </span>
+                        </span>
+                      </td>
+                      <td data-label="Établissement">{event.establishmentName}</td>
+                      <td data-label="Quand">{formatDate(event.at)}</td>
+                      <td data-label="Suivi">{eventFollowUp(event)}</td>
+                      <td data-label="Actions">
+                        {href ? (
+                          <RosterMore
+                            label={`Ouvrir ${event.title}`}
+                            expanded={menu?.id === event.id}
+                            onClick={(clickEvent) => openRow(event.id, clickEvent.currentTarget)}
+                          />
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <RosterFoot
+          summary={rosterSummary(listedCount, listedCount > 1 ? 'éléments' : 'élément', safePage)}
+          page={safePage}
+          pageCount={pageCount}
+          onPage={setPage}
+          label="Pagination du journal"
+        />
+      </section>
 
-          <ul className="admin-trace-cards">
-            {events.map((event) => (
-              <li key={event.id} className="admin-card">
-                <p className="admin-card-title">{event.title}</p>
-                <p className="admin-card-meta">
-                  <time dateTime={event.at.toISOString()}>{formatDate(event.at)}</time>
-                  {' · '}
-                  {event.establishmentName}
-                </p>
-                <dl className="admin-card-dl">
-                  <div>
-                    <dt>Événement</dt>
-                    <dd>
-                      <span className={`admin-trace-kind admin-trace-kind--${event.kind}`}>
-                        {TRACE_KIND_LABELS[event.kind]}
-                      </span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Détail</dt>
-                    <dd>{event.detail}</dd>
-                  </div>
-                  <div>
-                    <dt>Statut</dt>
-                    <dd>
-                      {event.requestStatus ? REQUEST_STATUS_LABELS[event.requestStatus] ?? event.requestStatus : '—'}
-                    </dd>
-                  </div>
-                </dl>
-                <div className="admin-card-actions admin-trace-links">
-                  {event.activityId ? <Link href={appRoutes.activities}>Activité</Link> : null}
-                  {event.requestId ? (
-                    <Link href={appRoutes.requestDetail(event.requestId)}>Dossier</Link>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </DashSurface>
+      {menu ? (
+        <RosterPop menu={menu} label="Ouvrir l’élément">
+          {(() => {
+            const decision = decisionPage.rows.find((item) => item.id === menu.id);
+            const event = eventPage.rows.find((item) => item.id === menu.id);
+            const href = decision ? decisionHref(decision) : event ? eventHref(event) : null;
+            if (!href) return null;
+            return (
+              <Link
+                role="menuitem"
+                href={href}
+                onClick={() => close()}
+              >
+                Ouvrir
+              </Link>
+            );
+          })()}
+        </RosterPop>
+      ) : null}
+    </RosterBoard>
   );
 }

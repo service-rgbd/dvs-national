@@ -234,6 +234,41 @@ export function RequestsList({
           })}
         </tbody>
       </table>
+      <ul className="requests-cards">
+        {requests.map((request) => {
+          const actionLabel = canCreate
+            ? request.status === 'draft'
+              ? 'Compléter'
+              : request.status === 'returned_for_correction'
+                ? 'Corriger'
+                : 'Ouvrir'
+            : 'Instruire';
+          return (
+            <li key={`card-${request.id}`}>
+              <button
+                type="button"
+                className="requests-card"
+                onClick={() => openRequest(request.id)}
+                onMouseEnter={() => prefetchRequestDetail(queryClient, request.id)}
+              >
+                <span className={statusBadgeClass(request.status)}>
+                  {REQUEST_STATUS_LABELS[request.status] ?? request.status}
+                </span>
+                <strong>{request.activityTitle ?? 'Activité'}</strong>
+                <p className="requests-card-meta">
+                  {request.establishmentName}
+                  <span aria-hidden="true"> · </span>
+                  <time dateTime={request.updatedAt.toString()}>{formatDate(request.updatedAt)}</time>
+                </p>
+                <span className="requests-table-link">
+                  {actionLabel}
+                  <ArrowRight size={13} aria-hidden="true" />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

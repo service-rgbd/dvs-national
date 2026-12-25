@@ -1,7 +1,2 @@
-/login              /  302
-/login/*            /  302
-/app                /  302
-/app/*              /  302
-/espace-agents      /  302
-/espace-agents/*    /  302
-/*                  /index.html  200
+# Vitrine espace.* — aucune redirection vers login/dashboard (SPA uniquement).
+/*    /index.html   200

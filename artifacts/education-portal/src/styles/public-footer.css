@@ -1,0 +1,328 @@
+/*
+ * Pied de page public PNIGVS — lettre institutionnelle.
+ * Bande tricolore, identité MENA / DVS / PNIGVS, index par usage, mentions.
+ * Classes dédiées : ne pas réutiliser pour le hero.
+ */
+
+.pub-footer {
+  width: 100%;
+  color: var(--pnigvs-footer-text);
+  background: var(--pnigvs-footer);
+}
+
+.pub-footer-flag {
+  display: flex;
+  height: 5px;
+}
+
+.pub-footer-flag span,
+.pub-footer-flagpole span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.pub-footer-swatch-orange { background: var(--pnigvs-accent); }
+.pub-footer-swatch-white { background: #fff; }
+.pub-footer-swatch-green { background: var(--pnigvs-primary); }
+
+.pub-footer-sheet {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.pub-footer-masthead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.15rem 1.35rem;
+  align-items: stretch;
+  padding: 1.85rem 0 1.55rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pub-footer-logo {
+  display: block;
+  width: 5.75rem;
+  height: auto;
+  align-self: center;
+  object-fit: contain;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pub-footer-flagpole {
+  display: flex;
+  flex-direction: column;
+  width: 0.55rem;
+}
+
+.pub-footer-flagpole span {
+  min-height: 1.35rem;
+}
+
+.pub-footer-kicker {
+  margin: 0;
+  color: var(--pnigvs-footer-muted);
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.pub-footer-lockup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0.4rem 0 0.75rem;
+  color: #fff;
+  font-size: clamp(1.65rem, 3vw, 2.45rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.pub-footer-lockup span:not(:last-child)::after {
+  content: '·';
+  margin: 0 0.55rem;
+  color: var(--pnigvs-accent);
+  font-weight: 500;
+}
+
+.pub-footer-identity-lines {
+  display: grid;
+  gap: 0.12rem;
+  max-width: 40rem;
+  margin: 0;
+  color: var(--pnigvs-footer-text);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.pub-footer-identity-lines span:last-child {
+  color: var(--pnigvs-footer-muted);
+}
+
+.pub-footer-motto {
+  max-width: 100%;
+  margin: 1.05rem 0 0;
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.pub-footer-motto::before {
+  content: '';
+  display: block;
+  width: 2.25rem;
+  height: 2px;
+  margin-bottom: 0.55rem;
+  background: var(--pnigvs-accent);
+}
+
+.pub-footer-uses {
+  counter-reset: pub-footer-use;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 0.9fr);
+  gap: 2.25rem 2.5rem;
+  padding: 1.6rem 0 1.85rem;
+}
+
+.pub-footer-col {
+  min-width: 0;
+}
+
+.pub-footer-col h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin: 0 0 0.85rem;
+  color: var(--pnigvs-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.pub-footer-col h2::before {
+  content: counter(pub-footer-use, decimal-leading-zero);
+  counter-increment: pub-footer-use;
+  color: var(--pnigvs-accent);
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.pub-footer-links {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pub-footer-link,
+.pub-footer-legal a,
+.pub-footer-legal-button {
+  color: var(--pnigvs-footer-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.pub-footer-link {
+  display: inline;
+  max-width: 100%;
+  padding: 0.22rem 0;
+  overflow-wrap: anywhere;
+}
+
+.pub-footer-link svg,
+.pub-footer-legal svg {
+  display: inline-block;
+  margin-left: 0.28rem;
+  vertical-align: -2px;
+}
+
+.pub-footer-address {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.85rem;
+  color: var(--pnigvs-footer-muted);
+  font-size: 0.9375rem;
+  font-style: normal;
+  line-height: 1.45;
+}
+
+.pub-footer-address p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pub-footer-address a {
+  color: var(--pnigvs-footer-text);
+  text-decoration: none;
+}
+
+.pub-footer-base {
+  background: color-mix(in srgb, var(--pnigvs-footer) 72%, #000);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pub-footer-base-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  padding-top: 1rem;
+  padding-bottom: 1.2rem;
+}
+
+.pub-footer-legal {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.15rem;
+  min-width: 0;
+}
+
+.pub-footer-legal a,
+.pub-footer-legal-button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+}
+
+.pub-footer-legal-button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pub-footer-copy {
+  flex: 0 1 22rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--pnigvs-footer-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.pub-footer-copy span {
+  display: block;
+}
+
+.pub-footer a:hover,
+.pub-footer a:focus-visible,
+.pub-footer button:hover,
+.pub-footer button:focus-visible {
+  color: var(--portal-hover-color, #f77f00);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+@media (max-width: 860px) {
+  .pub-footer-uses {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .pub-footer-col + .pub-footer-col {
+    margin-top: 1.15rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .pub-footer-base-inner {
+    flex-direction: column;
+  }
+
+  .pub-footer-copy {
+    flex-basis: auto;
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .pub-footer-masthead {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    padding-top: 1.35rem;
+  }
+
+  .pub-footer-flagpole {
+    flex-direction: row;
+    width: 4.5rem;
+    height: 0.45rem;
+  }
+
+  .pub-footer-flagpole span {
+    min-height: 0;
+  }
+
+  .pub-footer-lockup {
+    font-size: 1.55rem;
+  }
+
+  .pub-footer-motto {
+    letter-spacing: 0.06em;
+  }
+
+  .pub-footer-link {
+    padding: 0.4rem 0;
+  }
+}

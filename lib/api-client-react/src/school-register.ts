@@ -46,47 +46,6 @@ export function useListPublicDrena<TData = ListPublicDrenaResponse, TError = unk
   return { ...query, queryKey };
 }
 
-export type OfficialEstablishmentOption = {
-  id: string;
-  code: string;
-  name: string;
-  primaryAvailable: boolean;
-  secondaryAvailable: boolean;
-};
-
-export type ListDrenaEstablishmentsResponse = {
-  data: OfficialEstablishmentOption[];
-};
-
-export const listDrenaEstablishments = async (
-  drenaId: string,
-  options?: Parameters<typeof customFetch>[1],
-): Promise<ListDrenaEstablishmentsResponse> => {
-  return customFetch<ListDrenaEstablishmentsResponse>(`/api/drena/${drenaId}/establishments`, {
-    ...options,
-    method: 'GET',
-  });
-};
-
-export const getListDrenaEstablishmentsQueryKey = (drenaId: string) =>
-  ['/api/drena', drenaId, 'establishments'] as const;
-
-export function useListDrenaEstablishments<TData = ListDrenaEstablishmentsResponse, TError = unknown>(
-  drenaId: string,
-  options?: {
-    query?: Omit<UseQueryOptions<ListDrenaEstablishmentsResponse, TError, TData>, 'queryKey' | 'queryFn'>;
-  },
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryKey = getListDrenaEstablishmentsQueryKey(drenaId);
-  const query = useQuery({
-    queryKey,
-    queryFn: ({ signal }) => listDrenaEstablishments(drenaId, { signal }),
-    enabled: Boolean(drenaId),
-    ...options?.query,
-  });
-  return { ...query, queryKey };
-}
-
 export type RegisterSchoolBody = {
   fullName: string;
   email: string;
@@ -145,6 +104,7 @@ export type SchoolRegistrationSummary = {
 export type ListSchoolRegistrationsResponse = {
   data: SchoolRegistrationSummary[];
   pagination: PaginationMeta;
+  canReview: boolean;
 };
 
 export const listSchoolRegistrations = async (
@@ -179,30 +139,44 @@ export function useListSchoolRegistrations<TData = ListSchoolRegistrationsRespon
   return { ...query, queryKey };
 }
 
-export const linkSchoolRegistration = async (
-  id: string,
-  establishmentId: string,
-  options?: Parameters<typeof customFetch>[1],
-): Promise<{ establishmentName: string }> => {
-  return customFetch<{ establishmentName: string }>(`/api/app/admin/school-registrations/${id}/link`, {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify({ establishmentId }),
-  });
+export type SetStaffRegistrationReviewBody = {
+  authorized: boolean;
 };
 
-export function useLinkSchoolRegistration(
-  options?: {
-    mutation?: UseMutationOptions<
-      { establishmentName: string },
-      unknown,
-      { id: string; establishmentId: string }
-    >;
-  },
-): UseMutationResult<{ establishmentName: string }, unknown, { id: string; establishmentId: string }> {
+export type SetStaffRegistrationReviewResponse = {
+  id: string;
+  canReviewSchoolRegistrations: boolean;
+};
+
+export const setStaffRegistrationReview = async (
+  id: string,
+  data: SetStaffRegistrationReviewBody,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<SetStaffRegistrationReviewResponse> => {
+  return customFetch<SetStaffRegistrationReviewResponse>(
+    `/api/app/admin/staff/${id}/school-registration-review`,
+    {
+      ...options,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      body: JSON.stringify(data),
+    },
+  );
+};
+
+export function useSetStaffRegistrationReview(options?: {
+  mutation?: UseMutationOptions<
+    SetStaffRegistrationReviewResponse,
+    unknown,
+    { id: string; data: SetStaffRegistrationReviewBody }
+  >;
+}): UseMutationResult<
+  SetStaffRegistrationReviewResponse,
+  unknown,
+  { id: string; data: SetStaffRegistrationReviewBody }
+> {
   return useMutation({
-    mutationFn: ({ id, establishmentId }) => linkSchoolRegistration(id, establishmentId),
+    mutationFn: ({ id, data }) => setStaffRegistrationReview(id, data),
     ...options?.mutation,
   });
 }

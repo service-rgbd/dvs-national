@@ -6,23 +6,19 @@ export function AdminSectionTabs() {
   const [location] = useLocation();
 
   return (
-    <nav className="admin-section-tabs" aria-label="Sections administration">
+    <nav className="adx-tabs" aria-label="Administration">
       {ADMIN_SECTIONS.map((section) => {
-        const Icon = section.icon;
         const isActive = isAdminSectionActive(location, section.href);
         return (
           <Link
             key={section.id}
             href={section.href}
-            className={isActive ? 'admin-section-tab is-active' : 'admin-section-tab'}
+            className={isActive ? 'is-active' : undefined}
             aria-current={isActive ? 'page' : undefined}
             title={section.description}
           >
-            <span className="admin-section-tab-icon" aria-hidden="true">
-              <Icon size={16} />
-            </span>
-            <span className="admin-section-tab-label">{section.label}</span>
-            <span className="admin-section-tab-short">{section.shortLabel}</span>
+            <section.icon size={15} aria-hidden="true" />
+            {section.shortLabel}
           </Link>
         );
       })}

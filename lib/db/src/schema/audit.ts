@@ -1,11 +1,13 @@
 import { index, jsonb, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
+import { users } from './auth';
+
 /** Journal d'audit des actions sensibles (connexions, décisions, transitions). */
 export const auditLogs = pgTable(
   'audit_logs',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    userId: uuid('user_id'),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
     action: varchar('action', { length: 128 }).notNull(),
     entityType: varchar('entity_type', { length: 64 }).notNull(),
     entityId: uuid('entity_id'),

@@ -1,0 +1,10 @@
+# Redirections Cloudflare Pages — vitrine discover (pas d’/app local).
+# {{AGENTS_ORIGIN}} remplacé au build (VITE_AGENTS_PORTAL_URL ou login-agent custom).
+
+/login              {{AGENTS_ORIGIN}}/login  302
+/login/*            {{AGENTS_ORIGIN}}/login/:splat  302
+/app                {{AGENTS_ORIGIN}}/app  302
+/app/*              {{AGENTS_ORIGIN}}/app/:splat  302
+/espace-agents      {{AGENTS_ORIGIN}}/login  302
+/espace-agents/*    {{AGENTS_ORIGIN}}/login/:splat  302
+/*                  /index.html  200

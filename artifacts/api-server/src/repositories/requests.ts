@@ -9,7 +9,8 @@ import {
   withDbRetry,
 } from "@workspace/db";
 
-import { badRequest, forbidden, notFound } from "../lib/errors";
+import { writeAuditLog } from "../lib/audit";
+import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import {
   findTransition,
   WORKFLOW_TRANSITIONS,
@@ -28,7 +29,7 @@ import {
 } from "./establishment-access";
 import { getActivityById } from "./activities";
 import { notifyRequestTransition } from "./notifications";
-import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
+import { establishmentScopeCondition, getUserScope, isNationalRole, type UserScope } from "./user-scope";
 
 export type RequestHistoryEntry = {
   id: string;
@@ -60,16 +61,6 @@ export type RequestDetail = RequestSummary & {
   allowedActions: WorkflowAction[];
 };
 
-function requestScopeCondition(scope: UserScope): SQL | undefined {
-  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
-  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
-  if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
-  if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
-  if (scope.regionId) return eq(establishments.regionId, scope.regionId);
-  if (isNationalRole(scope.roleCodes)) return undefined;
-  return eq(establishments.id, "00000000-0000-0000-0000-000000000000");
-}
-
 function getAllowedActions(
   status: RequestStatus,
   scope: UserScope,
@@ -96,7 +87,7 @@ function getAllowedActions(
 }
 
 async function fetchRequestRow(requestId: string, scope: UserScope) {
-  const condition = requestScopeCondition(scope);
+  const condition = establishmentScopeCondition(scope);
   const [row] = await db
     .select({
       request: requests,
@@ -149,7 +140,7 @@ export async function listRequests(
   input: { page: number; pageSize: number; status?: RequestStatus },
 ) {
   const scope = await getUserScope(user);
-  const scopeCondition = requestScopeCondition(scope);
+  const scopeCondition = establishmentScopeCondition(scope);
   const offset = (input.page - 1) * input.pageSize;
 
   const filters: SQL[] = [];
@@ -266,25 +257,40 @@ export async function createRequest(
     );
   }
 
-  const [created] = await db
-    .insert(requests)
-    .values({
-      establishmentId: activity.establishmentId,
-      activityId: activity.id,
-      description: input.description?.trim() || null,
-      status: "draft",
-      createdBy: user.id,
-    })
-    .returning();
+  const created = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(requests)
+      .values({
+        establishmentId: activity.establishmentId,
+        activityId: activity.id,
+        description: input.description?.trim() || null,
+        status: "draft",
+        createdBy: user.id,
+      })
+      .returning();
 
-  if (!created) throw badRequest("Impossible de créer la demande.");
+    if (!row) throw badRequest("Impossible de créer la demande.");
 
-  await db.insert(requestStatusHistory).values({
-    requestId: created.id,
-    previousStatus: null,
-    newStatus: "draft",
-    changedBy: user.id,
-    reason: "Création du dossier",
+    await tx.insert(requestStatusHistory).values({
+      requestId: row.id,
+      previousStatus: null,
+      newStatus: "draft",
+      changedBy: user.id,
+      reason: "Création du dossier",
+    });
+
+    await writeAuditLog(
+      {
+        userId: user.id,
+        action: "request.create",
+        entityType: "request",
+        entityId: row.id,
+        newValues: { status: "draft", activityId: activity.id },
+      },
+      tx,
+    );
+
+    return row;
   });
 
   return getRequestById(user, created.id);
@@ -372,26 +378,42 @@ export async function transitionRequest(
   }
   if (input.action === "revoke") updatePayload.decidedAt = now;
 
-  const [updated] = await withDbRetry(() =>
-    db
-      .update(requests)
-      .set(updatePayload)
-      .where(eq(requests.id, requestId))
-      .returning(),
-  );
+  const historyReason =
+    input.action === "return_for_correction"
+      ? `${input.reason?.trim() ?? ""}\n\n${RETURN_FOR_CORRECTION_GUIDANCE}`.trim()
+      : input.reason?.trim() || null;
 
-  if (!updated) throw badRequest("Transition impossible.");
+  const updated = await withDbRetry(() =>
+    db.transaction(async (tx) => {
+      const [rowUpdated] = await tx
+        .update(requests)
+        .set(updatePayload)
+        .where(and(eq(requests.id, requestId), eq(requests.status, currentStatus)))
+        .returning();
 
-  await withDbRetry(() =>
-    db.insert(requestStatusHistory).values({
-      requestId,
-      previousStatus: currentStatus,
-      newStatus: rule.to,
-      changedBy: user.id,
-      reason:
-        input.action === "return_for_correction"
-          ? `${input.reason?.trim() ?? ""}\n\n${RETURN_FOR_CORRECTION_GUIDANCE}`.trim()
-          : input.reason?.trim() || null,
+      if (!rowUpdated) throw conflict();
+
+      await tx.insert(requestStatusHistory).values({
+        requestId,
+        previousStatus: currentStatus,
+        newStatus: rule.to,
+        changedBy: user.id,
+        reason: historyReason,
+      });
+
+      await writeAuditLog(
+        {
+          userId: user.id,
+          action: `request.${input.action}`,
+          entityType: "request",
+          entityId: requestId,
+          previousValues: { status: currentStatus },
+          newValues: { status: rule.to, reason: historyReason },
+        },
+        tx,
+      );
+
+      return rowUpdated;
     }),
   );
 

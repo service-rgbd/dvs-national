@@ -4,10 +4,11 @@ import {
   CreateAdminUserResponse,
   ListAdminUsersQueryParams,
   ListAdminUsersResponse,
-  LinkSchoolRegistrationBody,
-  LinkSchoolRegistrationParams,
   ListSchoolRegistrationsQueryParams,
   ListSchoolRegistrationsResponse,
+  SetStaffRegistrationReviewBody,
+  SetStaffRegistrationReviewParams,
+  SetStaffRegistrationReviewResponse,
   UpdateAdminUserBody,
   UpdateAdminUserParams,
   UpdateAdminUserResponse,
@@ -22,8 +23,13 @@ import {
   updateAdminUser,
 } from "../repositories/admin-users";
 import { listAdminDecisions } from "../repositories/admin-decisions";
-import { linkSchoolRegistration, listSchoolRegistrations } from "../repositories/school-registrations";
-import { getUserScope, isNationalRole } from "../repositories/user-scope";
+import {
+  actorCanReviewSchoolRegistrations,
+  listSchoolRegistrations,
+  setStaffRegistrationReview,
+} from "../repositories/school-registrations";
+import { registrationListScope } from "../lib/scope-policy";
+import { getUserScope } from "../repositories/user-scope";
 
 const router: IRouter = Router();
 
@@ -71,11 +77,29 @@ router.get(
     try {
       const query = ListSchoolRegistrationsQueryParams.parse(req.query);
       const scope = await getUserScope(req.authUser!);
+      const registrationScope = registrationListScope(scope);
+      if (registrationScope.mode === "deny") {
+        res.json(
+          ListSchoolRegistrationsResponse.parse({
+            data: [],
+            pagination: {
+              page: query.page ?? 1,
+              pageSize: query.pageSize ?? 50,
+              total: 0,
+              totalPages: 0,
+            },
+            canReview: false,
+          }),
+        );
+        return;
+      }
       const result = await listSchoolRegistrations({
         page: query.page ?? 1,
         pageSize: query.pageSize ?? 50,
-        drenaId: isNationalRole(scope.roleCodes) ? undefined : scope.drenaId ?? undefined,
+        drenaId: registrationScope.mode === "drena" ? registrationScope.drenaId : undefined,
+        nationalUnfiltered: registrationScope.mode === "all",
       });
+      const canReview = await actorCanReviewSchoolRegistrations(req.authUser!);
       res.json(
         ListSchoolRegistrationsResponse.parse({
           data: result.data.map((item) => ({
@@ -83,24 +107,9 @@ router.get(
             createdAt: item.createdAt.toISOString(),
           })),
           pagination: result.pagination,
+          canReview,
         }),
       );
-    } catch (error) {
-      next(error);
-    }
-  },
-);
-
-router.post(
-  "/app/admin/school-registrations/:id/link",
-  requireAuth,
-  requireRole("dvs_director", "dvs_staff"),
-  async (req, res, next) => {
-    try {
-      const params = LinkSchoolRegistrationParams.parse(req.params);
-      const body = LinkSchoolRegistrationBody.parse(req.body);
-      const result = await linkSchoolRegistration(params.id, body.establishmentId);
-      res.json(result);
     } catch (error) {
       next(error);
     }
@@ -148,6 +157,22 @@ router.post(
 );
 
 router.patch(
+  "/app/admin/staff/:id/school-registration-review",
+  requireAuth,
+  requireRole("dvs_director"),
+  async (req, res, next) => {
+    try {
+      const params = SetStaffRegistrationReviewParams.parse(req.params);
+      const body = SetStaffRegistrationReviewBody.parse(req.body);
+      const result = await setStaffRegistrationReview(req.authUser!, params.id, body.authorized);
+      res.json(SetStaffRegistrationReviewResponse.parse(result));
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.patch(
   "/app/admin/users/:id",
   requireAuth,
   requireRole("dvs_director", "dvs_staff"),
@@ -155,7 +180,7 @@ router.patch(
     try {
       const params = UpdateAdminUserParams.parse(req.params);
       const body = UpdateAdminUserBody.parse(req.body);
-      const user = await updateAdminUser(params.id, body);
+      const user = await updateAdminUser(req.authUser!, params.id, body);
       const payload = UpdateAdminUserResponse.parse(serializeAdminUser(user));
       res.json(payload);
     } catch (error) {

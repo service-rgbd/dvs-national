@@ -1,1 +1,1 @@
-export { default } from '@/pages/app/admin/overview';
+export { default } from '@/pages/app/admin/router';

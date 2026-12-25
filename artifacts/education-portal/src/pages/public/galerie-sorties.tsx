@@ -1,64 +1,208 @@
-import { useMemo, useState } from 'react';
-import { AlertTriangle, ImageIcon, MapPin, Video } from 'lucide-react';
+import { PublicRubricMark } from '@/components/public/PublicRubricMark';
+import '@/styles/institutional-public.css';
+import { useEffect, useId, useMemo, useState, type ComponentType } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  Camera,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Factory,
+  FerrisWheel,
+  ImageIcon,
+  Landmark,
+  Leaf,
+  MapPin,
+  Palette,
+  RefreshCw,
+  Scale,
+  Search,
+  ShieldCheck,
+  Trophy,
+  Video,
+} from 'lucide-react';
+import { Link } from 'wouter';
 
-import { exposesAgentsAccess } from '@/config/agents-portal';
-
+import { PortalLink } from '@/components/portal/PortalLink';
 import { PublicPage } from '@/components/portal/PublicPage';
-import { PublicPageHero } from '@/components/portal/PublicPageHero';
-import { activityTypes } from '@/config/roles';
-import { featuredOutingAlbums } from '@/content/featured-outings';
+import { PageHero } from '@/components/public/PageHero';
+import { ACTIVITY_RUBRICS, activityIncludesRubric } from '@/config/activity-rubrics';
 import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
-import { useListPublicMediaPublications } from '@workspace/api-client-react';
+import { publicApiMediaUrl } from '@/lib/public-api-media-url';
+import { useListPublicMediaPublications, type MediaPublicationSummary } from '@workspace/api-client-react';
 
-const SCHOOL_LEVEL_OPTIONS = [
+const PAGE_SIZE = 6;
+
+const RUBRIC_ICONS: Record<string, ComponentType<{ size?: number; 'aria-hidden'?: boolean }>> = {
+  'Nature et Science': Leaf,
+  'Histoire et Culture': Landmark,
+  'Économie et métiers': Briefcase,
+  'Art et Créativité': Palette,
+  'Sport et Loisirs': Trophy,
+  "Parc d'attraction et centre aéré": FerrisWheel,
+  'Institutions et citoyenneté': Scale,
+  'Entreprise et Industries': Factory,
+};
+
+const SCHOOL_LEVELS = [
   { value: '', label: 'Tous les niveaux' },
   { value: 'primaire', label: 'Primaire' },
   { value: 'secondaire', label: 'Secondaire' },
+  { value: 'mixte', label: 'Primaire et secondaire' },
 ] as const;
 
-const SCHOOL_LEVEL_LABELS: Record<string, string> = {
-  primaire: 'Primaire',
-  secondaire: 'Secondaire',
-  mixte: 'Primaire & secondaire',
+type SchoolFilter = '' | 'primaire' | 'secondaire' | 'mixte';
+type SortOrder = 'recent' | 'oldest';
+
+type GalleryCard = {
+  id: string;
+  href: string;
+  title: string;
+  description: string;
+  location: string;
+  publishedAt: string;
+  updatedAt: string;
+  activityType: string;
+  schoolLevel: string;
+  imageSrc?: string;
+  imageAlt: string;
+  mediaKind: 'photo' | 'video' | 'none';
+  photoCount: number;
+  incident: boolean;
 };
 
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('fr-FR', {
-    day: 'numeric',
+function normalize(value: string) {
+  return value
+    .toLocaleLowerCase('fr')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '');
+}
+
+function asIso(value: string | Date | null | undefined) {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toISOString();
+}
+
+function formatMonthYear(value: string) {
+  if (!value) return 'Date à confirmer';
+  const label = new Date(value).toLocaleDateString('fr-FR', {
     month: 'long',
     year: 'numeric',
   });
+  return label.charAt(0).toLocaleUpperCase('fr-FR') + label.slice(1);
+}
+
+function cityOf(location: string) {
+  const head = location.split(',')[0]?.trim();
+  return head || location;
+}
+
+function photoLabel(count: number) {
+  if (count <= 1) return '1 photo';
+  return `${count} photos`;
+}
+
+function matchesLevel(level: string, filter: SchoolFilter) {
+  if (!filter) return true;
+  if (filter === 'primaire') return level === 'primaire' || level === 'mixte';
+  if (filter === 'secondaire') return level === 'secondaire' || level === 'mixte';
+  return level === 'mixte';
+}
+
+function fromPublication(item: MediaPublicationSummary): GalleryCard {
+  const previewUrl = item.coverDownloadUrl ? publicApiMediaUrl(item.coverDownloadUrl) : undefined;
+  const place = item.establishmentName.split(/\s*\/\s*/).pop()?.trim() || item.establishmentName;
+  return {
+    id: item.id,
+    href: publicRoutes.galerieSortieDetail(item.id),
+    title: item.title,
+    description: item.description?.trim() || item.activityTitle,
+    location: cityOf(place),
+    publishedAt: asIso(item.publishedAt),
+    updatedAt: asIso(item.updatedAt),
+    activityType: item.activityType,
+    schoolLevel: item.schoolLevel ?? '',
+    imageSrc: previewUrl || undefined,
+    imageAlt: item.title,
+    mediaKind: item.coverMediaType === 'video' ? 'video' : previewUrl ? 'photo' : 'none',
+    photoCount: item.fileCount ?? 0,
+    incident: item.incidentReported,
+  };
 }
 
 export default function GalerieSortiesPage() {
   const content = publicPageContent.galerieSorties;
-  const [mediaType, setMediaType] = useState<'photo' | 'video' | ''>('');
+  const searchId = useId();
+  const typeId = useId();
+  const levelId = useId();
+  const sortId = useId();
+  const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [activityType, setActivityType] = useState('');
-  const [schoolLevel, setSchoolLevel] = useState<'primaire' | 'secondaire' | ''>('');
+  const [schoolLevel, setSchoolLevel] = useState<SchoolFilter>('');
+  const [sort, setSort] = useState<SortOrder>('recent');
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const filterKey = `${debouncedQuery}|${activityType}|${schoolLevel}|${sort}`;
+  const [seenKey, setSeenKey] = useState(filterKey);
+  if (seenKey !== filterKey) {
+    setSeenKey(filterKey);
+    setPage(1);
+  }
 
   const { data, isLoading, isError, refetch } = useListPublicMediaPublications({
     page: 1,
-    pageSize: 24,
-    mediaType: mediaType || undefined,
+    pageSize: 48,
     activityType: activityType || undefined,
     schoolLevel: schoolLevel || undefined,
+    search: debouncedQuery || undefined,
   });
 
-  const filteredFeaturedAlbums = useMemo(() => {
-    return featuredOutingAlbums.filter((album) => {
-      if (activityType && album.activityType !== activityType) return false;
-      if (!schoolLevel) return true;
-      if (schoolLevel === 'primaire') {
-        return album.schoolLevel === 'primaire' || album.schoolLevel === 'mixte';
+  const cards = useMemo(() => {
+    const needle = normalize(query.trim());
+    const matches = (card: GalleryCard) => {
+      if (activityType && !activityIncludesRubric(card.activityType, activityType) && card.activityType !== activityType) {
+        return false;
       }
-      return album.schoolLevel === 'secondaire' || album.schoolLevel === 'mixte';
-    });
-  }, [activityType, schoolLevel]);
+      if (!matchesLevel(card.schoolLevel, schoolLevel)) return false;
+      if (!needle) return true;
+      const haystack = normalize(`${card.title} ${card.description} ${card.location} ${card.activityType}`);
+      return haystack.includes(needle);
+    };
 
-  const apiPublications = data?.data ?? [];
-  const hasApiResults = !isLoading && !isError && apiPublications.length > 0;
-  const hasFeaturedResults = filteredFeaturedAlbums.length > 0;
+    const merged = (data?.data ?? []).map(fromPublication).filter(matches);
+    merged.sort((a, b) => {
+      const left = new Date(a.publishedAt).getTime();
+      const right = new Date(b.publishedAt).getTime();
+      return sort === 'recent' ? right - left : left - right;
+    });
+    return merged;
+  }, [activityType, data?.data, query, schoolLevel, sort]);
+
+  const pageCount = Math.max(1, Math.ceil(cards.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const visibleCards = cards.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const hasActiveFilters = query !== '' || activityType !== '' || schoolLevel !== '';
+
+  const clearFilters = () => {
+    setQuery('');
+    setDebouncedQuery('');
+    setActivityType('');
+    setSchoolLevel('');
+    setSort('recent');
+  };
 
   return (
     <PublicPage
@@ -71,220 +215,266 @@ export default function GalerieSortiesPage() {
         { label: content.title },
       ]}
     >
-      <PublicPageHero
-        eyebrow="Sorties scolaires validées"
-        title="Retour en images sur les activités autorisées"
-        description={content.intro}
-        image={featuredOutingAlbums[0]?.heroImage}
-        stats={[
-          { value: String(featuredOutingAlbums.length), label: 'Album(s) mis en avant' },
-          { value: 'DREN → DVS', label: 'Circuit de validation' },
-          { value: 'Photo · Vidéo', label: 'Formats acceptés' },
-        ]}
-        actions={[
-          { label: 'Vie scolaire', href: publicRoutes.vieScolaire, variant: 'outline' },
-          ...(exposesAgentsAccess()
-            ? [{ label: 'Espace agents', href: publicRoutes.espaceAgents }]
-            : [{ label: 'Activités scolaires', href: publicRoutes.activites }]),
-        ]}
-      />
+      <div className="ps-page galerie-page pnigvs-editorial">
+        <PageHero
+          titleId="galerie-hero-title"
+          titleIcon={<PublicRubricMark kind="gallery"/>}
+          eyebrow="Vie scolaire · Côte d'Ivoire"
+          title={content.title}
+          description={content.intro}
+        />
 
-      <section className="galerie-filters-panel" aria-label="Filtres de la galerie">
-        <div className="galerie-filters-group">
-          <p className="galerie-filters-label">Niveau scolaire</p>
-          <div className="galerie-filters" role="tablist" aria-label="Niveau scolaire">
-            {SCHOOL_LEVEL_OPTIONS.map((option) => (
-              <button
-                key={option.label}
-                type="button"
-                role="tab"
-                aria-selected={schoolLevel === option.value}
-                className={schoolLevel === option.value ? 'is-active' : undefined}
-                onClick={() => setSchoolLevel(option.value)}
-              >
-                {option.label}
+        <div className="activites-editorial-band" role="note">
+          <div className="container activites-editorial-band__inner">
+            <ShieldCheck size={22} aria-hidden="true" />
+            <p>Seules les sorties validées par la DVS et rendues publiques sont affichées.</p>
+          </div>
+        </div>
+
+        <nav className="activites-related-links" aria-label="Navigation vie scolaire">
+          <PortalLink href={publicRoutes.activites} className="activites-related-link">
+            Activités scolaires autorisées
+          </PortalLink>
+          <PortalLink href={publicRoutes.etablissements} className="activites-related-link">
+            Annuaire des établissements
+          </PortalLink>
+          <PortalLink href={publicRoutes.statistiques} className="activites-related-link">
+            Observatoire de la vie scolaire
+          </PortalLink>
+        </nav>
+
+        <section className="ps-section galerie-page-section" aria-labelledby="galerie-filters-heading">
+          <div className="activites-register-heading">
+            <h2 id="galerie-filters-heading">Sorties publiées</h2>
+            {hasActiveFilters ? (
+              <button type="button" className="activites-reset" onClick={clearFilters}>
+                Effacer les filtres
               </button>
-            ))}
+            ) : null}
           </div>
-        </div>
-        <div className="galerie-filters-group">
-          <p className="galerie-filters-label">Type de sortie</p>
-          <div className="galerie-filters galerie-filters--wrap" role="tablist" aria-label="Type de sortie">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activityType === ''}
-              className={activityType === '' ? 'is-active' : undefined}
-              onClick={() => setActivityType('')}
-            >
-              Tous
-            </button>
-            {activityTypes.map((type) => (
-              <button
-                key={type}
-                type="button"
-                role="tab"
-                aria-selected={activityType === type}
-                className={activityType === type ? 'is-active' : undefined}
-                onClick={() => setActivityType(type)}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="galerie-filters-group">
-          <p className="galerie-filters-label">Format média</p>
-          <div className="galerie-filters" role="tablist" aria-label="Type de média">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mediaType === ''}
-              className={mediaType === '' ? 'is-active' : undefined}
-              onClick={() => setMediaType('')}
-            >
-              Tous
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mediaType === 'photo'}
-              className={mediaType === 'photo' ? 'is-active' : undefined}
-              onClick={() => setMediaType('photo')}
-            >
-              Photos
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mediaType === 'video'}
-              className={mediaType === 'video' ? 'is-active' : undefined}
-              onClick={() => setMediaType('video')}
-            >
-              Vidéos
-            </button>
-          </div>
-        </div>
-      </section>
 
-      {!hasFeaturedResults && !isLoading && !hasApiResults ? (
-        <p className="galerie-state galerie-state--soft">
-          Aucune sortie ne correspond aux filtres sélectionnés.
-        </p>
-      ) : null}
-
-      {filteredFeaturedAlbums.map((album) => (
-        <section className="galerie-featured-album" key={album.id} aria-labelledby={`album-${album.id}`}>
-          <header className="galerie-featured-head">
-            <div>
-              <p className="galerie-featured-eyebrow">Album mis en avant</p>
-              <h2 id={`album-${album.id}`}>{album.title}</h2>
-              <p className="galerie-featured-subtitle">{album.subtitle}</p>
-              <div className="galerie-featured-tags">
-                <span className="galerie-tag">{album.activityType}</span>
-                <span className="galerie-tag">{SCHOOL_LEVEL_LABELS[album.schoolLevel]}</span>
+          <div className="galerie-toolbar">
+            <div className="galerie-toolbar-search">
+              <label htmlFor={searchId}>Rechercher</label>
+              <form className="activites-search-field" role="search" onSubmit={(event) => event.preventDefault()}>
+                <Search size={19} aria-hidden="true" />
+                <input
+                  id={searchId}
+                  type="search"
+                  value={query}
+                  placeholder="Titre, lieu ou type de sortie"
+                  autoComplete="off"
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </form>
+            </div>
+            <div className="galerie-toolbar-field">
+              <label htmlFor={typeId}>Type de sortie</label>
+              <div className="activites-select-field">
+                <select
+                  id={typeId}
+                  value={activityType}
+                  onChange={(event) => setActivityType(event.target.value)}
+                >
+                  <option value="">Toutes les catégories</option>
+                  {ACTIVITY_RUBRICS.map((rubric) => (
+                    <option key={rubric} value={rubric}>
+                      {rubric}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={18} aria-hidden="true" />
               </div>
             </div>
-            <div className="galerie-featured-meta">
-              <span>
-                <MapPin size={14} aria-hidden="true" /> {album.location}
-              </span>
-              <time dateTime={album.publishedAt}>Publié le {formatDate(album.publishedAt)}</time>
+            <div className="galerie-toolbar-field">
+              <label htmlFor={levelId}>Niveau scolaire</label>
+              <div className="activites-select-field">
+                <select
+                  id={levelId}
+                  value={schoolLevel}
+                  onChange={(event) => setSchoolLevel(event.target.value as SchoolFilter)}
+                >
+                  {SCHOOL_LEVELS.map((option) => (
+                    <option key={option.label} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={18} aria-hidden="true" />
+              </div>
             </div>
-          </header>
-
-          <figure className="galerie-featured-hero">
-            <img src={album.heroImage.src} alt={album.heroImage.alt} loading="lazy" />
-          </figure>
-
-          <div className="galerie-featured-grid">
-            {album.photos.map((photo, index) => (
-              <figure className="galerie-featured-photo" key={photo.src}>
-                <img src={photo.src} alt={photo.alt} loading="lazy" />
-                <figcaption>{`Photo ${index + 1} — ${album.title}`}</figcaption>
-              </figure>
-            ))}
+            <div className="galerie-toolbar-field">
+              <label htmlFor={sortId}>Classer</label>
+              <div className="activites-select-field">
+                <select
+                  id={sortId}
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value as SortOrder)}
+                >
+                  <option value="recent">Plus récent</option>
+                  <option value="oldest">Plus ancien</option>
+                </select>
+                <ChevronDown size={18} aria-hidden="true" />
+              </div>
+            </div>
           </div>
-        </section>
-      ))}
 
-      <section className="galerie-api-section" aria-labelledby="galerie-api-heading">
-        <div className="galerie-toolbar">
-          <div>
-            <h2 id="galerie-api-heading">Publications PNIGVS</h2>
-            <p>Dossiers média déposés par les établissements et validés par la DREN et la DVS.</p>
-          </div>
-        </div>
-
-        {isLoading ? (
-          <p className="galerie-state" role="status">
-            Chargement des publications…
-          </p>
-        ) : null}
-
-        {isError ? (
-          <div className="galerie-state galerie-state--soft" role="status">
-            <p>
-              Les publications en ligne ne sont pas disponibles pour le moment. Les albums ci-dessus
-              restent consultables.
+          <div className="activites-results-summary">
+            <p className="activites-results-count" role="status">
+              {isLoading
+                ? 'Chargement des sorties…'
+                : `${cards.length.toLocaleString('fr-FR')} résultat${cards.length > 1 ? 's' : ''} trouvé${cards.length > 1 ? 's' : ''}`}
             </p>
-            <button type="button" className="btn-secondary" onClick={() => refetch()}>
-              Réessayer
-            </button>
           </div>
-        ) : null}
 
-        {!isLoading && !isError && !hasApiResults ? (
-          <p className="galerie-state galerie-state--soft">
-            Aucune publication supplémentaire pour le moment. Les établissements déposent leurs médias
-            via l&apos;application PNIGVS après validation DREN/DVS.
-          </p>
-        ) : null}
+          {isError ? (
+            <div className="galerie-state galerie-state--panel activites-state" role="alert">
+              <p>
+                <AlertTriangle size={16} aria-hidden="true" />
+                Les publications des établissements ne sont pas disponibles pour le moment.
+              </p>
+              <button type="button" className="outline-btn portal-hover" onClick={() => refetch()}>
+                <RefreshCw size={14} aria-hidden="true" /> Réessayer
+              </button>
+            </div>
+          ) : null}
 
-        {hasApiResults ? (
-          <div className="galerie-grid">
-            {apiPublications.map((item) => {
-              const previewUrl = item.coverDownloadUrl ?? undefined;
-
-              return (
-                <article key={item.id} className="galerie-card">
-                  <div className="galerie-card-media">
-                    {previewUrl && item.coverMediaType === 'photo' ? (
-                      <img src={previewUrl} alt={item.title} loading="lazy" />
-                    ) : previewUrl && item.coverMediaType === 'video' ? (
-                      <video src={previewUrl} controls preload="metadata" />
-                    ) : (
-                      <div className="galerie-card-placeholder" aria-hidden="true">
-                        {item.coverMediaType === 'video' ? <Video size={32} /> : <ImageIcon size={32} />}
-                      </div>
-                    )}
-                  </div>
-                  <div className="galerie-card-body">
-                    <div className="galerie-card-tags">
-                      <span className="galerie-tag">{item.activityType}</span>
-                      {item.schoolLevel ? (
-                        <span className="galerie-tag">{SCHOOL_LEVEL_LABELS[item.schoolLevel]}</span>
-                      ) : null}
-                      {item.incidentReported ? (
-                        <span className="galerie-tag galerie-tag--alert">
-                          <AlertTriangle size={12} aria-hidden="true" /> Incident signalé
-                        </span>
-                      ) : null}
+          {isLoading ? (
+            <ul className="galerie-grid" aria-hidden="true">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <li key={index}>
+                  <article className="home-feed-card home-feed-card--media gs-card gs-card--skeleton">
+                    <div className="gs-card-fallback" />
+                    <div className="home-feed-card__body">
+                      <h3>Chargement</h3>
+                      <p>Préparation de la galerie.</p>
                     </div>
-                    <h3>{item.title}</h3>
-                    <p>
-                      {item.establishmentName} · {item.activityTitle}
-                    </p>
-                    {item.publishedAt ? (
-                      <time dateTime={item.publishedAt}>Publié le {formatDate(item.publishedAt)}</time>
-                    ) : null}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : null}
-      </section>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {!isLoading && visibleCards.length === 0 ? (
+            <div className="galerie-state galerie-state--panel galerie-state--empty activites-state" role="status">
+              <ImageIcon size={22} aria-hidden="true" />
+              <p>Aucune sortie ne correspond à votre recherche.</p>
+              {hasActiveFilters ? (
+                <button type="button" className="outline-btn portal-hover" onClick={clearFilters}>
+                  Effacer les filtres
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {!isLoading && visibleCards.length > 0 ? (
+            <ul className="galerie-grid">
+              {visibleCards.map((card) => {
+                const BadgeIcon = RUBRIC_ICONS[card.activityType] ?? Building2;
+                return (
+                  <li key={card.id}>
+                    <Link href={card.href} className="home-feed-card home-feed-card--media portal-hover gs-card">
+                      <span className="gs-card-visual">
+                        {card.mediaKind === 'photo' && card.imageSrc ? (
+                          <img
+                            className="home-feed-card__cover"
+                            src={card.imageSrc}
+                            alt={card.imageAlt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : card.mediaKind === 'video' && card.imageSrc ? (
+                          <video
+                            className="home-feed-card__cover"
+                            src={card.imageSrc}
+                            muted
+                            playsInline
+                            preload="metadata"
+                          />
+                        ) : (
+                          <span className="gs-card-fallback" aria-hidden="true">
+                            {card.mediaKind === 'video' ? <Video size={28} /> : <ImageIcon size={28} />}
+                          </span>
+                        )}
+                        <span className="gs-card-badge">
+                          <BadgeIcon size={13} aria-hidden />
+                          {card.activityType}
+                        </span>
+                      </span>
+                      <span className="home-feed-card__body">
+                        <h3>{card.title}</h3>
+                        <span className="gs-card-meta">
+                          <span>
+                            <CalendarDays size={14} aria-hidden="true" />
+                            <time dateTime={card.publishedAt || undefined}>
+                              Publiée : {card.publishedAt ? formatMonthYear(card.publishedAt) : 'date non renseignée'}
+                            </time>
+                          </span>
+                          <span className="gs-card-dot" aria-hidden="true" />
+                          <span>
+                            <MapPin size={14} aria-hidden="true" />
+                            {card.location}
+                          </span>
+                        </span>
+                        <p>{card.description}</p>
+                        {card.incident ? (
+                          <p className="gs-card-alert">
+                            <AlertTriangle size={13} aria-hidden="true" /> Incident signalé
+                          </p>
+                        ) : null}
+                        <span className="gs-card-foot">
+                          <span className="gs-card-cta">
+                            Voir les détails <ArrowRight size={16} aria-hidden="true" />
+                          </span>
+                          <span className="gs-count">
+                            <Camera size={14} aria-hidden="true" />
+                            {photoLabel(card.photoCount)}
+                          </span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+
+          {!isLoading && pageCount > 1 ? (
+            <nav className="gs-pager" aria-label="Pagination des sorties">
+              <button
+                type="button"
+                aria-label="Page précédente"
+                disabled={currentPage === 1}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+              {Array.from({ length: pageCount }, (_, index) => {
+                const number = index + 1;
+                return (
+                  <button
+                    key={number}
+                    type="button"
+                    className={number === currentPage ? 'is-active' : undefined}
+                    aria-current={number === currentPage ? 'page' : undefined}
+                    onClick={() => setPage(number)}
+                  >
+                    {number}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                aria-label="Page suivante"
+                disabled={currentPage === pageCount}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </nav>
+          ) : null}
+        </section>
+      </div>
     </PublicPage>
   );
 }

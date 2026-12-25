@@ -15,8 +15,10 @@ import type {
   MediaPublicationDetail,
   WorkflowAction,
 } from '@workspace/api-client-react';
+import { Link } from 'wouter';
 
 import { getMediaActorKind } from '@/config/media-publication-permissions';
+import { appRoutes } from '@/content/routes';
 import {
   MEDIA_STATUS_LABELS,
   mediaStatusBadgeClass,
@@ -27,6 +29,7 @@ import {
   MEDIA_ACTION_HINTS,
   MEDIA_ACTION_LABELS,
   MEDIA_WORKFLOW_PIPELINE,
+  getMediaWorkflowSummary,
   sortMediaActions,
   type MediaStepState,
 } from '@/config/media-publication-workflow-ui';
@@ -202,22 +205,7 @@ function MediaDetailActions({
   );
 }
 
-function MediaIncidentSection({
-  data,
-  canReportIncident,
-  incidentDescription = '',
-  onIncidentDescriptionChange,
-  onIncidentSubmit,
-  isIncidentPending = false,
-}: Pick<
-  MediaPublicationDetailViewProps,
-  | 'data'
-  | 'canReportIncident'
-  | 'incidentDescription'
-  | 'onIncidentDescriptionChange'
-  | 'onIncidentSubmit'
-  | 'isIncidentPending'
->) {
+function MediaIncidentSection({ data }: Pick<MediaPublicationDetailViewProps, 'data'>) {
   return (
     <section
       className="media-detail-section media-detail-section--incident"
@@ -241,39 +229,12 @@ function MediaIncidentSection({
           {data.incidentDescription ? (
             <blockquote className="media-detail-incident-quote">{data.incidentDescription}</blockquote>
           ) : null}
+          <Link href={appRoutes.activityDetail(data.activityId)}>Voir la fiche de sortie</Link>
         </div>
-      ) : canReportIncident && onIncidentSubmit && onIncidentDescriptionChange ? (
-        <form className="media-detail-incident-form" onSubmit={onIncidentSubmit}>
-          <p className="media-detail-text">
-            Si un incident s&apos;est produit pendant la sortie, décrivez-le ici pour informer la
-            DREN et la DVS.
-          </p>
-          <div className="form-field">
-            <label htmlFor="media-incident-description">Description de l&apos;incident</label>
-            <textarea
-              id="media-incident-description"
-              className="app-pro-textarea"
-              value={incidentDescription}
-              onChange={(event) => onIncidentDescriptionChange(event.target.value)}
-              rows={4}
-              required
-              minLength={10}
-              placeholder="Nature de l'incident, mesures prises, personnes concernées…"
-            />
-          </div>
-          <button type="submit" className="media-detail-action-btn" disabled={isIncidentPending}>
-            {isIncidentPending ? (
-              <>
-                <Loader2 className="animate-spin" size={15} aria-hidden="true" /> Envoi…
-              </>
-            ) : (
-              'Signaler l\'incident'
-            )}
-          </button>
-        </form>
       ) : (
         <p className="media-detail-text media-detail-text--muted">
-          Aucun incident signalé pour cette sortie.
+          Le signalement se fait depuis la{' '}
+          <Link href={appRoutes.activityDetail(data.activityId)}>fiche de la sortie</Link>.
         </p>
       )}
     </section>
@@ -291,11 +252,12 @@ export function MediaPublicationDetailView(props: MediaPublicationDetailViewProp
             <Camera size={26} strokeWidth={1.75} />
           </div>
           <div className="media-detail-head-copy">
-            <p className="media-detail-head-eyebrow">Publication média de sortie</p>
+            <p className="media-detail-head-eyebrow">Circuit établissement → DVS → publication</p>
             <h2 className="media-detail-head-title">{data.title}</h2>
             <p className="media-detail-head-meta">
               <Building2 size={14} aria-hidden="true" />
-              {data.establishmentName} · {data.activityTitle}
+              {data.establishmentName} ·{' '}
+              <Link href={appRoutes.activityDetail(data.activityId)}>{data.activityTitle}</Link>
             </p>
           </div>
         </div>
@@ -390,29 +352,45 @@ export function MediaPublicationDetailView(props: MediaPublicationDetailViewProp
               </p>
             ) : (
               <ol className="media-detail-timeline">
-                {data.history.map((entry, index) => (
-                  <li key={entry.id} className={index === 0 ? 'is-latest' : undefined}>
-                    <span className="media-detail-timeline-dot" aria-hidden="true" />
-                    <div className="media-detail-timeline-body">
-                      <div className="media-detail-timeline-status">
-                        <span className={mediaStatusBadgeClass(entry.newStatus)}>
-                          {MEDIA_STATUS_LABELS[entry.newStatus]}
-                        </span>
-                        <strong>
-                          {entry.previousStatus
-                            ? `${MEDIA_STATUS_LABELS[entry.previousStatus]} → ${MEDIA_STATUS_LABELS[entry.newStatus]}`
-                            : 'Création du dossier'}
-                        </strong>
+                {data.history.map((entry, index) => {
+                  const isTerminal =
+                    entry.newStatus === 'cancelled' || entry.newStatus === 'rejected';
+                  return (
+                    <li
+                      key={entry.id}
+                      className={[
+                        index === 0 ? 'is-latest' : '',
+                        isTerminal ? 'is-terminal' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ') || undefined}
+                    >
+                      <span className="media-detail-timeline-dot" aria-hidden="true" />
+                      <div className="media-detail-timeline-body">
+                        <div className="media-detail-timeline-status">
+                          <span className={mediaStatusBadgeClass(entry.newStatus)}>
+                            {MEDIA_STATUS_LABELS[entry.newStatus]}
+                          </span>
+                          <strong>
+                            {entry.previousStatus
+                              ? `${MEDIA_STATUS_LABELS[entry.previousStatus]} → ${MEDIA_STATUS_LABELS[entry.newStatus]}`
+                              : 'Création du dossier'}
+                          </strong>
+                        </div>
+                        {entry.reason ? (
+                          <p className="media-detail-timeline-reason">{entry.reason}</p>
+                        ) : isTerminal ? (
+                          <p className="media-detail-timeline-reason media-detail-timeline-reason--muted">
+                            Aucun motif complémentaire n’a été saisi pour cette transition.
+                          </p>
+                        ) : null}
+                        <time dateTime={String(entry.createdAt)}>
+                          {formatDateTime(entry.createdAt)}
+                        </time>
                       </div>
-                      {entry.reason ? (
-                        <p className="media-detail-timeline-reason">{entry.reason}</p>
-                      ) : null}
-                      <time dateTime={String(entry.createdAt)}>
-                        {formatDateTime(entry.createdAt)}
-                      </time>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ol>
             )}
           </section>

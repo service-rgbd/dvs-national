@@ -204,7 +204,7 @@ paths:
     post:
       operationId: createAdminUser
       tags: [app]
-      summary: Créer un compte directeur / fondateur d'établissement
+      summary: Créer un compte directeur, fondateur ou responsable de DREN
       requestBody:
         required: true
         content:
@@ -397,6 +397,13 @@ paths:
       parameters:
         - $ref: "#/components/parameters/PageParam"
         - $ref: "#/components/parameters/PageSizeParam"
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [current, next]
+          description: Mois calendaire des activités (mois en cours ou mois suivant, UTC).
       responses:
         "200":
           description: Liste paginée
@@ -1385,7 +1392,8 @@ components:
         - user
     SchoolHeadRoleCode:
       type: string
-      enum: [school_head_primary, school_head_secondary]
+      description: Rôles qu'un administrateur DVS peut ouvrir depuis Comptes.
+      enum: [school_head_primary, school_head_secondary, drena_manager]
     AdminUserSummary:
       type: object
       properties:
@@ -1408,6 +1416,13 @@ components:
           format: uuid
           nullable: true
         establishmentName:
+          type: string
+          nullable: true
+        drenaId:
+          type: string
+          format: uuid
+          nullable: true
+        drenaName:
           type: string
           nullable: true
         lastLoginAt:
@@ -1459,12 +1474,18 @@ components:
         establishmentId:
           type: string
           format: uuid
+          nullable: true
+          description: Requis pour un directeur ou fondateur. Ignoré pour un responsable DREN.
+        drenaId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Requis pour un responsable DREN. Une seule DREN par compte (user_roles.drena_id).
       required:
         - email
         - fullName
         - password
         - roleCode
-        - establishmentId
     UpdateAdminUserBody:
       type: object
       properties:
@@ -1504,6 +1525,10 @@ components:
           type: string
           format: email
           nullable: true
+        portalActivityAuthorized:
+          type: boolean
+          nullable: true
+          description: Feu vert DVS pour que le directeur enregistre une activité et dépose des photos.
       required:
         - primaryRoleCode
         - primaryRoleLabel
@@ -1562,6 +1587,14 @@ components:
           nullable: true
         location:
           type: string
+          nullable: true
+        drenaName:
+          type: string
+          nullable: true
+          description: DREN de rattachement de l'établissement.
+        submittedAt:
+          type: string
+          format: date-time
           nullable: true
         createdAt:
           type: string
@@ -1847,6 +1880,10 @@ components:
           $ref: "#/components/schemas/MediaPublicationStatus"
         title:
           type: string
+        albumPhase:
+          type: string
+          enum: [before, after]
+          description: Photos avant ou après la sortie.
         description:
           type: string
           nullable: true
@@ -1968,6 +2005,10 @@ components:
         activityId:
           type: string
           format: uuid
+        albumPhase:
+          type: string
+          enum: [before, after]
+          description: Photos avant ou après la sortie. Défaut after si absent.
         title:
           type: string
           minLength: 3
@@ -2064,11 +2105,35 @@ components:
         updatedAt:
           type: string
           format: date-time
+        byDrena:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicDrenaStatistic"
       required:
         - establishments
         - establishmentsActive
         - establishmentsWithAdministrativeData
         - updatedAt
+        - byDrena
+    PublicDrenaStatistic:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        establishmentsActive:
+          type: integer
+          minimum: 0
+        schoolRegistrations:
+          type: integer
+          minimum: 0
+      required:
+        - id
+        - name
+        - establishmentsActive
+        - schoolRegistrations
     StatisticsBreakdownItem:
       type: object
       properties:
@@ -2096,10 +2161,30 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StatisticsBreakdownItem"
+        participation:
+          $ref: "#/components/schemas/ActivityParticipation"
       required:
         - kpis
         - requestsByStatus
         - activitiesByType
+        - participation
+    ActivityParticipation:
+      type: object
+      description: Écoles avec au moins une activité / établissements actifs du périmètre.
+      properties:
+        establishmentsWithActivity:
+          type: integer
+          minimum: 0
+        establishmentsActive:
+          type: integer
+          minimum: 0
+        percentage:
+          type: number
+          minimum: 0
+      required:
+        - establishmentsWithActivity
+        - establishmentsActive
+        - percentage
     ReportType:
       type: string
       enum: [monthly, annual, regional]

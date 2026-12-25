@@ -9,7 +9,7 @@ type ArrowLinkProps = {
 };
 
 export function ArrowLink({ children, href, testId }: ArrowLinkProps) {
-  const className = 'arrow-link';
+  const className = 'arrow-link portal-hover-link';
 
   if (href.startsWith('/') || href.startsWith('?')) {
     return (

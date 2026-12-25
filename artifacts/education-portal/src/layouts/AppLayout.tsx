@@ -1,39 +1,50 @@
-import { LogOut, Menu, Settings, X } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { ChevronRight, CircleHelp, Home, LayoutGrid, LogOut, Menu, PanelLeft, PanelLeftClose, Search, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 
-import { InstitutionBrand } from '@/components/brand/InstitutionBrand';
+import { AppGlobalSearch } from '@/components/app/layout/AppGlobalSearch';
 import { DrenContactButton } from '@/components/app/layout/DrenContactButton';
+import { MobileBottomNav } from '@/components/app/layout/MobileBottomNav';
+import { NavItemWithSub } from '@/components/app/layout/NavItemWithSub';
 import { NotificationBell } from '@/components/app/layout/NotificationBell';
 import { ProfileMenu } from '@/components/app/layout/ProfileMenu';
-import { canAccessModule, getAccessibleModules } from '@/config/app-modules';
-import { getModuleIcon } from '@/config/app-module-icons';
-import { appModules } from '@/config/app-modules';
+import { DvsLogo } from '@/components/brand/DvsLogo';
+import { InstitutionBrand } from '@/components/brand/InstitutionBrand';
 import { isAdminPath } from '@/config/admin-sections';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { ModuleNavIcon } from '@/config/app-module-icons';
+import { canAccessModule, getAccessibleModules, type AppModule } from '@/config/app-modules';
+import { appModules } from '@/config/app-modules';
+import { appNavSubMenus } from '@/config/app-nav-submenus';
+import { publicPortalUrl } from '@/config/agents-portal';
+import { institution } from '@/config/institution';
+import { useIsCompactNav } from '@/hooks/use-mobile';
 import { appRoutes, publicRoutes } from '@/content/routes';
 import { useAuthLogout, useAuthMe } from '@workspace/api-client-react';
+import { redirectToLoginAfterLogout } from '@/lib/end-session';
 import { useQueryClient } from '@tanstack/react-query';
 
 type AppLayoutProps = {
   children: ReactNode;
 };
 
-type OverlayKind = 'menu' | null;
-
-const TOP_NAV_IDS = [
-  'dashboard',
+const SIDEBAR_KEY = 'pnigvs-sidebar';
+const PRIMARY_NAV_IDS = ['dashboard'] as const;
+const MANAGEMENT_NAV_IDS = [
   'establishments',
   'activities',
   'requests',
   'mediaPublications',
   'documents',
-  'statistics',
 ] as const;
+const ANALYSIS_NAV_IDS = ['statistics'] as const;
 
 function userInitials(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  const parts = fullName
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, ''))
+    .filter(Boolean);
   if (parts.length === 0) return '?';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
@@ -46,210 +57,355 @@ function isPathActive(location: string, href: string, isDashboard: boolean): boo
   if (href === appRoutes.administration) {
     return isAdminPath(location);
   }
-  return location === href || location.startsWith(`${href}/`) || location.startsWith(`${href}?`) || location.startsWith(`${href}#`);
+  return (
+    location === href ||
+    location.startsWith(`${href}/`) ||
+    location.startsWith(`${href}?`) ||
+    location.startsWith(`${href}#`)
+  );
+}
+
+function pickModules(modules: AppModule[], ids: readonly string[]): AppModule[] {
+  return ids
+    .map((id) => modules.find((module) => module.id === id))
+    .filter((module): module is AppModule => Boolean(module));
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
   const [location] = useLocation();
-  const isMobile = useIsMobile();
+  const isCompactNav = useIsCompactNav();
   const queryClient = useQueryClient();
   const { data } = useAuthMe();
   const user = data?.user;
-  const roleCodes = user?.roles.map((role) => role.code) ?? [];
+  const roleCodes = (user?.roles ?? []).map((role) => role.code);
   const modules = getAccessibleModules(roleCodes);
-  const topNav = TOP_NAV_IDS.map((id) => modules.find((module) => module.id === id)).filter(
-    (module): module is NonNullable<typeof module> => Boolean(module),
-  );
+  const primaryNav = pickModules(modules, PRIMARY_NAV_IDS);
+  const managementNav = pickModules(modules, MANAGEMENT_NAV_IDS);
+  const analysisNav = pickModules(modules, ANALYSIS_NAV_IDS);
   const administrationModule = appModules.find((module) => module.id === 'administration');
-  const canOpenSettings = administrationModule
-    ? canAccessModule(administrationModule, roleCodes)
-    : false;
-  const settingsHref = appRoutes.administration;
-  const [overlay, setOverlay] = useState<OverlayKind>(null);
-  const [headerHeight, setHeaderHeight] = useState(52);
-  const headerRef = useRef<HTMLElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const canOpenSettings = administrationModule ? canAccessModule(administrationModule, roleCodes) : false;
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
+  const [openSub, setOpenSub] = useState<string | null>(null);
+  const roleLabel = user?.roles[0]?.label ?? '';
 
   useEffect(() => {
-    setOverlay(null);
-  }, [location]);
-
-  useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-
-    const update = () => setHeaderHeight(Math.round(header.getBoundingClientRect().height));
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(header);
-    return () => observer.disconnect();
+    const stored = window.localStorage.getItem(SIDEBAR_KEY);
+    setCollapsed(stored !== 'expanded');
   }, []);
 
   useEffect(() => {
-    if (!isMobile && overlay === 'menu') {
-      setOverlay(null);
-    }
-  }, [isMobile, overlay]);
+    setMobileNavOpen(false);
+    setSearchOpen(false);
+  }, [location]);
 
   useEffect(() => {
-    document.body.style.overflow = overlay ? 'hidden' : '';
+    const candidates = [...primaryNav, ...managementNav, ...analysisNav];
+    if (canOpenSettings && administrationModule) {
+      candidates.push(administrationModule);
+    }
+    const active = candidates.find((module) =>
+      isPathActive(location, module.href, module.href === appRoutes.app),
+    );
+    if (active && appNavSubMenus[active.id]) {
+      setOpenSub(active.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location]);
+
+  useEffect(() => {
+    if (!isCompactNav) {
+      setMobileNavOpen(false);
+      setSearchOpen(false);
+    }
+  }, [isCompactNav]);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileNavOpen ? 'hidden' : '';
     return () => {
       document.body.style.overflow = '';
     };
-  }, [overlay]);
+  }, [mobileNavOpen]);
 
   const logout = useAuthLogout({
     mutation: {
-      onSuccess: async () => {
-        await queryClient.invalidateQueries();
-        window.location.href = publicRoutes.espaceAgents;
-      },
+      onSuccess: () => redirectToLoginAfterLogout(queryClient),
+      onError: () => redirectToLoginAfterLogout(queryClient),
     },
   });
 
-  function closeOverlay() {
-    setOverlay(null);
-    if (overlay === 'menu') {
-      menuButtonRef.current?.focus();
-    }
+  function toggleCollapsed() {
+    setCollapsed((current) => {
+      const next = !current;
+      window.localStorage.setItem(SIDEBAR_KEY, next ? 'collapsed' : 'expanded');
+      return next;
+    });
   }
+
+  const currentModule = [
+    ...primaryNav,
+    ...managementNav,
+    ...analysisNav,
+    ...(canOpenSettings && administrationModule ? [administrationModule] : []),
+    ...appModules.filter((module) => module.id === 'profile'),
+  ].find((module) => isPathActive(location, module.href, module.href === appRoutes.app));
+
+  const pageTitle = currentModule
+    ? currentModule.id === 'dashboard'
+      ? 'Accueil'
+      : currentModule.id === 'requests'
+        ? 'Circuits'
+        : currentModule.id === 'mediaPublications'
+          ? 'Galerie'
+          : currentModule.shortLabel ?? currentModule.label
+    : location.startsWith(appRoutes.notifications)
+      ? 'Notifications'
+      : 'Espace agents';
 
   const shellClass = [
     'dash-shell',
     'app-pro-shell',
-    overlay ? 'is-sheet-open' : '',
+    'erp-shell',
+    isCompactNav ? 'is-compact-nav' : '',
+    collapsed ? 'is-sidebar-collapsed' : '',
+    mobileNavOpen ? 'is-mobile-nav-open' : '',
+    searchOpen ? 'is-search-open' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
-  const sheetStyle = { '--dash-sheet-top': `${headerHeight}px` } as CSSProperties;
-
-  function renderNavLinks(idPrefix: string) {
-    return topNav.map((module) => {
+  function renderNavGroup(idPrefix: string, items: AppModule[]) {
+    return items.map((module) => {
       const isDashboard = module.href === appRoutes.app;
       const isActive = isPathActive(location, module.href, isDashboard);
+      const subItems = appNavSubMenus[module.id];
+      const icon = <ModuleNavIcon id={module.id} size={18} />;
 
-      const Icon = getModuleIcon(module.id);
+      if (subItems && subItems.length > 0 && (!collapsed || isCompactNav)) {
+        return (
+          <NavItemWithSub
+            key={`${idPrefix}-${module.id}`}
+            moduleId={module.id}
+            label={module.shortLabel ?? module.label}
+            description={module.description}
+            href={module.href}
+            isActive={isActive}
+            isOpen={openSub === module.id}
+            icon={icon}
+            subItems={subItems}
+            location={location}
+            onToggle={() => setOpenSub((current) => (current === module.id ? null : module.id))}
+            onOpen={() => setOpenSub(module.id)}
+          />
+        );
+      }
 
       return (
-        <Link
-          key={`${idPrefix}-${module.id}`}
-          href={module.href}
-          className={isActive ? 'dash-nav-link is-active' : 'dash-nav-link'}
-          aria-current={isActive ? 'page' : undefined}
-          title={module.description}
-        >
-          <span className={`dash-nav-icon${module.id === 'mediaPublications' ? ' dash-nav-icon--camera' : ''}`} aria-hidden="true">
-            <Icon size={16} strokeWidth={1.75} />
-          </span>
-          {module.shortLabel ?? module.label}
-        </Link>
+        <li key={`${idPrefix}-${module.id}`}>
+          <Link
+            href={module.href}
+            className={isActive ? 'app-pro-nav-link is-active' : 'app-pro-nav-link'}
+            aria-current={isActive ? 'page' : undefined}
+            title={collapsed ? module.shortLabel ?? module.label : module.description}
+          >
+            <span className="app-pro-nav-icon" aria-hidden="true">
+              {icon}
+            </span>
+            <span className="app-pro-nav-text">{module.shortLabel ?? module.label}</span>
+            {isDashboard ? (
+              <Home className="app-pro-nav-trail" size={16} aria-hidden="true" />
+            ) : (
+              <ChevronRight className="app-pro-nav-trail" size={16} aria-hidden="true" />
+            )}
+          </Link>
+        </li>
       );
     });
   }
 
   return (
-    <div className={shellClass}>
-      <header className="dash-topnav" ref={headerRef}>
-        <InstitutionBrand variant="app-top" href={appRoutes.app} />
+    <div className={shellClass} data-sidebar-state={collapsed ? 'collapsed' : 'expanded'}>
+      <a className="gov-skip" href="#main-content">
+        Aller au contenu principal
+      </a>
 
-        <nav className="dash-topnav-links" aria-label="Menu métier">
-          {renderNavLinks('desktop')}
-        </nav>
+      <div className="gov-banner">
+        <DvsLogo className="gov-banner-mark" />
+        <p>
+          <strong>Site officiel de la {institution.republic}</strong>
+          <span>
+            {' '}
+            — {institution.ministry.shortName} · {institution.direction.shortName} ·{' '}
+            {institution.platform.name}
+          </span>
+        </p>
+      </div>
 
-        <div className="dash-topnav-actions">
-          <DrenContactButton />
-          <div className="dash-notif">
-            <NotificationBell />
-          </div>
-
-          {!isMobile && user ? (
-            <ProfileMenu
-              fullName={user.fullName}
-              initials={userInitials(user.fullName)}
-              canOpenSettings={canOpenSettings}
-              settingsHref={settingsHref}
-              settingsActive={isAdminPath(location)}
-              onLogout={() => logout.mutate()}
-              logoutPending={logout.isPending}
-            />
-          ) : null}
-
-          {isMobile ? (
-            <button
-              ref={menuButtonRef}
-              type="button"
-              className="dash-icon-btn dash-menu-toggle"
-              aria-label={overlay === 'menu' ? 'Fermer le menu' : 'Ouvrir le menu'}
-              aria-expanded={overlay === 'menu'}
-              aria-controls="dash-mobile-nav"
-              onClick={() => setOverlay(overlay === 'menu' ? null : 'menu')}
-            >
-              {overlay === 'menu' ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-            </button>
-          ) : null}
-        </div>
-      </header>
-
-      {isMobile && overlay === 'menu' ? (
-        <nav
-          id="dash-mobile-nav"
-          className="dash-sheet dash-sheet--menu"
-          aria-label="Menu métier"
-          style={sheetStyle}
-        >
-          <header className="dash-sheet-head">
-            <div>
-              <strong>Menu</strong>
-              <p>Navigation</p>
-            </div>
+      <aside className="app-pro-sidebar" id="gov-sidenav" aria-label="Navigation de l’espace agents">
+        <div className="app-pro-sidebar-brand">
+          <InstitutionBrand variant="app-sidebar" href={appRoutes.app} />
+          {isCompactNav ? (
             <button
               type="button"
-              className="dash-icon-btn dash-icon-btn--ghost"
+              className="app-pro-icon-btn pwa-drawer-close"
               aria-label="Fermer le menu"
-              onClick={closeOverlay}
+              onClick={() => setMobileNavOpen(false)}
             >
               <X size={18} aria-hidden="true" />
             </button>
-          </header>
-          {user ? (
-            <Link href={appRoutes.profile} className="dash-sheet-profile" onClick={closeOverlay}>
-              <span className="dash-avatar" aria-hidden="true">
-                {userInitials(user.fullName)}
-              </span>
-              <span>
-                <strong>{user.fullName}</strong>
-                <em>Mon profil</em>
-              </span>
-            </Link>
           ) : null}
-          <div className="dash-sheet-body dash-sheet-nav">
-            {renderNavLinks('mobile')}
-          </div>
-          <footer className="dash-sheet-foot dash-sheet-foot--actions">
-            <DrenContactButton variant="sheet" />
-            {canOpenSettings ? (
-              <Link href={settingsHref} className="dash-sheet-action" onClick={closeOverlay}>
-                <Settings size={16} aria-hidden="true" />
-                Administration
-              </Link>
-            ) : null}
+        </div>
+
+        {user ? (
+          <Link href={appRoutes.profile} className="app-pro-sidebar-user" title="Ouvrir le profil">
+            <span className="app-pro-avatar" aria-hidden="true">
+              {userInitials(user.fullName)}
+            </span>
+            <span className="app-pro-sidebar-user-info">
+              <span className="app-pro-sidebar-user-name">{user.fullName}</span>
+              <span className="app-pro-sidebar-user-role">{roleLabel || user.email}</span>
+            </span>
+            <ChevronRight className="app-pro-sidebar-user-chevron" size={18} aria-hidden="true" />
+          </Link>
+        ) : null}
+
+        <nav className="app-pro-nav">
+          {primaryNav.length > 0 || managementNav.length > 0 ? (
+            <div className="app-pro-nav-group">
+              <p className="app-pro-nav-group-label">
+                <LayoutGrid size={13} strokeWidth={2.25} aria-hidden="true" />
+                <span>Menu principal</span>
+              </p>
+              <ul>
+                {renderNavGroup('primary', primaryNav)}
+                {renderNavGroup('management', managementNav)}
+              </ul>
+            </div>
+          ) : null}
+
+          {analysisNav.length > 0 || (canOpenSettings && administrationModule) ? (
+            <div className="app-pro-nav-group">
+              <p className="app-pro-nav-group-label">Pilotage</p>
+              <ul>
+                {renderNavGroup('analysis', analysisNav)}
+                {canOpenSettings && administrationModule
+                  ? renderNavGroup('admin', [administrationModule])
+                  : null}
+              </ul>
+            </div>
+          ) : null}
+        </nav>
+
+        <div className="app-pro-sidebar-footer">
+          <a href={publicPortalUrl(publicRoutes.contact)} className="app-pro-footer-link">
+            <CircleHelp size={16} aria-hidden="true" />
+            <span>Aide</span>
+            <ChevronRight className="app-pro-nav-trail" size={16} aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            className="app-pro-footer-link"
+            onClick={() => logout.mutate()}
+            disabled={logout.isPending}
+          >
+            <LogOut size={16} aria-hidden="true" />
+            <span>Déconnexion</span>
+            <ChevronRight className="app-pro-nav-trail" size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </aside>
+
+      <button
+        type="button"
+        className="app-pro-nav-backdrop"
+        aria-label="Fermer le menu"
+        tabIndex={mobileNavOpen ? 0 : -1}
+        onClick={() => setMobileNavOpen(false)}
+      />
+
+      <div className="app-pro-main">
+        <header className="app-pro-topbar">
+          {isCompactNav ? (
             <button
               type="button"
-              className="dash-sheet-action"
-              onClick={() => logout.mutate()}
-              disabled={logout.isPending}
+              className="app-pro-icon-btn app-pro-menu-btn"
+              aria-label={mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-expanded={mobileNavOpen}
+              aria-controls="gov-sidenav"
+              onClick={() => setMobileNavOpen((current) => !current)}
             >
-              <LogOut size={16} aria-hidden="true" />
-              Déconnexion
+              {mobileNavOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             </button>
-          </footer>
-        </nav>
-      ) : null}
+          ) : (
+            <button
+              type="button"
+              className={`app-pro-icon-btn app-pro-menu-btn app-pro-menu-btn--${collapsed ? 'expand' : 'collapse'}`}
+              aria-label={collapsed ? 'Déplier le menu latéral' : 'Replier le menu latéral'}
+              aria-pressed={collapsed}
+              onClick={toggleCollapsed}
+            >
+              {collapsed ? (
+                <PanelLeft size={18} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose size={18} aria-hidden="true" />
+              )}
+            </button>
+          )}
 
-      <main className="dash-main app-pro-content">
-        <div className="dash-main-inner app-pro-inner">{children}</div>
-      </main>
+          {isCompactNav ? (
+            <div className="pwa-appbar-lead">
+              <Link
+                href={appRoutes.app}
+                className="pwa-appbar-logo"
+                aria-label={`${institution.platform.name} — accueil`}
+                title={institution.platform.name}
+              >
+                <DvsLogo className="pwa-appbar-logo-mark" />
+              </Link>
+              <p className="pwa-appbar-title">{pageTitle}</p>
+            </div>
+          ) : null}
+
+          {!isCompactNav || searchOpen ? <AppGlobalSearch modules={modules} /> : null}
+
+          <div className="app-pro-topbar-actions">
+            {isCompactNav ? (
+              <button
+                type="button"
+                className={`app-pro-icon-btn${searchOpen ? ' is-active' : ''}`}
+                aria-label={searchOpen ? 'Fermer la recherche' : 'Rechercher'}
+                aria-pressed={searchOpen}
+                onClick={() => setSearchOpen((current) => !current)}
+              >
+                <Search size={18} aria-hidden="true" />
+              </button>
+            ) : (
+              <DrenContactButton />
+            )}
+            <div className="dash-notif">
+              <NotificationBell />
+            </div>
+            {user ? (
+              <ProfileMenu
+                fullName={user.fullName}
+                roleLabel={roleLabel}
+                email={user.email}
+                initials={userInitials(user.fullName)}
+                onLogout={() => logout.mutate()}
+                logoutPending={logout.isPending}
+              />
+            ) : null}
+          </div>
+        </header>
+
+        <main id="main-content" className="dash-main app-pro-content" tabIndex={-1}>
+          <div className="dash-main-inner app-pro-inner">{children}</div>
+        </main>
+      </div>
+      {isCompactNav && !mobileNavOpen ? (
+        <MobileBottomNav modules={modules} location={location} />
+      ) : null}
     </div>
   );
 }

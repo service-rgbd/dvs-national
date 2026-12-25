@@ -1,7 +1,9 @@
-import { Building2, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { Link } from 'wouter';
 
+import { EstablishmentAvatar } from '@/components/public/EstablishmentAvatar';
 import { appRoutes } from '@/content/routes';
+import { establishmentAvatarSource } from '@/lib/establishment-avatar';
 import { useGetAppEstablishmentById } from '@workspace/api-client-react';
 
 const TEACHING_ORDER_LABELS: Record<string, string> = {
@@ -30,7 +32,11 @@ export function PilotageEstablishmentCard({
   return (
     <section className="pilot-school" aria-labelledby="pilot-school-heading">
       <div className="pilot-school-icon" aria-hidden="true">
-        <Building2 size={18} />
+        <EstablishmentAvatar
+          {...establishmentAvatarSource(data ?? {})}
+          className="pilot-school-avatar"
+          variant="square"
+        />
       </div>
       <div className="pilot-school-copy">
         <p className="pilot-brief-kicker">Établissement rattaché</p>

@@ -3,8 +3,13 @@ import { and, count, eq, max, or, sql } from "drizzle-orm";
 import { activities, db, drena, establishments, requests, schoolRegistrations } from "@workspace/db";
 
 import type { AuthenticatedUser } from "./auth";
+import { submittedActivityCondition } from "./activities";
 import { getAppDashboard, type DashboardKpis } from "./dashboard";
-import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
+import {
+  establishmentScopeCondition,
+  getUserScope,
+  type UserScope,
+} from "./user-scope";
 
 export type BreakdownItem = {
   key: string;
@@ -35,6 +40,7 @@ export type PublicDrenaStatistic = {
 export type PublicStatistics = {
   establishments: number;
   establishmentsActive: number;
+  establishmentsWithAdministrativeData: number;
   updatedAt: Date;
   byDrena: PublicDrenaStatistic[];
 };
@@ -50,25 +56,6 @@ const REQUEST_STATUS_LABELS: Record<string, string> = {
   archived: "Archivée",
   returned_for_correction: "Renvoyée pour correction",
 };
-
-function establishmentScopeCondition(scope: UserScope) {
-  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
-  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
-  if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
-  if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
-  if (scope.regionId) return eq(establishments.regionId, scope.regionId);
-  return undefined;
-}
-
-function activityScopeCondition(scope: UserScope) {
-  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
-  if (ownEstablishmentId) return eq(establishments.id, ownEstablishmentId);
-  if (scope.establishmentId) return eq(establishments.id, scope.establishmentId);
-  if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
-  if (scope.regionId) return eq(establishments.regionId, scope.regionId);
-  if (isNationalRole(scope.roleCodes)) return undefined;
-  return eq(establishments.id, "00000000-0000-0000-0000-000000000000");
-}
 
 async function countRequestsByStatus(scope: UserScope): Promise<BreakdownItem[]> {
   const establishmentCondition = establishmentScopeCondition(scope);
@@ -94,7 +81,10 @@ async function countRequestsByStatus(scope: UserScope): Promise<BreakdownItem[]>
 }
 
 async function countActivitiesByType(scope: UserScope): Promise<BreakdownItem[]> {
-  const condition = activityScopeCondition(scope);
+  const condition = establishmentScopeCondition(scope);
+  const visibility = submittedActivityCondition(scope);
+  const filters = [condition, visibility].filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const whereClause = filters.length > 0 ? and(...filters) : undefined;
 
   const baseQuery = db
     .select({
@@ -105,7 +95,7 @@ async function countActivitiesByType(scope: UserScope): Promise<BreakdownItem[]>
     .innerJoin(establishments, eq(activities.establishmentId, establishments.id))
     .groupBy(activities.type);
 
-  const rows = condition ? await baseQuery.where(condition) : await baseQuery;
+  const rows = whereClause ? await baseQuery.where(whereClause) : await baseQuery;
 
   return rows.map((row) => ({
     key: row.type,
@@ -115,19 +105,21 @@ async function countActivitiesByType(scope: UserScope): Promise<BreakdownItem[]>
 }
 
 async function countParticipation(scope: UserScope): Promise<ActivityParticipation> {
-  const scopeCondition = establishmentScopeCondition(scope);
+  const condition = establishmentScopeCondition(scope);
   const active = eq(establishments.status, "active");
-  const whereActive = scopeCondition ? and(scopeCondition, active) : active;
+  const whereActive = condition ? and(condition, active) : active;
 
   const [activeRow] = await db.select({ total: count() }).from(establishments).where(whereActive);
 
+  const visibility = submittedActivityCondition(scope);
+  const withActivityWhere = visibility ? and(whereActive, visibility) : whereActive;
   const [withActivityRow] = await db
     .select({
       total: sql<string>`count(distinct ${establishments.id})`,
     })
     .from(activities)
     .innerJoin(establishments, eq(activities.establishmentId, establishments.id))
-    .where(whereActive);
+    .where(withActivityWhere);
 
   const establishmentsActive = Number(activeRow?.total ?? 0);
   const establishmentsWithActivity = Number(withActivityRow?.total ?? 0);

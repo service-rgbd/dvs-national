@@ -1,3 +1,4 @@
+import { PublicRubricMark } from '@/components/public/PublicRubricMark';
 import { Building2, Loader2, Search } from 'lucide-react';
 import { Link } from 'wouter';
 import { useEffect, useMemo, useState } from 'react';
@@ -5,16 +6,17 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   getListEstablishmentsQueryOptions,
   type ListEstablishmentsParams,
-  useGetPublicStatistics,
 } from '@workspace/api-client-react';
 
 import { EmptyState } from '@/components/portal/EmptyState';
-import { exposesAgentsAccess } from '@/config/agents-portal';
+import { EstablishmentDirectoryCard } from '@/components/portal/EstablishmentDirectoryCard';
 import { PublicPage } from '@/components/portal/PublicPage';
-import { PublicPageStrip } from '@/components/portal/PublicPageStrip';
+import { exposesAgentsAccess, usesDiscoverPublicNavigation } from '@/config/agents-portal';
 import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
+import { EstablishmentAvatar } from '@/components/public/EstablishmentAvatar';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { establishmentAvatarSource } from '@/lib/establishment-avatar';
 import { useEstablishmentFilters } from '@/hooks/use-establishment-filters';
 
 const TEACHING_ORDERS = [
@@ -24,6 +26,8 @@ const TEACHING_ORDERS = [
   'METHODISTE',
   'AUTRE_CONFESSION',
 ] as const;
+
+const DIRECTORY_TITLE = 'Annuaire des établissements';
 
 const STATUS_OPTIONS = [
   { value: '', label: 'Tous les statuts' },
@@ -74,7 +78,6 @@ function hasActiveFilters(
 export default function EtablissementsPage() {
   const content = publicPageContent.etablissements;
   const { filters, updateFilters } = useEstablishmentFilters(publicRoutes.etablissements);
-  const { data: stats } = useGetPublicStatistics();
 
   const [searchDraft, setSearchDraft] = useState(filters.search);
   const [regionDraft, setRegionDraft] = useState(filters.region);
@@ -170,106 +173,116 @@ export default function EtablissementsPage() {
       variant="editorial"
       breadcrumbs={[
         { label: 'Accueil', href: publicRoutes.home },
-        { label: content.title },
+        { label: 'Statistiques publiques', href: publicRoutes.statistiques },
+        { label: DIRECTORY_TITLE },
       ]}
     >
-      <PublicPageStrip
-        title="Annuaire des établissements"
-        summary={
-          stats
-            ? `Référentiel national · ${stats.establishments.toLocaleString('fr-FR')} référencés · ${stats.establishmentsActive.toLocaleString('fr-FR')} actifs`
-            : 'Référentiel national des établissements primaires et secondaires'
-        }
-      />
-
-      <section className="public-directory" aria-label="Recherche et filtres">
-        <form
-          className="public-directory-search"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            updateFilters({ search: searchDraft }, true);
-          }}
-        >
-          <label htmlFor="establishment-search">Rechercher un établissement</label>
-          <div className="public-directory-search-row">
-            <Search size={16} aria-hidden="true" />
-            <input
-              id="establishment-search"
-              type="search"
-              value={searchDraft}
-              onChange={(event) => setSearchDraft(event.target.value)}
-              placeholder="Nom, code, localité, région ou DRENA"
-              data-testid="input-establishment-search"
-            />
-          </div>
-        </form>
-
-        <div className="public-directory-filters">
-          <div className="public-directory-field">
-            <label htmlFor="filter-region">Région</label>
-            <input
-              id="filter-region"
-              type="text"
-              value={regionDraft}
-              onChange={(event) => setRegionDraft(event.target.value)}
-              placeholder="ex. Abidjan, ABIDJAN"
-            />
-          </div>
-          <div className="public-directory-field">
-            <label htmlFor="filter-drena">DRENA</label>
-            <input
-              id="filter-drena"
-              type="text"
-              value={drenaDraft}
-              onChange={(event) => setDrenaDraft(event.target.value)}
-              placeholder="ex. DREN Abidjan"
-            />
-          </div>
-          <div className="public-directory-field">
-            <label htmlFor="filter-locality">Localité</label>
-            <input
-              id="filter-locality"
-              type="text"
-              value={localityDraft}
-              onChange={(event) => setLocalityDraft(event.target.value)}
-              placeholder="ex. Cocody"
-            />
-          </div>
-          <div className="public-directory-field">
-            <label htmlFor="filter-type">Ordre d&apos;enseignement</label>
-            <select
-              id="filter-type"
-              value={filters.type}
-              onChange={(event) => updateFilters({ type: event.target.value }, true)}
+      <div className="ps-page public-page-etablissements">
+      <header className="public-directory-intro">
+        <p>Référentiel national · PNIGVS</p>
+        <h1 className="public-title-with-icon"><PublicRubricMark kind="directory"/><span>{DIRECTORY_TITLE}</span></h1>
+        <p>Rechercher un établissement par nom, code, direction régionale ou localité.</p>
+      </header>
+      <section className="ps-section public-directory" aria-label="Recherche et filtres">
+        <div className="public-directory-filters-panel">
+          <div className="public-directory-filters">
+            <form
+              className="public-directory-search"
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                updateFilters({ search: searchDraft }, true);
+              }}
             >
-              <option value="">Tous</option>
-              {TEACHING_ORDERS.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
+              <label htmlFor="establishment-search">Recherche</label>
+              <div className="public-directory-search-row">
+                <Search size={14} aria-hidden="true" />
+                <input
+                  id="establishment-search"
+                  type="search"
+                  value={searchDraft}
+                  onChange={(event) => setSearchDraft(event.target.value)}
+                  placeholder="Nom, code, localité"
+                  data-testid="input-establishment-search"
+                />
+              </div>
+            </form>
+            <div className="public-directory-field">
+              <label htmlFor="filter-region">Région</label>
+              <div className="public-directory-field-control">
+                <input
+                  id="filter-region"
+                  type="text"
+                  value={regionDraft}
+                  onChange={(event) => setRegionDraft(event.target.value)}
+                  placeholder="Ex. Abidjan, ABIDJAN"
+                />
+                <Search size={16} aria-hidden="true" />
+              </div>
+            </div>
+            <div className="public-directory-field">
+              <label htmlFor="filter-drena">DRENA</label>
+              <div className="public-directory-field-control">
+                <input
+                  id="filter-drena"
+                  type="text"
+                  value={drenaDraft}
+                  onChange={(event) => setDrenaDraft(event.target.value)}
+                  placeholder="Ex. DREN Abidjan 1"
+                />
+                <Search size={16} aria-hidden="true" />
+              </div>
+            </div>
+            <div className="public-directory-filters-row">
+              <div className="public-directory-field">
+                <label htmlFor="filter-locality">Localité</label>
+                <div className="public-directory-field-control">
+                  <input
+                    id="filter-locality"
+                    type="text"
+                    value={localityDraft}
+                    onChange={(event) => setLocalityDraft(event.target.value)}
+                    placeholder="Ex. Cocody"
+                  />
+                  <Search size={16} aria-hidden="true" />
+                </div>
+              </div>
+              <div className="public-directory-field">
+                <label htmlFor="filter-type">Ordre d&apos;enseignement</label>
+                <select
+                  id="filter-type"
+                  value={filters.type}
+                  onChange={(event) => updateFilters({ type: event.target.value }, true)}
+                >
+                  <option value="">Tous</option>
+                  {TEACHING_ORDERS.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="public-directory-field public-directory-field--statut">
+              <label htmlFor="filter-status">Statut</label>
+              <select
+                id="filter-status"
+                value={filters.status}
+                onChange={(event) => updateFilters({ status: event.target.value }, true)}
+              >
+                {STATUS_OPTIONS.map((option) => (
+                  <option key={option.value || 'all'} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {filtersActive ? (
+              <button type="button" className="outline-btn public-directory-reset" onClick={resetFilters}>
+                Réinitialiser
+              </button>
+            ) : null}
           </div>
-          <div className="public-directory-field">
-            <label htmlFor="filter-status">Statut</label>
-            <select
-              id="filter-status"
-              value={filters.status}
-              onChange={(event) => updateFilters({ status: event.target.value }, true)}
-            >
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option.value || 'all'} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          {filtersActive ? (
-            <button type="button" className="outline-btn public-directory-reset" onClick={resetFilters}>
-              Réinitialiser
-            </button>
-          ) : null}
         </div>
       </section>
 
@@ -327,6 +340,14 @@ export default function EtablissementsPage() {
             {isFetching ? ' — mise à jour…' : ''}
           </p>
 
+          <ul className="public-directory-cards" aria-label="Résultats de l'annuaire">
+            {establishments.map((item) => (
+              <li key={item.id}>
+                <EstablishmentDirectoryCard establishment={item} />
+              </li>
+            ))}
+          </ul>
+
           <div className="public-directory-table-wrap">
             <table className="public-directory-table">
               <caption className="visually-hidden">
@@ -351,9 +372,14 @@ export default function EtablissementsPage() {
                     <td>
                       <Link
                         href={publicRoutes.establishmentDetail(item.id)}
-                        className="public-directory-link"
+                        className="public-directory-link public-directory-establishment"
                       >
-                        {item.name}
+                        <EstablishmentAvatar
+                          {...establishmentAvatarSource(item)}
+                          className="public-directory-establishment-avatar"
+                          variant="square"
+                        />
+                        <span>{item.name}</span>
                       </Link>
                     </td>
                     <td>{item.locality.name}</td>
@@ -397,15 +423,18 @@ export default function EtablissementsPage() {
           <Building2 size={18} aria-hidden="true" />
           Statistiques publiques
         </Link>
-        <Link href={publicRoutes.documents} className="public-quick-link">
-          Documents publics
-        </Link>
-        {exposesAgentsAccess() ? (
+        {!usesDiscoverPublicNavigation() && (
+          <Link href={publicRoutes.documents} className="public-quick-link">
+            Documents publics
+          </Link>
+        )}
+        {exposesAgentsAccess() && !usesDiscoverPublicNavigation() ? (
           <Link href={publicRoutes.espaceAgents} className="public-quick-link">
             Espace agents
           </Link>
         ) : null}
       </nav>
+      </div>
     </PublicPage>
   );
 }

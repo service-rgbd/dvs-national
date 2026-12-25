@@ -25,6 +25,7 @@ import {
   type WorkflowStepState,
 } from '@/config/request-workflow-ui';
 import { getRequestActorKind } from '@/config/request-permissions';
+import { usesLegacyRequestModule } from '@/config/simplified-outings';
 import {
   isChecklistComplete,
   isDvsValidationComplete,
@@ -175,7 +176,9 @@ function RequestCorrectionReview({
           <dt>Activité</dt>
           <dd>
             {data.activityId ? (
-              <Link href={appRoutes.activities}>{data.activityTitle ?? 'Voir l’activité'}</Link>
+              <Link href={appRoutes.activityDetail(data.activityId)}>
+                {data.activityTitle ?? 'Voir l’activité'}
+              </Link>
             ) : (
               data.activityTitle ?? '—'
             )}
@@ -352,6 +355,7 @@ export function RequestDetailView({
     <article className="request-detail-shell">
       <header className="request-detail-head">
         <div className="request-detail-head-copy">
+          <p className="request-detail-head-eyebrow">Circuit Établissement → DREN → DVS</p>
           <h2 className="request-detail-head-title">{data.activityTitle ?? 'Activité'}</h2>
           <p className="request-detail-head-meta">
             <Building2 size={14} aria-hidden="true" />
@@ -363,7 +367,9 @@ export function RequestDetailView({
         </span>
       </header>
 
-      <RequestWorkflowStepper status={data.status} />
+      {usesLegacyRequestModule(profile?.primaryRoleCode ? [profile.primaryRoleCode] : []) ? (
+        <RequestWorkflowStepper status={data.status} />
+      ) : null}
 
       <div className="request-detail-body">
         <div className="request-detail-main">

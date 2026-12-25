@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.8.0
  */
 import type { MediaPublicationStatus } from './mediaPublicationStatus';
+import type { MediaPublicationSummaryAlbumPhase } from './mediaPublicationSummaryAlbumPhase';
 import type { MediaType } from './mediaType';
 import type { SchoolLevel } from './schoolLevel';
 
@@ -20,6 +21,8 @@ export interface MediaPublicationSummary {
   requestId?: string | null;
   status: MediaPublicationStatus;
   title: string;
+  /** Photos avant ou après la sortie. */
+  albumPhase?: MediaPublicationSummaryAlbumPhase;
   description?: string | null;
   decisionReason?: string | null;
   /** @minimum 0 */

@@ -9,6 +9,9 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 
+import { ddena, drena } from './directorates';
+import { establishments } from './establishments';
+import { regions } from './geo';
 import { userStatusEnum } from './enums';
 
 /** Comptes utilisateurs PNIGVS — implémentation auth étape 08. */
@@ -20,6 +23,8 @@ export const users = pgTable(
     passwordHash: varchar('password_hash', { length: 255 }).notNull(),
     fullName: varchar('full_name', { length: 255 }).notNull(),
     status: userStatusEnum('status').notNull().default('pending_verification'),
+    /** Droit individuel, accordé par l’administrateur à un collaborateur DVS précis. */
+    canReviewSchoolRegistrations: boolean('can_review_school_registrations').notNull().default(false),
     twoFactorEnabled: boolean('two_factor_enabled').notNull().default(false),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -88,16 +93,21 @@ export const userRoles = pgTable(
     roleId: uuid('role_id')
       .notNull()
       .references(() => roles.id, { onDelete: 'restrict' }),
-    regionId: uuid('region_id'),
-    drenaId: uuid('drena_id'),
-    ddenaId: uuid('ddena_id'),
-    establishmentId: uuid('establishment_id'),
+    regionId: uuid('region_id').references(() => regions.id, { onDelete: 'restrict' }),
+    drenaId: uuid('drena_id').references(() => drena.id, { onDelete: 'restrict' }),
+    ddenaId: uuid('ddena_id').references(() => ddena.id, { onDelete: 'restrict' }),
+    establishmentId: uuid('establishment_id').references(() => establishments.id, {
+      onDelete: 'restrict',
+    }),
     grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
     grantedBy: uuid('granted_by').references(() => users.id, { onDelete: 'set null' }),
   },
   (table) => [
     index('user_roles_user_id_idx').on(table.userId),
     index('user_roles_role_id_idx').on(table.roleId),
+    index('user_roles_region_id_idx').on(table.regionId),
+    index('user_roles_drena_id_idx').on(table.drenaId),
+    index('user_roles_ddena_id_idx').on(table.ddenaId),
     index('user_roles_establishment_id_idx').on(table.establishmentId),
   ],
 );

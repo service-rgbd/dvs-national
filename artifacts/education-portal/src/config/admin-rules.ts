@@ -209,7 +209,7 @@ export const ACCOUNT_LIFECYCLE_RULES = [
     order: 3,
     phase: 'Gestion',
     action: 'Création comptes agents',
-    rule: 'Directeur/fondateur d\'établissement — création DVS via interface admin.',
+    rule: 'La DVS ouvre le compte. Le titulaire est uniquement un directeur ou fondateur d\'école.',
     status: 'active' as const,
     cdcRef: CDC_REFERENCES.profiles,
   },
@@ -334,12 +334,12 @@ export const PLATFORM_SETTINGS = [
 export const ACTIVITY_TYPE_RULES = activityTypes.map((type, index) => ({
   order: index + 1,
   type,
-  rule: 'Soumis à demande d\'autorisation Établissement → DREN → DVS.',
+  rule: 'Autorisation DVS hors ligne (feu vert portail) ; fiche activité + albums avant/après.',
   cdcRef: CDC_REFERENCES.workflow,
 }));
 
 export const AUDIT_RULES = [
-  { category: 'Activités scolaires', scope: 'Création, modification', retention: 'Permanent en base', status: 'active' as const, cdcRef: CDC_REFERENCES.audit },
+  { category: 'Activités scolaires', scope: 'Création, modification', retention: '3 ans', status: 'active' as const, cdcRef: CDC_REFERENCES.audit },
   { category: 'Connexions agents', scope: 'IP, user-agent, succès/échec', retention: '90 jours min.', status: 'planned' as const, cdcRef: CDC_REFERENCES.audit },
   { category: 'Transitions workflow', scope: 'Décisions DREN/DVS, motifs', retention: 'Par dossier', status: 'active' as const, cdcRef: CDC_REFERENCES.workflow },
   { category: 'Exports sécurité', scope: 'CSV audit, alertes', retention: 'Archivage DVS', status: 'planned' as const, cdcRef: CDC_REFERENCES.audit },
@@ -358,10 +358,131 @@ export const ENV_CHECKLIST = ENV_PARAM_GROUPS.flatMap((group) =>
 
 export const ADMIN_FUNDAMENTAL_RULES = [
   'Tout accès métier est soumis au RBAC — aucun contournement par URL.',
-  'Workflow demandes : Établissement → DREN → DVS, sans exception.',
+  'Établissements : activité + médias après feu vert DVS ; module Demandes réservé DVS (archives).',
+  'La DREN est le rattachement de l’école, pas un circuit de validation des activités.',
+  'Les statistiques DVS mesurent la participation : écoles avec au moins une activité / établissements actifs du périmètre.',
+  'L’accueil public informe sur les sorties déjà publiées (activité, école, mois). Les contenus partenaires sponsorisés passent par Administration → Partenaires (emplacements dédiés, étiquetés).',
   'Secrets (.env) jamais versionnés ni affichés dans l\'interface.',
   'Chaque décision workflow est historisée et notifiée.',
   'Le périmètre géographique limite établissements et dossiers visibles.',
 ];
 
 export const BOOTSTRAP_COMMAND = 'pnpm --filter @workspace/scripts bootstrap-auth';
+
+export type AdminRank = {
+  rank: number;
+  profileType: string;
+  title: string;
+  mandate: string;
+};
+
+const DEFAULT_RANK: AdminRank = {
+  rank: 0,
+  profileType: 'Session',
+  title: 'Agent authentifié',
+  mandate: 'Accès limité au périmètre attribué.',
+};
+
+export const ADMIN_RANKS: Record<string, AdminRank> = {
+  dvs_director: {
+    rank: 1,
+    profileType: 'Administrateur principal',
+    title: 'Directeur de la Vie Scolaire',
+    mandate: 'Décisions finales, ouverture des comptes, statistiques nationales et paramètres.',
+  },
+  dvs_staff: {
+    rank: 2,
+    profileType: 'Administrateur secondaire',
+    title: 'Collaborateur DVS',
+    mandate: 'Instruction et suivi DVS, dans le même cadre de décision nationale.',
+  },
+  drena_manager: {
+    rank: 3,
+    profileType: 'Lecture régionale',
+    title: 'Responsable DRENA',
+    mandate: 'Lecture du périmètre régional. La DREN classe l’école ; elle ne pilote pas le circuit de demande des établissements.',
+  },
+  school_head_primary: {
+    rank: 4,
+    profileType: 'Opérationnel établissement',
+    title: 'Directeur / fondateur — primaire',
+    mandate: 'Après feu vert DVS : fiche activité (DREN affichée, type, description, date) puis photos avant et après.',
+  },
+  school_head_secondary: {
+    rank: 4,
+    profileType: 'Opérationnel établissement',
+    title: 'Directeur / fondateur — secondaire',
+    mandate: 'Après feu vert DVS : fiche activité (DREN affichée, type, description, date) puis photos avant et après.',
+  },
+  education_officer: {
+    rank: 5,
+    profileType: 'Encadrement',
+    title: 'Responsable éducatif',
+    mandate: 'Hors ouverture de compte directeur / fondateur.',
+  },
+};
+
+export function getAdminRank(roleCode: string | null | undefined): AdminRank {
+  if (!roleCode) return DEFAULT_RANK;
+  return ADMIN_RANKS[roleCode] ?? DEFAULT_RANK;
+}
+
+export const ACCOUNT_CREATION_RULE = {
+  opener: 'La DVS ouvre le compte depuis cette administration, ou active une demande d’inscription.',
+  holder: 'Le titulaire est un directeur ou fondateur d’école, ou le responsable d’une DREN.',
+  excluded:
+    'Les écoles transmettent une demande (nom de l’établissement et DREN). Le compte reste inactif jusqu’à activation par la DVS. Pas de compte opérationnel pour un autre profil établissement.',
+};
+
+const ACCOUNT_OPENER_ROLES = new Set(['dvs_director', 'dvs_staff']);
+
+export function canOpenSchoolHeadAccount(roleCodes: string[]): boolean {
+  return roleCodes.some((code) => ACCOUNT_OPENER_ROLES.has(code));
+}
+
+export const DREN_LINK_RULE =
+  'Le rattachement DREN ↔ établissement vient des fichiers Excel officiels (colonne drena_id). Sur la fiche activité, cette DREN est affichée en lecture seule : l’école ne choisit pas une autre direction.';
+
+export const MODIFICATION_RULE =
+  'Seule la DVS modifie les règles, les comptes et les décisions finales d’autorisation.';
+
+export const VOYAGE_PRE_STEPS = [
+  'Consulter le service Voyage Découverte de la DVS pour un entretien.',
+  'Remplir le formulaire de demande d’autorisation au niveau de la DVS.',
+];
+
+export const VOYAGE_AFTER_APPROVAL = [
+  { cycle: 'Collège / secondaire', action: 'Après accord DVS, prendre une autorisation à la DREN.' },
+  { cycle: 'Primaire', action: 'Après accord DVS, prendre une autorisation à l’inspection.' },
+];
+
+export const DVS_VALIDATION_CHECKS = [
+  'Prospection du lieu de la sortie.',
+  'Vérification du TDR de la sortie.',
+  'Vérification du certificat de formation sur les voyages scolaires — délivré uniquement par la DVS.',
+];
+
+export const CORRECTION_RULE =
+  'Oui. Seule la DVS renvoie. L’école se réfère uniquement au service Voyage Découverte de la DVS.';
+
+export const REJECTION_RULE =
+  'L’établissement prend en compte les remarques et se prépare pour la rentrée prochaine. Pas de resoumission de la même activité sur l’année en cours.';
+
+export const CANCEL_RULE =
+  'Oui, si les conditions établies par la DVS ne sont pas respectées. Révocation DVS avec motif.';
+
+export const STATS_RULE = 'Les statistiques nationales sont consultables uniquement par la DVS.';
+
+export const ARCHIVE_RULES = {
+  retention: '3 ans',
+  videoMax: '3 minutes',
+};
+
+export const PENDING_ANALYSIS = [
+  { id: 'backup', label: 'Système de sauvegarde', status: 'À analyser ensemble' },
+  { id: 'offline', label: 'Réseau indisponible', status: 'À analyser ensemble' },
+  { id: '2fa', label: 'Double authentification', status: 'À analyser ensemble' },
+  { id: 'sms', label: 'Gestion des SMS', status: 'À analyser ensemble' },
+];
+
+export const NOTIFICATION_RULE = 'Une notification est déclenchée lorsqu’une activité est en cours.';

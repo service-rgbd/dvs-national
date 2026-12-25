@@ -2,7 +2,7 @@ import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 
 import type { AppModule } from '@/config/app-modules';
-import { getModuleIcon } from '@/config/app-module-icons';
+import { ModuleNavIcon } from '@/config/app-module-icons';
 
 type DashQuickAccessProps = {
   modules: AppModule[];
@@ -19,11 +19,10 @@ export function DashQuickAccess({ modules, title = 'Accès rapide' }: DashQuickA
       </header>
       <nav className="dash-quick-grid" aria-label={title}>
         {modules.map((module) => {
-          const Icon = getModuleIcon(module.id);
           return (
             <Link key={module.id} href={module.href} className="dash-quick-tile">
               <span className="dash-quick-tile-icon" aria-hidden="true">
-                <Icon size={18} />
+                <ModuleNavIcon id={module.id} size={18} />
               </span>
               <span className="dash-quick-tile-label">{module.label}</span>
               <ArrowRight size={12} className="dash-quick-tile-arrow" aria-hidden="true" />

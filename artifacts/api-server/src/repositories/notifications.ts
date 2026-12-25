@@ -4,6 +4,7 @@ import { db, establishments, notifications, roles, userRoles } from "@workspace/
 
 import type { RequestStatus, WorkflowAction } from "../lib/workflow";
 import { REQUEST_STATUS_LABELS } from "../lib/workflow";
+import { NATIONAL_ROLE_CODES } from "./user-scope";
 
 export async function createNotification(input: {
   userId: string;
@@ -92,7 +93,7 @@ export async function notifyRequestTransition(input: {
       .select({ userId: userRoles.userId })
       .from(userRoles)
       .innerJoin(roles, eq(userRoles.roleId, roles.id))
-      .where(inArray(roles.code, ["dvs_director", "dvs_staff"]));
+      .where(inArray(roles.code, [...NATIONAL_ROLE_CODES]));
 
     for (const dvsUser of dvsUsers) {
       inserts.push(

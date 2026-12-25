@@ -175,7 +175,7 @@ export default function AppRequestDetailPage() {
 
   if (!requestId) {
     return (
-      <AppPage title="Demande introuvable" breadcrumb={[{ label: 'Demandes', href: appRoutes.requests }, { label: 'Erreur' }]}>
+      <AppPage title="Demande introuvable" className="ref-page" breadcrumb={[{ label: 'Demandes', href: appRoutes.requests }, { label: 'Erreur' }]}>
         <AppProEmpty title="Identifiant manquant" description="URL de dossier invalide." />
       </AppPage>
     );
@@ -183,7 +183,7 @@ export default function AppRequestDetailPage() {
 
   if (isLoading && !data) {
     return (
-      <AppPage title="Dossier de demande" breadcrumb={[{ label: 'Demandes', href: appRoutes.requests }, { label: 'Chargement' }]}>
+      <AppPage title="Dossier de demande" className="ref-page" breadcrumb={[{ label: 'Demandes', href: appRoutes.requests }, { label: 'Chargement' }]}>
         <AppProLoading label="Chargement du dossier…" />
       </AppPage>
     );
@@ -191,7 +191,7 @@ export default function AppRequestDetailPage() {
 
   if (isError || !data) {
     return (
-      <AppPage title="Dossier de demande" breadcrumb={[{ label: 'Demandes', href: appRoutes.requests }, { label: 'Introuvable' }]}>
+      <AppPage title="Dossier de demande" className="ref-page" breadcrumb={[{ label: 'Demandes', href: appRoutes.requests }, { label: 'Introuvable' }]}>
         <AppProEmpty
           title="Dossier introuvable"
           description="Cette demande n'existe pas ou n'est pas accessible dans votre périmètre."
@@ -207,8 +207,9 @@ export default function AppRequestDetailPage() {
 
   return (
     <AppPage
+      className="ref-page ref-page--request-detail"
       title={data.activityTitle ?? 'Dossier'}
-      description={data.establishmentName}
+      description={`${data.establishmentName} · Circuit Établissement → DREN → DVS`}
       action={
         <Link href={appRoutes.requests} className="dash-chip-btn">
           <ArrowLeft size={14} aria-hidden="true" /> Demandes
@@ -231,7 +232,7 @@ export default function AppRequestDetailPage() {
             {actionSuccess}
           </p>
         ) : null}
-        <DashSurface>
+        <DashSurface className="erp-card request-detail-card">
           <RequestDetailView
             data={data}
             profile={dashboardData?.profile}

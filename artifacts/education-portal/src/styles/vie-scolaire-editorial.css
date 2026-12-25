@@ -1,0 +1,55 @@
+/* Page Vie scolaire : mise en page autonome, aucun impact sur les modules métier. */
+.page-shell-editorial:has(.vie-editorial) { background:#fff; }
+.vie-editorial { --vie-line:#dce5df; --vie-ink:#182c24; --vie-muted:#4d5e54; --vie-soft:#f3f7f4; display:grid; gap:30px; min-width:0; }
+.vie-editorial :is(h1,h2,h3,p,figure) { margin:0; }
+.vie-editorial section { margin:0; padding:0; scroll-margin-top:24px; }
+.vie-intro { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); align-items:center; gap:40px; padding-bottom:22px; border-bottom:1px solid var(--vie-line); }
+.vie-kicker { font-size:.72rem; font-weight:700; letter-spacing:.085em; text-transform:uppercase; color:var(--primary-color); }
+.vie-intro h1 { margin:8px 0 12px; font-size:clamp(2.3rem,4.8vw,3.45rem); font-weight:750; line-height:1.08; letter-spacing:-.04em; color:var(--primary-color); }
+.vie-lead { font-size:clamp(1rem,1.5vw,1.15rem); line-height:1.65; max-width:60ch; color:var(--vie-muted); }
+.vie-illustration { min-width:0; }
+.vie-illustration img { display:block; width:100%; aspect-ratio:16/9; max-height:225px; object-fit:cover; }
+.vie-illustration figcaption { margin:7px 0 0; font-size:.77rem; color:var(--vie-muted); }
+.vie-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px 20px; margin-top:20px; }
+.vie-primary,.vie-text-link { display:inline-flex; align-items:center; gap:9px; font-weight:650; font-size:.92rem; line-height:1.35; min-height:44px; text-decoration:none; }
+.vie-primary { padding:10px 15px; background:var(--primary-color); color:#fff; border:1px solid var(--primary-color); }
+.vie-primary:hover { background:var(--pnigvs-primary-dark,#065c38); color:#fff; }
+.vie-text-link { color:var(--primary-color); text-decoration:underline; text-underline-offset:3px; }
+.vie-contents { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:10px 0 14px; border-bottom:1px solid var(--vie-line); margin-top:-20px; color:var(--vie-muted); font-size:.85rem; }
+.vie-contents span { font-weight:700; color:var(--vie-ink); }
+.vie-contents a { color:var(--primary-color); font-weight:600; text-decoration:none; min-height:30px; display:flex; align-items:center; }
+.vie-contents a:hover {text-decoration:underline;}
+.vie-section { display:grid; grid-template-columns:minmax(180px,.85fr) minmax(0,1.5fr); gap:30px; align-items:start; border-bottom:1px solid var(--vie-line); padding-bottom:26px!important; }
+.vie-section-intro h2,.vie-help h2 { font-size:clamp(1.45rem,2.7vw,1.9rem); font-weight:700; letter-spacing:-.025em; line-height:1.2; color:var(--vie-ink); margin:7px 0 10px; }
+.vie-section-intro > p:not(.vie-kicker),.vie-help p { color:var(--vie-muted); font-size:.94rem; line-height:1.6; }
+.vie-missions,.vie-steps,.vie-resources { list-style:none; padding:0; margin:0; min-width:0; }
+.vie-missions li { display:grid; grid-template-columns:32px minmax(0,1fr); gap:14px; padding:15px 0; border-bottom:1px solid var(--vie-line); }
+.vie-missions li:first-child {padding-top:0;}
+.vie-missions li:last-child,.vie-resources li:last-child {border-bottom:0;}
+.vie-missions svg,.vie-resources svg,.vie-help>svg { color:var(--primary-color); }
+.vie-editorial h3 { font-size:1.05rem; line-height:1.35; color:var(--vie-ink); font-weight:700; }
+.vie-missions p,.vie-steps li p:not(.vie-step-actor),.vie-resources p,.vie-agent-access p { color:var(--vie-muted); font-size:.9rem; line-height:1.55; margin-top:5px; }
+.vie-steps { position:relative; }
+.vie-steps li { display:grid; grid-template-columns:38px minmax(0,1fr); gap:13px; position:relative; padding:0 0 19px; }
+.vie-steps li:not(:last-child)::after { content:''; position:absolute; top:34px; bottom:0; left:16px; width:1px; background:#bbd4c4; }
+.vie-step-number { height:34px; width:34px; display:grid; place-items:center; background:var(--vie-soft); border:1px solid #c6dacd; color:var(--primary-color); font-weight:700; font-size:.85rem; border-radius:50%; }
+.vie-step-actor { color:var(--primary-color); font-size:.75rem; font-weight:650; margin-bottom:4px!important; }
+.vie-agent-access { grid-column:1/-1; display:flex; justify-content:space-between; gap:16px; align-items:center; background:var(--vie-soft); padding:16px 18px; border-left:3px solid var(--primary-color); }
+.vie-resources li { border-bottom:1px solid var(--vie-line); }
+.vie-resources li a { display:grid; grid-template-columns:28px minmax(0,1fr) 18px; align-items:center; gap:14px; padding:14px 0; text-decoration:none; }
+.vie-resources li a:hover h3 { color:var(--primary-color); text-decoration:underline; text-underline-offset:3px; }
+.vie-help { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:14px; align-items:start; padding:16px 0; }
+.vie-help h2 {font-size:1.2rem;margin:0 0 4px;}
+@media(max-width:760px){
+ .vie-editorial {gap:24px;}
+ .vie-intro {grid-template-columns:1fr; gap:15px; padding-bottom:14px;}
+ .vie-intro h1 {font-size:2.25rem;}
+ .vie-actions {gap:6px 14px;margin-top:14px;}
+ .vie-illustration img {aspect-ratio:2.05/1;max-height:165px;}
+ .vie-contents { margin-top:-12px; gap:4px 14px; }
+ .vie-contents span {flex-basis:100%;}
+ .vie-section {grid-template-columns:1fr;gap:17px;padding-bottom:18px!important;}
+ .vie-agent-access {align-items:flex-start;flex-direction:column;gap:10px;}
+ .vie-help {grid-template-columns:28px minmax(0,1fr);}
+ .vie-help .vie-text-link {grid-column:2;}
+}

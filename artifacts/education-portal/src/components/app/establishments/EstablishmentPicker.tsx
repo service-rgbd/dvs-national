@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { useListAppEstablishments } from '@workspace/api-client-react';
+import { useListAppEstablishments, type EstablishmentSummary } from '@workspace/api-client-react';
 
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
@@ -8,6 +8,7 @@ type EstablishmentPickerProps = {
   id?: string;
   value: string;
   onChange: (establishmentId: string) => void;
+  onPicked?: (establishment: EstablishmentSummary | null) => void;
   required?: boolean;
   disabled?: boolean;
 };
@@ -16,6 +17,7 @@ export function EstablishmentPicker({
   id = 'establishment-picker',
   value,
   onChange,
+  onPicked,
   required = false,
   disabled = false,
 }: EstablishmentPickerProps) {
@@ -50,7 +52,11 @@ export function EstablishmentPicker({
         id={id}
         className="app-pro-select"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => {
+          const nextId = event.target.value;
+          onChange(nextId);
+          onPicked?.(items.find((item) => item.id === nextId) ?? null);
+        }}
         required={required}
         disabled={disabled || isLoading}
       >

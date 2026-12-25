@@ -1,14 +1,23 @@
 import { and, count, desc, eq, ilike, inArray, or } from "drizzle-orm";
 
-import { db, drena, establishments, regions, roles, sessions, userRoles, users } from "@workspace/db";
+import { db, drena, establishments, regions, roles, userRoles, users } from "@workspace/db";
 
-import { badRequest, notFound } from "../lib/errors";
+import { writeAuditLog } from "../lib/audit";
+import { badRequest, forbidden, notFound } from "../lib/errors";
 import type { AuthenticatedUser } from "./auth";
-import { findUserByEmail, hashPassword } from "./auth";
-import { claimOfficialEstablishment } from "./school-registrations";
-
-const SCHOOL_HEAD_ROLES = new Set(["school_head_primary", "school_head_secondary"]);
-const DIRECTORY_ROLES = ["dvs_director", "dvs_staff", "drena_manager"] as const;
+import { deleteSessionsForUser, findUserByEmail, hashPassword } from "./auth";
+import {
+  actorCanReviewSchoolRegistrations,
+  claimOfficialEstablishment,
+  hasPendingSchoolRegistration,
+  settlePendingSchoolRegistration,
+} from "./school-registrations";
+import {
+  ADMIN_ROLE_CODES,
+  isNationalRole,
+  isSchoolHeadRoleCode,
+  SCHOOL_HEAD_ROLE_CODES,
+} from "./user-scope";
 
 export type AdminDirectoryMember = {
   id: string;
@@ -20,6 +29,7 @@ export type AdminDirectoryMember = {
   drenaId: string | null;
   drenaName: string | null;
   regionName: string | null;
+  canReviewSchoolRegistrations: boolean;
 };
 
 export type AdminDirectoryDren = {
@@ -43,9 +53,13 @@ export type AdminUserSummary = {
   roleLabel: string;
   establishmentId: string | null;
   establishmentName: string | null;
+  drenaId: string | null;
+  drenaName: string | null;
   lastLoginAt: Date | null;
   createdAt: Date;
 };
+
+const MANAGED_ACCOUNT_ROLE_CODES = [...SCHOOL_HEAD_ROLE_CODES, "drena_manager"] as const;
 
 async function mapAdminUserRow(row: {
   user: typeof users.$inferSelect;
@@ -53,6 +67,8 @@ async function mapAdminUserRow(row: {
   roleLabel: string;
   establishmentId: string | null;
   establishmentName: string | null;
+  drenaId: string | null;
+  drenaName: string | null;
 }): Promise<AdminUserSummary> {
   return {
     id: row.user.id,
@@ -63,6 +79,8 @@ async function mapAdminUserRow(row: {
     roleLabel: row.roleLabel,
     establishmentId: row.establishmentId,
     establishmentName: row.establishmentName,
+    drenaId: row.drenaId,
+    drenaName: row.drenaName,
     lastLoginAt: row.user.lastLoginAt,
     createdAt: row.user.createdAt,
   };
@@ -74,12 +92,12 @@ export async function listAdminUsers(input: {
   search?: string;
 }): Promise<{ data: AdminUserSummary[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } }> {
   const offset = (input.page - 1) * input.pageSize;
-  const schoolHeadRoleRows = await db
+  const managedRoleRows = await db
     .select({ id: roles.id })
     .from(roles)
-    .where(inArray(roles.code, [...SCHOOL_HEAD_ROLES]));
+    .where(inArray(roles.code, [...MANAGED_ACCOUNT_ROLE_CODES]));
 
-  const roleIds = schoolHeadRoleRows.map((row) => row.id);
+  const roleIds = managedRoleRows.map((row) => row.id);
   if (roleIds.length === 0) {
     return {
       data: [],
@@ -102,11 +120,14 @@ export async function listAdminUsers(input: {
       roleLabel: roles.label,
       establishmentId: userRoles.establishmentId,
       establishmentName: establishments.name,
+      drenaId: userRoles.drenaId,
+      drenaName: drena.name,
     })
     .from(userRoles)
     .innerJoin(users, eq(userRoles.userId, users.id))
     .innerJoin(roles, eq(userRoles.roleId, roles.id))
     .leftJoin(establishments, eq(userRoles.establishmentId, establishments.id))
+    .leftJoin(drena, eq(userRoles.drenaId, drena.id))
     .where(whereClause)
     .orderBy(desc(users.createdAt))
     .limit(input.pageSize)
@@ -139,16 +160,93 @@ export async function getAdminUserById(userId: string): Promise<AdminUserSummary
       roleLabel: roles.label,
       establishmentId: userRoles.establishmentId,
       establishmentName: establishments.name,
+      drenaId: userRoles.drenaId,
+      drenaName: drena.name,
     })
     .from(userRoles)
     .innerJoin(users, eq(userRoles.userId, users.id))
     .innerJoin(roles, eq(userRoles.roleId, roles.id))
     .leftJoin(establishments, eq(userRoles.establishmentId, establishments.id))
-    .where(and(eq(users.id, userId), inArray(roles.code, [...SCHOOL_HEAD_ROLES])))
+    .leftJoin(drena, eq(userRoles.drenaId, drena.id))
+    .where(and(eq(users.id, userId), inArray(roles.code, [...MANAGED_ACCOUNT_ROLE_CODES])))
     .limit(1);
 
   if (!row) return null;
   return mapAdminUserRow(row);
+}
+
+async function createDrenaManagerAccount(
+  actor: AuthenticatedUser,
+  input: {
+    email: string;
+    fullName: string;
+    password: string;
+    drenaId?: string | null;
+  },
+): Promise<AdminUserSummary> {
+  if (input.password.length < 12) {
+    throw badRequest("Le mot de passe doit contenir au moins 12 caractères.");
+  }
+
+  if (!input.drenaId) {
+    throw badRequest("Sélectionnez la DREN de ce responsable.");
+  }
+
+  const [directorate] = await db
+    .select({
+      id: drena.id,
+      regionId: drena.regionId,
+    })
+    .from(drena)
+    .where(eq(drena.id, input.drenaId))
+    .limit(1);
+
+  if (!directorate) {
+    throw badRequest("DREN introuvable.");
+  }
+
+  const existing = await findUserByEmail(input.email);
+  if (existing) {
+    throw badRequest("Un compte existe déjà avec cet e-mail.");
+  }
+
+  const [role] = await db
+    .select({ id: roles.id })
+    .from(roles)
+    .where(eq(roles.code, "drena_manager"))
+    .limit(1);
+
+  if (!role) {
+    throw badRequest("Rôle introuvable.");
+  }
+
+  const passwordHash = await hashPassword(input.password);
+
+  const [created] = await db
+    .insert(users)
+    .values({
+      email: input.email.trim().toLowerCase(),
+      fullName: input.fullName.trim(),
+      passwordHash,
+      status: "active",
+    })
+    .returning();
+
+  if (!created) {
+    throw badRequest("Impossible de créer le compte.");
+  }
+
+  await db.insert(userRoles).values({
+    userId: created.id,
+    roleId: role.id,
+    drenaId: directorate.id,
+    regionId: directorate.regionId,
+    grantedBy: actor.id,
+  });
+
+  const summary = await getAdminUserById(created.id);
+  if (!summary) throw badRequest("Compte créé mais introuvable.");
+  return summary;
 }
 
 export async function createAdminUser(
@@ -158,11 +256,20 @@ export async function createAdminUser(
     fullName: string;
     password: string;
     roleCode: string;
-    establishmentId: string;
+    establishmentId?: string | null;
+    drenaId?: string | null;
   },
 ): Promise<AdminUserSummary> {
-  if (!SCHOOL_HEAD_ROLES.has(input.roleCode)) {
-    throw badRequest("Seuls les rôles directeur primaire ou secondaire peuvent être créés.");
+  if (input.roleCode === "drena_manager") {
+    return createDrenaManagerAccount(actor, input);
+  }
+
+  if (!isSchoolHeadRoleCode(input.roleCode)) {
+    throw badRequest("Seuls les rôles directeur, fondateur ou responsable DREN peuvent être créés.");
+  }
+
+  if (!input.establishmentId) {
+    throw badRequest("Sélectionnez l'établissement rattaché.");
   }
 
   if (input.password.length < 12) {
@@ -249,8 +356,7 @@ export async function createAdminUser(
 }
 
 export async function listAdminDirectory(actor: AuthenticatedUser): Promise<AdminDirectory> {
-  const canSeeAll = actor.roles.some((role) => role.code === "dvs_staff" || role.code === "dvs_director");
-  const visibleRoles = [...DIRECTORY_ROLES];
+  const canSeeAll = isNationalRole(actor.roles.map((role) => role.code));
 
   const memberRows = await db
     .select({
@@ -263,13 +369,14 @@ export async function listAdminDirectory(actor: AuthenticatedUser): Promise<Admi
       drenaId: userRoles.drenaId,
       drenaName: drena.name,
       regionName: regions.name,
+      canReviewSchoolRegistrations: users.canReviewSchoolRegistrations,
     })
     .from(userRoles)
     .innerJoin(users, eq(userRoles.userId, users.id))
     .innerJoin(roles, eq(userRoles.roleId, roles.id))
     .leftJoin(drena, eq(userRoles.drenaId, drena.id))
     .leftJoin(regions, eq(drena.regionId, regions.id))
-    .where(inArray(roles.code, visibleRoles))
+    .where(inArray(roles.code, [...ADMIN_ROLE_CODES]))
     .orderBy(users.fullName);
 
   const drenaRows = canSeeAll
@@ -296,26 +403,50 @@ export async function listAdminDirectory(actor: AuthenticatedUser): Promise<Admi
       drenaId: row.drenaId,
       drenaName: row.drenaName,
       regionName: row.regionName,
+      canReviewSchoolRegistrations: row.canReviewSchoolRegistrations,
     })),
     drena: drenaRows,
   };
 }
 
 export async function updateAdminUser(
+  actor: AuthenticatedUser,
   userId: string,
   input: { status: "active" | "inactive" },
 ): Promise<AdminUserSummary> {
   const existing = await getAdminUserById(userId);
   if (!existing) throw notFound("Compte introuvable.");
 
+  const reviewsRegistration =
+    input.status === "active" &&
+    (existing.status === "pending_verification" || (await hasPendingSchoolRegistration(userId)));
+
+  if (reviewsRegistration && !(await actorCanReviewSchoolRegistrations(actor))) {
+    throw forbidden(
+      "La validation des inscriptions est réservée à l’administrateur, ou au collaborateur DVS qu’il a autorisé.",
+    );
+  }
+
   if (
     input.status === "active" &&
-    SCHOOL_HEAD_ROLES.has(existing.roleCode) &&
+    isSchoolHeadRoleCode(existing.roleCode) &&
     !existing.establishmentId
   ) {
-    throw badRequest(
-      "Rattachez ce compte à un établissement du référentiel avant de l’activer.",
-    );
+    if (reviewsRegistration) {
+      await settlePendingSchoolRegistration(userId);
+      const refreshed = await getAdminUserById(userId);
+      if (!refreshed?.establishmentId) {
+        throw badRequest(
+          "Rattachez ce compte à un établissement du référentiel avant de l’activer.",
+        );
+      }
+    } else {
+      throw badRequest(
+        "Rattachez ce compte à un établissement du référentiel avant de l’activer.",
+      );
+    }
+  } else if (input.status === "active") {
+    await settlePendingSchoolRegistration(userId);
   }
 
   await db
@@ -324,8 +455,17 @@ export async function updateAdminUser(
     .where(eq(users.id, userId));
 
   if (input.status === "inactive") {
-    await db.delete(sessions).where(eq(sessions.userId, userId));
+    await deleteSessionsForUser(userId);
   }
+
+  await writeAuditLog({
+    userId: actor.id,
+    action: input.status === "inactive" ? "account.suspend" : "account.activate",
+    entityType: "user",
+    entityId: userId,
+    previousValues: { status: existing.status },
+    newValues: { status: input.status },
+  });
 
   const updated = await getAdminUserById(userId);
   if (!updated) throw notFound("Compte introuvable.");

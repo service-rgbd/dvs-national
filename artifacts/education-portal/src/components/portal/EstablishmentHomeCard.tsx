@@ -1,8 +1,10 @@
-import { ArrowRight, Building2, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { Link } from 'wouter';
 import type { EstablishmentSummary } from '@workspace/api-client-react';
 
+import { EstablishmentAvatar } from '@/components/public/EstablishmentAvatar';
 import { publicRoutes } from '@/content/routes';
+import { establishmentAvatarSource } from '@/lib/establishment-avatar';
 
 type EstablishmentHomeCardProps = {
   establishment: EstablishmentSummary;
@@ -22,7 +24,11 @@ export function EstablishmentHomeCard({ establishment, testId }: EstablishmentHo
     <article className="est-home-card" data-testid={testId}>
       <Link href={publicRoutes.establishmentDetail(establishment.id)} className="est-home-card-link">
         <div className="est-home-card-icon" aria-hidden="true">
-          <Building2 size={22} strokeWidth={1.75} />
+          <EstablishmentAvatar
+            {...establishmentAvatarSource(establishment)}
+            className="est-home-card-avatar"
+            variant="square"
+          />
         </div>
         <div className="est-home-card-body">
           <p className="est-home-card-code">

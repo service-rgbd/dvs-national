@@ -1,0 +1,8 @@
+# Application métier PNIGVS — dashboard.voyagesdecouvertes-menaet.ci
+name = "pnigvs-dashboard"
+compatibility_date = "2025-09-01"
+pages_build_output_dir = "../artifacts/education-portal/dist/public"
+
+[vars]
+VITE_PORTAL_SURFACE = "dashboard"
+VITE_LOGIN_PORTAL_URL = "https://login-agent.voyagesdecouvertes-menaet.ci"

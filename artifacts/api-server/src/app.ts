@@ -5,6 +5,7 @@ import pinoHttp from "pino-http";
 import router from "./routes";
 import { errorHandler } from "./middleware/error-handler";
 import { loadAuthSession } from "./middleware/auth";
+import { applySecurityHeaders, rejectDisallowedMutatingOrigin } from "./middleware/security";
 import { isAllowedCorsOrigin } from "./lib/auth-cookies";
 import { logger } from "./lib/logger";
 
@@ -39,9 +40,11 @@ app.use(
     credentials: true,
   }),
 );
+app.use(applySecurityHeaders);
 app.use(cookieParser());
 app.use(express.json({ limit: '80mb' }));
 app.use(express.urlencoded({ extended: true, limit: '80mb' }));
+app.use(rejectDisallowedMutatingOrigin);
 app.use(loadAuthSession);
 
 app.use("/api", router);

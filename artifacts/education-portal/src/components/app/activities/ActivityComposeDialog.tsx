@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, FilePlus2 } from 'lucide-react';
@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { activityTypes } from '@/config/roles';
+import { serializeActivityRubrics } from '@/config/activity-rubrics';
 import { appRoutes } from '@/content/routes';
 import { invalidateActivities, invalidateDashboard } from '@/lib/query-sync';
 import { useCreateActivity, type ActivitySummary } from '@workspace/api-client-react';
@@ -22,6 +22,9 @@ type ActivityComposeDialogProps = {
   onOpenChange: (open: boolean) => void;
   needsEstablishment: boolean;
   establishmentName?: string;
+  /** DREN déjà connue du profil établissement. */
+  drenaName?: string | null;
+  initialRubric?: string;
 };
 
 export function ActivityComposeDialog({
@@ -29,26 +32,43 @@ export function ActivityComposeDialog({
   onOpenChange,
   needsEstablishment,
   establishmentName,
+  drenaName,
+  initialRubric,
 }: ActivityComposeDialogProps) {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   const [title, setTitle] = useState('');
-  const [type, setType] = useState<string>(activityTypes[0]);
+  const [rubrics, setRubrics] = useState<string[]>([]);
   const [description, setDescription] = useState('');
   const [location, setPlace] = useState('');
+  const [scheduledDate, setScheduledDate] = useState('');
   const [establishmentId, setEstablishmentId] = useState('');
+  const [pickedEstablishmentName, setPickedEstablishmentName] = useState<string | null>(null);
+  const [pickedDrenaName, setPickedDrenaName] = useState<string | null>(null);
   const [formNonce, setFormNonce] = useState(0);
   const [created, setCreated] = useState<ActivitySummary | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setRubrics(initialRubric ? [initialRubric] : []);
+  }, [open, initialRubric]);
+
+  const resolvedDrenaName = drenaName?.trim() || pickedDrenaName;
+  const resolvedEstablishmentName = establishmentName ?? pickedEstablishmentName ?? undefined;
 
   const createActivity = useCreateActivity({
     mutation: {
       onSuccess: async (activity) => {
         await Promise.all([invalidateActivities(queryClient), invalidateDashboard(queryClient)]);
         setTitle('');
+        setRubrics([]);
         setDescription('');
         setPlace('');
+        setScheduledDate('');
         if (needsEstablishment) {
           setEstablishmentId('');
+          setPickedEstablishmentName(null);
+          setPickedDrenaName(null);
         }
         setFormNonce((value) => value + 1);
         setCreated(activity);
@@ -67,9 +87,11 @@ export function ActivityComposeDialog({
     createActivity.mutate({
       data: {
         title: title.trim(),
-        type,
+        rubrics,
+        type: serializeActivityRubrics(rubrics),
         description: description.trim() || undefined,
         location: location.trim() || undefined,
+        scheduledAt: scheduledDate ? `${scheduledDate}T12:00:00.000Z` : undefined,
         establishmentId: needsEstablishment ? establishmentId || undefined : undefined,
       },
     });
@@ -93,24 +115,22 @@ export function ActivityComposeDialog({
             <DialogHeader>
               <DialogTitle>Activité enregistrée</DialogTitle>
               <DialogDescription id="activity-compose-desc">
-                {created.title} est prête. Ouvrez maintenant le dossier d&apos;autorisation — vous restez
-                dans le même parcours.
+                {created.title} est enregistrée. Déposez les photos avant et après depuis Fichiers.
               </DialogDescription>
             </DialogHeader>
             <div className="activity-step-actions">
               <button type="button" className="dash-chip-btn" onClick={resetAndClose}>
-                Plus tard
+                Fermer
               </button>
               <Button
                 type="button"
                 className="app-pro-submit"
                 onClick={() => {
                   resetAndClose();
-                  setLocation(`${appRoutes.requests}?activity=${created.id}`);
+                  setLocation(appRoutes.activityDetail(created.id));
                 }}
               >
-                <FilePlus2 size={16} aria-hidden="true" />
-                Ouvrir un dossier
+                Voir l&apos;activité
               </Button>
             </div>
           </div>
@@ -120,24 +140,31 @@ export function ActivityComposeDialog({
               <DialogTitle id="create-activity-heading">Nouvelle activité</DialogTitle>
               <DialogDescription id="activity-compose-desc">
                 {establishmentName
-                  ? `Rattachée à ${establishmentName}. Type, intitulé, lieu, puis enregistrement.`
-                  : 'Type, intitulé, lieu, puis enregistrement. Ensuite seulement, le dossier d’autorisation.'}
+                  ? `Rattachée à ${establishmentName}. La DREN affichée est celle de l’annuaire.`
+                  : 'Type, description et date — après le feu vert de la DVS.'}
               </DialogDescription>
             </DialogHeader>
             <ActivityCreateForm
               needsEstablishment={needsEstablishment}
-              establishmentName={establishmentName}
+              establishmentName={resolvedEstablishmentName}
               title={title}
-              type={type}
+              rubrics={rubrics}
               description={description}
               location={location}
+              scheduledDate={scheduledDate}
               establishmentId={establishmentId}
+              drenaName={resolvedDrenaName}
               isPending={createActivity.isPending}
               onTitleChange={setTitle}
-              onTypeChange={setType}
+              onRubricsChange={setRubrics}
               onDescriptionChange={setDescription}
               onLocationChange={setPlace}
+              onScheduledDateChange={setScheduledDate}
               onEstablishmentChange={setEstablishmentId}
+              onEstablishmentPicked={(establishment) => {
+                setPickedEstablishmentName(establishment?.name ?? null);
+                setPickedDrenaName(establishment?.drenaName ?? null);
+              }}
               onSubmit={handleSubmit}
               hideHeader
               resetNonce={formNonce}

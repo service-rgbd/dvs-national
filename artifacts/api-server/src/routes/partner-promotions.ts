@@ -17,6 +17,7 @@ import {
   CreatePartnerPromotionResponse,
 } from "@workspace/api-zod";
 
+import { contentDisposition } from "../lib/http-download";
 import { loadAuthSession, requireAuth } from "../middleware/auth";
 import {
   createPartnerPromotion,
@@ -58,10 +59,8 @@ router.get("/partner-promotions/files/:id/download", loadAuthSession, async (req
       : await getPartnerPromotionImagePayload(null, params.id, { publicOnly: true });
 
     res.setHeader("Content-Type", payload.mimeType);
-    res.setHeader(
-      "Content-Disposition",
-      `inline; filename="${encodeURIComponent(payload.fileName)}"`,
-    );
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", contentDisposition(payload.fileName, "inline"));
     res.send(payload.buffer);
   } catch (error) {
     next(error);

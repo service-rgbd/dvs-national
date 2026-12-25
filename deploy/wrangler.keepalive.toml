@@ -1,0 +1,7 @@
+# Une requête de santé toutes les 10 minutes vers l'API Render (évite la veille de l'offre gratuite).
+name = "pnigvs-keepalive"
+main = "../artifacts/api-server/src/keepalive-worker.ts"
+compatibility_date = "2025-09-01"
+
+[triggers]
+crons = ["*/10 * * * *"]

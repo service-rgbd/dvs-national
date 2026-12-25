@@ -67,6 +67,77 @@
   border: 1px solid var(--app-card-border);
 }
 
+.pnigvs-loader,
+.pnigvs-loader-screen {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.55rem;
+  color: var(--pnigvs-ink);
+}
+
+.pnigvs-loader {
+  min-height: 12rem;
+  padding: 1.5rem 1rem;
+}
+
+.pnigvs-loader--inline {
+  min-height: 8rem;
+}
+
+.pnigvs-loader-screen {
+  min-height: 100vh;
+  padding: 2rem 1.25rem;
+  background:
+    linear-gradient(180deg, rgba(0, 135, 81, 0.07), transparent 8rem),
+    var(--app-content-bg, #f4f5f8);
+}
+
+.pnigvs-loader-logo {
+  display: block;
+  width: 8.5rem;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0;
+  background: transparent;
+  animation: pnigvs-loader-rise 1.4s ease-in-out infinite;
+}
+
+.pnigvs-loader-kicker {
+  margin: 0.2rem 0 0;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--pnigvs-primary, #008751);
+}
+
+.pnigvs-loader-label {
+  margin: 0;
+  max-width: 18rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--pnigvs-muted, #5c6b63);
+}
+
+@keyframes pnigvs-loader-rise {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pnigvs-loader-logo {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 /* ═══ Sidebar (Azia : fond sombre, profil, menu) ═══ */
 .app-pro-sidebar {
   display: flex;
@@ -120,17 +191,15 @@
 }
 
 .app-pro-sidebar-brand .brand-mark {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 3.25rem;
+  height: auto;
+  max-width: none;
   flex: none;
-  margin-top: 0.1rem;
-  background: linear-gradient(
-    90deg,
-    var(--pnigvs-accent) 0 33%,
-    #fff 33% 66%,
-    var(--pnigvs-primary) 66%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  margin: 0;
+  object-fit: contain;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
 }
 
 .app-pro-logo {
@@ -317,7 +386,7 @@
   padding: 0.5rem 1rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
   color: var(--pnigvs-muted);
 }
 
@@ -343,8 +412,8 @@
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 999px;
-  background: #f3f4f6;
+  border-radius: var(--pnigvs-radius-md);
+  background: var(--surface-secondary);
   color: var(--pnigvs-ink);
 }
 
@@ -356,8 +425,8 @@
   height: 1rem;
   padding: 0 0.25rem;
   border-radius: 999px;
-  background: #e64980;
-  color: #fff;
+  background: var(--pnigvs-error);
+  color: var(--pnigvs-primary-foreground);
   font-size: 0.625rem;
   font-weight: 700;
   display: grid;
@@ -808,7 +877,7 @@
   gap: 0.75rem;
   padding: 0.65rem 0.75rem;
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
   text-decoration: none;
   color: inherit;
 }
@@ -946,7 +1015,7 @@
   text-align: center;
   border: 1px dashed var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .dash-empty-action {
@@ -1139,7 +1208,7 @@
   padding: 0.75rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .app-pro-data-item:hover {
@@ -1271,7 +1340,7 @@
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 /* ═══ CTA / fichiers ═══ */
@@ -1314,7 +1383,7 @@
   padding: 0.85rem;
   border: 1px dashed var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
   cursor: pointer;
   font-size: 0.875rem;
   color: var(--pnigvs-muted);
@@ -1371,7 +1440,7 @@
   padding: 0.75rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .app-pro-shell .document-card-icon {
@@ -1516,7 +1585,7 @@
   overflow-x: auto;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
 }
@@ -1748,7 +1817,7 @@
   gap: 0.75rem;
   padding: 0.85rem 1rem;
   border-bottom: 1px solid transparent;
-  background: #f8f9fc;
+  background: var(--surface-secondary);
   user-select: none;
 }
 
@@ -1975,7 +2044,7 @@
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .admin-workflow-step {
@@ -2036,7 +2105,7 @@
 }
 
 .app-pro-admin-table-wrap .app-pro-admin-table th {
-  background: #f8f9fc;
+  background: var(--surface-secondary);
   white-space: nowrap;
 }
 
@@ -2155,7 +2224,7 @@
   padding: 1rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .app-directory-search label,
@@ -2316,7 +2385,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--pnigvs-muted);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .app-directory-table tbody tr:hover {
@@ -2555,7 +2624,7 @@
 }
 
 .est-detail-card--muted {
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .est-detail-card-head {
@@ -2711,7 +2780,7 @@
   border-radius: var(--app-card-radius);
   text-decoration: none;
   color: inherit;
-  background: #f8f9fc;
+  background: var(--surface-secondary);
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -2789,7 +2858,7 @@
   padding: 1rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .app-pro-profile-toolbar .app-directory-field {
@@ -3164,9 +3233,8 @@
   padding: 0 0 0 2.35rem;
   display: grid;
   gap: 0.1rem;
-  max-height: min(52vh, 18rem);
-  overflow-y: auto;
-  scrollbar-width: thin;
+  max-height: none;
+  overflow: visible;
 }
 
 .app-pro-nav-sub-group {
@@ -3268,7 +3336,7 @@
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
 }
 
 .dash-status-nav-group {
@@ -3639,7 +3707,7 @@
   padding: 0.75rem 0.45rem;
   border: 1px solid var(--app-card-border);
   border-radius: var(--app-card-radius);
-  background: #f8f9fc;
+  background: var(--surface-secondary);
   text-decoration: none;
   text-align: center;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;

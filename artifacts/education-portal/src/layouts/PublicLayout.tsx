@@ -12,8 +12,10 @@ import { useLocation } from 'wouter';
 
 import { PortalLink as Link } from '@/components/portal/PortalLink';
 
+import { DvsLogo } from '@/components/brand/DvsLogo';
 import { InstitutionBrand } from '@/components/brand/InstitutionBrand';
 import { institution } from '@/config/institution';
+import { dvsContact } from '@/content/contact';
 import {
   cookieBanner,
   getHeaderUtilityLinks,
@@ -25,6 +27,7 @@ import {
   type NavSubmenuItem,
 } from '@/content';
 import { publicRoutes } from '@/content/routes';
+import { usesDiscoverPublicNavigation } from '@/config/agents-portal';
 import {
   hasCookieConsent,
   saveCookieConsent,
@@ -34,6 +37,12 @@ import {
 type PublicLayoutProps = {
   children: ReactNode;
 };
+
+function publishedContact(value: string): string | null {
+  const text = value.trim();
+  if (!text || /renseigner/i.test(text)) return null;
+  return text;
+}
 
 export function PublicLayout({ children }: PublicLayoutProps) {
   const [location, setLocation] = useLocation();
@@ -50,7 +59,24 @@ export function PublicLayout({ children }: PublicLayoutProps) {
   const brandLabel = `${institution.platform.name} — ${institution.direction.fullName}, ${institution.ministry.fullName}, accueil`;
   const mainNavigation = getMainNavigation();
   const headerUtilityLinks = getHeaderUtilityLinks();
+  const compactLogin = usesDiscoverPublicNavigation()
+    ? headerUtilityLinks.find((link) => link.id === 'connexion')
+    : undefined;
   const footerGroups = getFooterGroups();
+  const contactDirection = publishedContact(dvsContact.direction);
+  const contactAddress = publishedContact(dvsContact.address);
+  const contactPoBox = publishedContact(dvsContact.poBox);
+  const contactDistrict = publishedContact(dvsContact.district);
+  const contactCity = publishedContact(dvsContact.city);
+  const contactLocality =
+    contactDistrict && contactCity && contactDistrict.includes(contactCity)
+      ? contactDistrict
+      : [contactDistrict, contactCity].filter(Boolean).join(', ');
+  const contactPostal = [contactPoBox, contactLocality].filter(Boolean).join(' · ');
+  const contactPhone = publishedContact(dvsContact.phone);
+  const contactEmail = publishedContact(dvsContact.email);
+  const contactHours = publishedContact(dvsContact.hours);
+  const contactPage = footerLegalLinks.find((link) => link.id === 'contact');
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -111,9 +137,13 @@ export function PublicLayout({ children }: PublicLayoutProps) {
     setCookieDetail(true);
   };
 
-  const isActive = (href: string) => {
+  const isActive = (href: string, submenuHrefs: string[] = []) => {
     if (href === publicRoutes.home) return location === publicRoutes.home;
-    return location.startsWith(href);
+    if (location.startsWith(href)) return true;
+    const onGalerie =
+      location === publicRoutes.galerieSorties ||
+      location.startsWith(`${publicRoutes.galerieSorties}/`);
+    return onGalerie && submenuHrefs.includes(publicRoutes.galerieSorties);
   };
 
   return (
@@ -137,12 +167,19 @@ export function PublicLayout({ children }: PublicLayoutProps) {
             />
             <div className="header-right">
               <div className="top-links">
-                {headerUtilityLinks.map((link) => (
-                  <Link href={link.href} data-testid={`link-${link.id}`} key={link.id}>
-                    {link.label}
-                    {'external' in link && link.external ? <ExternalLink size={12} aria-hidden="true" /> : null}
-                  </Link>
-                ))}
+                {headerUtilityLinks.map((link) =>
+                  compactLogin && link.id === compactLogin.id ? (
+                    <a href={link.href} data-testid={`link-${link.id}`} key={link.id}>
+                      {link.label}
+                      {'external' in link && link.external ? <ExternalLink size={12} aria-hidden="true" /> : null}
+                    </a>
+                  ) : (
+                    <Link href={link.href} data-testid={`link-${link.id}`} key={link.id}>
+                      {link.label}
+                      {'external' in link && link.external ? <ExternalLink size={12} aria-hidden="true" /> : null}
+                    </Link>
+                  )
+                )}
               </div>
               <div className="top-actions">
                 <button
@@ -224,7 +261,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                   >
                     <Link
                       href={item.href}
-                      className={`nav-link${isActive(item.href) ? ' nav-link-active' : ''}`}
+                      className={`nav-link${isActive(item.href, item.submenu?.map((sub) => sub.href) ?? []) ? ' nav-link-active' : ''}`}
                       aria-haspopup={item.submenu?.length ? 'menu' : undefined}
                       aria-expanded={item.submenu?.length ? false : undefined}
                       data-testid={`link-nav-${index}`}
@@ -331,61 +368,124 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                 ) : null}
               </div>
             ))}
+            {compactLogin && (
+              <div className="mobile-nav-group">
+                <a href={compactLogin.href} className="mobile-nav-link" data-testid="link-mobile-connexion" onClick={() => setMenuOpen(false)}>
+                  {compactLogin.label}
+                  {'external' in compactLogin && compactLogin.external ? <ExternalLink size={17} aria-hidden="true" /> : null}
+                </a>
+              </div>
+            )}
           </div>
         )}
       </header>
 
       <main id="main-content">{children}</main>
 
-      <footer id="footer">
-        <div className="container">
-          <div className="footer-groups">
+      <footer id="footer" className="pub-footer">
+        <div className="pub-footer-flag" aria-hidden="true">
+          <span className="pub-footer-swatch-orange" />
+          <span className="pub-footer-swatch-white" />
+          <span className="pub-footer-swatch-green" />
+        </div>
+        <div className="container pub-footer-sheet">
+          <div className="pub-footer-masthead">
+            <DvsLogo className="pub-footer-logo" />
+            <div className="pub-footer-identity">
+              <p className="pub-footer-kicker">{institution.republic}</p>
+              <p className="pub-footer-lockup">
+                <span>{institution.ministry.shortName}</span>
+                <span>{institution.direction.shortName}</span>
+                <span>{institution.platform.name}</span>
+              </p>
+              <p className="pub-footer-identity-lines">
+                <span>{institution.ministry.fullName}</span>
+                <span>{institution.direction.fullName}</span>
+                <span>{institution.platform.fullName}</span>
+              </p>
+              <p className="pub-footer-motto">{institution.motto}</p>
+            </div>
+          </div>
+          <div className="pub-footer-uses">
             {footerGroups.map((group) => (
-              <section className="footer-group" key={group.id} aria-labelledby={group.id}>
+              <section className="pub-footer-col" key={group.id} aria-labelledby={group.id}>
                 <h2 id={group.id}>{group.title}</h2>
-                <ul>
+                <ul className="pub-footer-links">
                   {group.links.map((link, index) => (
-                    <li key={link.label}>
-                      <Link href={link.href} data-testid={`link-footer-${group.id}-${index}`}>
-                        {link.label} {link.external ? <ExternalLink size={11} aria-hidden="true" /> : null}
+                    <li key={`${group.id}-${index}`}>
+                      <Link
+                        href={link.href}
+                        className="pub-footer-link portal-hover-link"
+                        data-testid={`link-footer-${group.id}-${index}`}
+                      >
+                        {link.label}
+                        {link.external ? <ExternalLink size={12} aria-hidden="true" /> : null}
                       </Link>
                     </li>
                   ))}
                 </ul>
               </section>
             ))}
+            <section className="pub-footer-col" aria-labelledby="footer-contacter">
+              <h2 id="footer-contacter">Contacter</h2>
+              <address className="pub-footer-address">
+                {contactDirection ? <p>{contactDirection}</p> : null}
+                {contactAddress ? <p>{contactAddress}</p> : null}
+                {contactPostal ? <p>{contactPostal}</p> : null}
+                {contactPhone ? (
+                  <p>
+                    <a className="portal-hover-link" href={`tel:${contactPhone.replace(/\s/g, '')}`}>
+                      {contactPhone}
+                    </a>
+                  </p>
+                ) : null}
+                {contactEmail ? (
+                  <p>
+                    <a className="portal-hover-link" href={`mailto:${contactEmail}`}>
+                      {contactEmail}
+                    </a>
+                  </p>
+                ) : null}
+                {contactHours ? <p>{contactHours}</p> : null}
+              </address>
+              {contactPage ? (
+                <Link href={contactPage.href} className="pub-footer-link portal-hover-link" data-testid="link-footer-contacter">
+                  {contactPage.label}
+                </Link>
+              ) : null}
+            </section>
           </div>
-          <div className="footer-bottom">
-            <div className="footer-signature">
-              {institution.direction.brandLines.map((line, index) => (
-                <span key={line}>
-                  {line}
-                  {index < institution.direction.brandLines.length - 1 ? <br /> : null}
-                </span>
-              ))}
-              <strong>{institution.platform.name}</strong>
-              <small>{institution.platform.fullName}</small>
-            </div>
-            <div className="legal">
+        </div>
+        <div className="pub-footer-base">
+          <div className="container pub-footer-base-inner">
+            <nav className="pub-footer-legal" aria-label="Mentions et accessibilité">
               {footerLegalLinks.map((link) =>
                 'isCookieAction' in link && link.isCookieAction ? (
                   <button
                     type="button"
                     key={link.id}
-                    className="legal-button"
+                    className="pub-footer-legal-button portal-hover-link"
                     onClick={openCookieSettings}
                     data-testid={`link-${link.id}`}
                   >
                     {link.label}
                   </button>
                 ) : (
-                  <Link href={link.href} key={link.id} data-testid={`link-footer-${link.id}`}>
+                  <Link
+                    href={link.href}
+                    key={link.id}
+                    className="portal-hover-link"
+                    data-testid={`link-footer-${link.id}`}
+                  >
                     {link.label}
+                    {'external' in link && link.external ? <ExternalLink size={12} aria-hidden="true" /> : null}
                   </Link>
                 ),
               )}
-              <span>© {institution.legal.copyright} · {institution.legal.license}</span>
-            </div>
+            </nav>
+            <p className="pub-footer-copy">
+              <span>© {institution.legal.copyright}</span>
+            </p>
           </div>
         </div>
       </footer>

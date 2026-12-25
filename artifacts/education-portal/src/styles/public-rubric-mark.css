@@ -1,0 +1,18 @@
+/* Institutional landmarks, used sparingly in main public headings. */
+.education-page .public-title-with-icon {display:flex;align-items:flex-start;gap:12px;min-width:0;}
+.education-page .public-title-with-icon>span:last-child {min-width:0;overflow-wrap:anywhere;}
+.education-page .public-rubric-mark {display:inline-grid;place-items:center;flex:none;width:43px;height:43px;margin-top:.06em;background:#edf5ef;color:var(--primary-color);border-radius:5px;position:relative;}
+.education-page .public-rubric-mark::after {content:'';position:absolute;left:0;bottom:0;width:15px;height:2px;background:#d77a30;border-radius:0 2px 0 5px;}
+.education-page .public-rubric-mark--small {width:29px;height:29px;margin-top:0;}
+.education-page .public-rubric-mark--small::after {width:10px;}
+.education-page .public-directory-intro {padding:0 0 18px;border-bottom:1px solid #dce5df;}
+.education-page .public-directory-intro h1 {margin:6px 0 10px;font-weight:750;line-height:1.15;letter-spacing:-.035em;color:var(--primary-color);font-size:clamp(1.8rem,3.5vw,2.8rem);}
+.education-page .public-directory-intro>p {margin:0;color:var(--pnigvs-muted);font-size:.95rem;}
+.education-page .public-directory-intro>p:first-child {font-size:.73rem;text-transform:uppercase;letter-spacing:.07em;font-weight:650;color:var(--primary-color);}
+@media(max-width:760px) {
+ .education-page .public-title-with-icon {gap:9px;}
+ .education-page .public-rubric-mark {width:34px;height:34px;}
+ .education-page .public-rubric-mark svg {width:21px;height:21px;}
+ .education-page .public-rubric-mark--small {width:26px;height:26px;}
+ .education-page .public-rubric-mark--small svg {width:17px;height:17px;}
+}

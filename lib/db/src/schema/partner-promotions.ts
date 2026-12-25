@@ -1,5 +1,7 @@
 import { index, integer, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
+import { users } from './auth';
+
 /** Campagne partenaire affichée sur le site public (gestion DVS). */
 export const partnerPromotions = pgTable(
   'partner_promotions',
@@ -21,8 +23,8 @@ export const partnerPromotions = pgTable(
     startsAt: timestamp('starts_at', { withTimezone: true }),
     endsAt: timestamp('ends_at', { withTimezone: true }),
     publishedAt: timestamp('published_at', { withTimezone: true }),
-    publishedBy: uuid('published_by'),
-    createdBy: uuid('created_by'),
+    publishedBy: uuid('published_by').references(() => users.id, { onDelete: 'set null' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

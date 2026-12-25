@@ -10,9 +10,9 @@ type AdminNavCardsProps = {
 const SECTION_HINTS: Record<AdminSectionId, string> = {
   overview: 'Session et règles fondamentales',
   accounts: 'Cycle de vie et provisionnement',
-  roles: 'RBAC, modules et workflow',
-  settings: 'Institution, sécurité, variables',
+  roles: 'Hiérarchie DVS, staff et DREN',
   audit: 'Activités ↔ dossiers d’autorisation',
+  partners: 'Publicités partenaires — site public',
 };
 
 export function AdminNavCards({ exclude = 'overview' }: AdminNavCardsProps) {

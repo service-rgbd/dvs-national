@@ -16,4 +16,6 @@ export interface AppDashboardProfile {
   drenaName?: string | null;
   drenaContactName?: string | null;
   drenaContactEmail?: string | null;
+  /** Feu vert DVS pour que le directeur enregistre une activité et dépose des photos. */
+  portalActivityAuthorized?: boolean | null;
 }

@@ -1,0 +1,1888 @@
+/**
+ * Accueil tableau de bord — gabarit type console scolaire (cartes flottantes).
+ */
+
+.dash-shell .app-pro-page.acx-page {
+  gap: 0;
+}
+
+.dash-shell .acx-page .dash-v2,
+.dash-shell .acx-page .app-pro-page-body {
+  max-width: none;
+  gap: 0;
+}
+
+.dash-shell.app-pro-shell .dash-main:has(.acx-page) {
+  background: #f3f6fb;
+  padding: 1.15rem 1.35rem 1.75rem;
+}
+
+.acx-home {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  color: #1e293b;
+}
+
+.acx-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding: 0.15rem 0.15rem 0.1rem;
+}
+
+.acx-title h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+}
+
+.acx-title p.acx-hello {
+  display: none;
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #64748b;
+}
+
+.acx-title p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  margin: 0.35rem 0 0;
+}
+
+.acx-title p span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 0;
+  background: var(--pnigvs-primary-muted);
+  color: var(--pnigvs-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.acx-title p span + span {
+  background: #fff;
+  color: #475569;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+}
+
+.acx-search {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: min(100%, 16rem);
+  flex: 1;
+  max-width: 22rem;
+  margin-left: auto;
+  padding: 0 0.9rem;
+  height: 2.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  color: #94a3b8;
+}
+
+.acx-search input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #0f172a;
+  outline: none;
+}
+
+.acx-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.acx-icon-btn,
+.acx-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acx-icon-btn {
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.acx-add {
+  height: 2.65rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: #008751;
+  color: #fff;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.acx-month {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.65rem;
+  padding: 0 1rem;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: #334155;
+  text-transform: capitalize;
+}
+
+.acx-kpis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 0;
+}
+
+.acx-kpi {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 5.25rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.045);
+  text-decoration: none;
+  color: inherit;
+}
+
+.acx-kpi strong {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--pnigvs-primary-dark);
+}
+
+.acx-kpi em {
+  display: block;
+  margin-top: 0.2rem;
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.acx-kpi-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0;
+  color: #fff;
+}
+
+.acx-kpi-icon--green,
+.acx-kpi-icon--forest,
+.acx-kpi-icon--mint {
+  background: transparent;
+  color: #008751;
+}
+.acx-kpi-icon--orange { background: #f77f00; }
+
+.acx-kpi-icon--mark {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+}
+
+.acx-kpi-icon--mark img {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  background: transparent;
+}
+
+.acx-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.05rem;
+  align-items: start;
+}
+
+.acx-main,
+.acx-rail,
+.acx-charts,
+.acx-mid {
+  display: grid;
+  gap: 1.05rem;
+  min-width: 0;
+}
+
+.acx-card {
+  min-width: 0;
+  padding: 1rem 1.1rem 1.05rem;
+  border-radius: 1.15rem;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.045);
+}
+
+.acx-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.acx-card-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.acx-card-head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.acx-card-head a {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: #008751;
+  text-decoration: none;
+}
+
+.acx-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.acx-legend i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+}
+
+.acx-legend .is-green { background: #008751; }
+.acx-legend .is-orange { background: #f77f00; }
+
+.acx-chart-body {
+  height: 220px;
+}
+
+.acx-tip {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.55rem;
+  background: #0f172a;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.acx-empty {
+  margin: 0;
+  padding: 0.35rem 0 0.2rem;
+  font-size: 0.8125rem;
+  color: #94a3b8;
+}
+
+.acx-people,
+.acx-bars,
+.acx-notice-list,
+.acx-agenda,
+.acx-recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.acx-people a,
+.acx-recent a,
+.acx-notice-list button,
+.acx-notice-lead {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acx-people li + li,
+.acx-recent li + li,
+.acx-agenda li + li,
+.acx-notice-list li + li {
+  border-top: 1px solid #f1f5f9;
+}
+
+.acx-avatar,
+.acx-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.acx-avatar.is-new {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.acx-people strong,
+.acx-recent strong,
+.acx-agenda strong,
+.acx-notice-lead strong,
+.acx-notice-list strong {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: #0f172a;
+}
+
+.acx-people em,
+.acx-recent em,
+.acx-agenda em,
+.acx-notice-lead em,
+.acx-notice-list em {
+  display: block;
+  margin-top: 0.1rem;
+  font-style: normal;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.acx-donut-card .acx-donut {
+  position: relative;
+  height: 168px;
+}
+
+.acx-dossier-body {
+  display: grid;
+  grid-template-columns: 9.75rem minmax(0, 1fr);
+  gap: 0.35rem 0.85rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.acx-dossier-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.acx-dossier-legend a {
+  display: grid;
+  grid-template-columns: 0.55rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.15rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--app-card-radius);
+  color: #172033;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.acx-dossier-legend a.is-current {
+  background: #f3faf6;
+}
+
+.acx-dossier-legend a:hover,
+.acx-dossier-legend a:focus-visible {
+  background: #f7faf8;
+}
+
+.acx-dossier-legend i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+}
+
+.acx-dossier-legend span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acx-dossier-legend strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.acx-dossier-legend small {
+  color: #6b7785;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.acx-donut-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.acx-donut-center strong {
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.acx-donut-center span {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.acx-bars li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.4rem 0;
+}
+
+.acx-bars div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+}
+
+.acx-bars b {
+  display: block;
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef2f7;
+}
+
+.acx-bars i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.acx-alert {
+  margin: 0 0 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.75rem;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.acx-notice-lead {
+  padding: 0.7rem 0.75rem;
+  border-radius: 0.85rem;
+  background: #f8fafc;
+}
+
+.acx-notice-lead b {
+  flex: none;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: #008751;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.acx-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.acx-cal-head h2 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.acx-cal-head button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  cursor: pointer;
+}
+
+.acx-cal-week,
+.acx-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.acx-cal-week {
+  margin-bottom: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.acx-cal-day {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  max-width: 100%;
+  margin: 0.08rem auto;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.acx-cal-day.is-today {
+  background: #008751;
+  color: #fff;
+}
+
+.acx-cal-day.has-event:not(.is-today) {
+  background: #ecfdf3;
+  color: #047857;
+}
+
+.acx-agenda li,
+.acx-recent a {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.55rem 0;
+}
+
+.acx-agenda i {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: 0.4rem;
+  border-radius: 999px;
+  flex: none;
+}
+
+.acx-dot--green { background: #dcfce7; color: #008751; }
+.acx-dot--forest { background: #ecfdf3; color: #0d3d2b; }
+.acx-dot--mint { background: #d1fae5; color: #047857; }
+.acx-dot--orange { background: #ffedd5; color: #ea580c; }
+
+@media (min-width: 40em) {
+  .acx-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64em) {
+  .dash-shell.app-pro-shell .dash-main:has(.acx-page) {
+    padding: 1.25rem 1.6rem 2rem;
+  }
+
+  .acx-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .acx-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acx-mid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid > .acx-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 15rem;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid > .acx-messages {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-card-head {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-card-mark--art {
+    display: none;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-card-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-card-head h2 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-donut-card .acx-dossier-body {
+    flex: 1;
+    align-content: center;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid .acx-donut-card .acx-donut {
+    min-height: 168px;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-messages .acx-people.acx-desk-only {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-messages .acx-people.acx-desk-only li {
+    border-top: 0;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-messages .acx-people.acx-desk-only a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    height: 100%;
+    padding: 0.65rem 0.7rem;
+    border: 1px solid #eef2f6;
+    border-radius: 0.65rem;
+    background: #fafbfc;
+  }
+
+  .dash-shell.app-pro-shell:not(.is-compact-nav) .acx-messages .acx-people.acx-desk-only strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.25;
+  }
+
+  .acx-board {
+    grid-template-columns: minmax(0, 1fr) 19.5rem;
+  }
+
+  .acx-school.acx-school--21 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acx-kpi strong {
+    font-size: 1.6rem;
+  }
+
+  .acx-cal-day {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .acx-cal-head button {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+.acx-school {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  align-items: start;
+}
+
+.acx-school.acx-school--21 {
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 64em) {
+  .acx-school.acx-school--21 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acx-school-photos {
+    grid-column: 1 / -1;
+  }
+}
+
+.acx-school .acx-card {
+  padding: 0.75rem 0.85rem 0.7rem;
+  border: 1px solid #e8edf3;
+  border-radius: 0.65rem;
+  box-shadow: none;
+}
+
+.acx-school .acx-card-head {
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.acx-school-hint {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #94a3b8;
+}
+
+.acx-school-more {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: #f4f6f8;
+  color: #008751;
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .acx-school-more:hover {
+    background: color-mix(in srgb, #008751 8%, #f4f6f8);
+  }
+}
+
+.acx-album-list--strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.35rem 0.75rem;
+}
+
+.acx-album-list--strip li + li {
+  border-top: 0;
+}
+
+.acx-album-list--strip a {
+  padding: 0.35rem 0;
+}
+
+.acx-school .acx-outing {
+  align-items: center;
+  padding: 0.4rem 0;
+}
+
+.acx-school .acx-phase-links a {
+  min-height: 1.45rem;
+  padding: 0 0.4rem;
+  border-radius: 0.35rem;
+  background: #f0fdf4;
+  font-size: 0.68rem;
+}
+
+.acx-outing-list,
+.acx-album-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.acx-outing,
+.acx-album-list a {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.55rem 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.acx-outing + .acx-outing,
+.acx-album-list li + li {
+  border-top: 1px solid #eef2f6;
+}
+
+.acx-outing-copy {
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.acx-outing-copy strong,
+.acx-album-list strong {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: #0f172a;
+}
+
+.acx-outing-copy em,
+.acx-album-list em {
+  display: block;
+  margin-top: 0.1rem;
+  font-style: normal;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.acx-phase-links {
+  display: flex;
+  flex: none;
+  gap: 0.35rem;
+}
+
+.acx-phase-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: #ecfdf3;
+  color: #047857;
+  font-size: 0.7rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.acx-page .activity-participation {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e5eaf0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.acx-page .activity-participation h2 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.acx-page .activity-participation p {
+  margin: 0;
+  color: #444;
+  font-size: 0.9rem;
+}
+
+.acx-kpi-chevron,
+.acx-card-mark,
+.acx-mobile-only {
+  display: none;
+}
+
+.acx-card-mark--art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+}
+
+.acx-card-mark--art img {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  background: transparent;
+}
+
+.acx-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.acx-see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.05rem;
+  flex: none;
+  text-decoration: none;
+}
+
+.acx-kpi-copy {
+  min-width: 0;
+}
+
+.acx-message {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 0.7rem;
+  row-gap: 0.1rem;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.acx-message-icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.75rem;
+  background: #e7f6ee;
+  color: #008751;
+}
+
+.acx-message-copy {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.acx-message strong {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.acx-message em {
+  display: block;
+  margin-top: 0.12rem;
+  overflow: hidden;
+  font-style: normal;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #94a3b8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acx-message time {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.acx-message-dot {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: #008751;
+}
+
+/* Messages — tuile type Statistiques (icône + pastille) */
+.acx-messages--tile {
+  display: grid;
+  place-items: center;
+  padding: 0.85rem 0.75rem;
+}
+
+.acx-notif-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 8rem;
+  margin-inline: auto;
+  padding: 0.35rem 0.25rem;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    color var(--portal-hover-duration, 200ms) ease,
+    background-color var(--portal-hover-duration, 200ms) ease,
+    box-shadow var(--portal-hover-duration, 200ms) ease;
+}
+
+.acx-notif-tile-icon-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.acx-notif-tile-icon-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent !important;
+}
+
+.acx-notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -9px;
+  z-index: 1;
+  min-width: 1.2rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--portal-hover-color, #f77f00);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.acx-notif-tile-label {
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--primary-color, #008751);
+}
+
+.dash-shell.app-pro-shell:not(.is-compact-nav) .acx-mid > .acx-messages--tile {
+  min-height: 0;
+  justify-content: center;
+}
+
+@media (hover: hover) {
+  .acx-notif-tile:hover {
+    background: color-mix(in srgb, var(--portal-hover-color, #f77f00) 12%, transparent);
+    border-radius: 0.85rem;
+  }
+}
+
+@media (min-width: 64em) {
+  .acx-board--school-mobile {
+    display: none;
+  }
+}
+
+/*
+ * Maquette téléphone. Ces sélecteurs dépassent ceux de index.css
+ * (cartes carrées, grille 1 colonne sous 480px) qui sont chargés après ce fichier.
+ */
+@media (max-width: 1023px) {
+  .acx-desk-only {
+    display: none;
+  }
+
+  .acx-mobile-only {
+    display: block;
+  }
+
+  .acx-message.acx-mobile-only {
+    display: grid;
+  }
+
+  .acx-empty.acx-mobile-only {
+    display: block;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav:has(.acx-page) .app-pro-topbar .app-pro-badge {
+    top: 0.32rem;
+    right: 0.32rem;
+    width: 0.48rem;
+    min-width: 0.48rem;
+    height: 0.48rem;
+    padding: 0;
+    border: 1.5px solid #fff;
+    background: #ef4444;
+    color: transparent;
+    font-size: 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav:has(.acx-page) .dash-account {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: var(--app-card-radius);
+    background: #008751;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav:has(.acx-page) .dash-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--app-card-radius);
+    background: transparent;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .app-pro-main.dash-main:has(.acx-page) {
+    background: #f4f6f8;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .activity-participation,
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-top {
+    display: none;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home {
+    gap: 0.75rem;
+    padding-bottom: 0;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpis.acx-kpis--pwa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi.acx-kpi--pwa {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 4.85rem;
+    padding: 0.65rem 0.6rem;
+    border: 1px solid var(--line, #d9d9d4);
+    border-radius: var(--app-card-radius);
+    background: #fff;
+    box-shadow: var(--app-card-shadow);
+    text-decoration: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi::after {
+    content: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-icon-wrap {
+    width: 2.65rem;
+    height: 2.65rem;
+    min-width: 2.65rem;
+    min-height: 2.65rem;
+    border-radius: var(--app-card-radius);
+    background: #e7f6ee;
+    overflow: hidden;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-icon.acx-kpi-icon--glyph {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: transparent;
+    color: var(--pnigvs-primary, #008751);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-icon.acx-kpi-icon--mark {
+    width: 100%;
+    height: 100%;
+    padding: 0.2rem;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-icon.acx-kpi-icon--mark img {
+    width: 2.15rem;
+    height: 2.15rem;
+    margin: auto;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-copy {
+    display: grid;
+    gap: 0.18rem;
+    min-width: 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-title-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.22rem;
+    min-width: 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-title-row strong {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.78rem;
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #0d3d2b;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-badge--inline {
+    position: static;
+    min-width: 1.2rem;
+    padding: 0.1rem 0.28rem;
+    border-radius: var(--app-card-radius);
+    background: var(--pnigvs-accent, #f77f00);
+    box-shadow: none;
+    font-size: 0.56rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-chevron {
+    display: block;
+    flex: none;
+    color: var(--pnigvs-primary, #008751);
+    opacity: 0.85;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa em {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.64rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #94a3b8;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi:not(.acx-kpi--pwa) strong {
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: #111827;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-kpi:not(.acx-kpi--pwa) em {
+    display: -webkit-box;
+    margin-top: 0.15rem;
+    overflow: hidden;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #94a3b8;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-board,
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-main,
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-charts,
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-mid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-card {
+    padding: 0.95rem 1rem 0.85rem;
+    border: 1px solid var(--line, #d9d9d4);
+    border-radius: var(--app-card-radius);
+    background: #fff;
+    box-shadow: var(--app-card-shadow);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-recent-mobile,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-notice,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-school-desk {
+    display: none;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-card-head {
+    align-items: center;
+    margin-bottom: 0.35rem;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-card-head h2 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-card-head p {
+    display: none;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-card-mark {
+    display: grid;
+    flex: none;
+    color: #008751;
+    background: transparent;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-card-mark--art,
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-card-mark--art img {
+    width: 2.75rem;
+    height: 2.75rem;
+    background: transparent;
+    object-fit: contain;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-chart-body {
+    height: 198px;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-messages--tile {
+    padding: 0.75rem 0.65rem;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-notif-tile-icon-wrap {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .dash-shell.app-pro-shell .acx-page .acx-home .acx-see-all {
+    color: #008751;
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-card-head--pwa {
+    align-items: center;
+    margin-bottom: 0.55rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-card-head--pwa h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1rem;
+    font-weight: 750;
+    color: #0d3d2b;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-card-head--pwa h2 svg,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-card-emoji {
+    flex: none;
+    color: var(--pnigvs-primary, #008751);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-card-emoji {
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-kpi--pwa .acx-kpi-badge:not(.acx-kpi-badge--inline) {
+    display: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bars--pwa {
+    display: grid;
+    gap: 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.65rem;
+    padding: 0.65rem 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-row + .acx-bar-row {
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-icon {
+    display: grid;
+    place-items: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: var(--app-card-radius);
+    color: var(--pnigvs-primary, #008751);
+    background: #e7f6ee;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-icon.is-tone-orange {
+    color: #ea580c;
+    background: #fff3e8;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-icon.is-tone-blue {
+    color: #2563eb;
+    background: #ebf3ff;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-icon.is-tone-violet {
+    color: #7c3aed;
+    background: #f3ecff;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-icon.is-tone-mint {
+    color: #0f766e;
+    background: #e6f7f0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-main {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-count {
+    font-size: 0.95rem;
+    font-weight: 750;
+    color: #111827;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-status {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-track {
+    height: 0.35rem;
+    margin-top: 0.1rem;
+    border-radius: var(--app-card-radius);
+    background: #eef2f7;
+    overflow: hidden;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-track i {
+    display: block;
+    height: 100%;
+    border-radius: var(--app-card-radius);
+    background: var(--pnigvs-primary, #008751);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-track i.is-tone-orange {
+    background: #f77f00;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-track i.is-tone-blue {
+    background: #3b82f6;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-track i.is-tone-violet {
+    background: #8b5cf6;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-bar-track i.is-tone-mint {
+    background: #14b8a6;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-messages-empty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 4.5rem;
+    padding: 0.35rem 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-messages-empty-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #94a3b8;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-messages-empty-copy p {
+    margin: 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-messages-empty-copy svg {
+    flex: none;
+    color: #cbd5e1;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-messages-empty-art {
+    flex: none;
+    width: 4.25rem;
+    height: 4.25rem;
+    object-fit: contain;
+    opacity: 0.95;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav:has(.acx-home-pwa) .app-pro-topbar {
+    background: transparent;
+    border-bottom: 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav:has(.acx-home-pwa) .app-pro-main,
+  .dash-shell.app-pro-shell.is-compact-nav:has(.acx-home-pwa) .dash-main,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-home-pwa {
+    background: #eef7f1;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-home-pwa {
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(6.8rem, 8.2rem);
+    align-items: stretch;
+    overflow: hidden;
+    min-height: 11.5rem;
+    margin: 0;
+    padding: 1rem 0 0.7rem 1rem;
+    border: 0;
+    border-radius: var(--app-card-radius);
+    background:
+      radial-gradient(18rem 10rem at 88% -10%, rgba(255, 255, 255, 0.22), transparent 62%),
+      linear-gradient(145deg, #046b40 0%, #008751 55%, #12a45f 100%);
+    color: #fff;
+    box-shadow: var(--app-card-shadow);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-copy {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    min-width: 0;
+    z-index: 1;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-kicker {
+    margin: 0;
+    font-size: 0.64rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa h1 {
+    margin: 0;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-copy > p:last-of-type {
+    margin: 0 0 0.45rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-stats a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 0.35rem;
+    align-items: center;
+    min-width: 0;
+    padding: 0.45rem 0.45rem 0.4rem;
+    border-radius: var(--app-card-radius);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-stats svg {
+    grid-row: 1 / span 2;
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-stats strong {
+    grid-column: 2;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-stats span {
+    grid-column: 2;
+    font-size: 0.58rem;
+    font-weight: 650;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa-stats a > svg:last-child {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    opacity: 0.8;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-hero-pwa img {
+    align-self: end;
+    width: 100%;
+    height: 11.2rem;
+    padding: 0.35rem 0.45rem 0.15rem 0;
+    object-fit: contain;
+    object-position: bottom center;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 0 0.55rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-section-head h2,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home-pwa .acx-card-head h2 {
+    margin: 0;
+    color: #12382e;
+    font-size: 1rem;
+    font-weight: 750;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-customize {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #008751;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 4.6rem;
+    padding: 0.7rem 0.7rem;
+    border-radius: var(--app-card-radius);
+    text-decoration: none;
+    color: #12382e;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut.is-green {
+    background: linear-gradient(180deg, #e7f8ee, #d8f3e4);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut.is-blue {
+    background: linear-gradient(180deg, #eaf3ff, #dce9ff);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut.is-orange {
+    background: linear-gradient(180deg, #fff4e8, #ffe7d1);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut.is-violet {
+    background: linear-gradient(180deg, #f4edff, #eadfff);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut-icon {
+    display: grid;
+    place-items: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: var(--app-card-radius);
+    background: rgba(255, 255, 255, 0.72);
+    color: #0d3d2b;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut.is-blue .acx-pwa-shortcut-icon {
+    color: #2563eb;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut.is-orange .acx-pwa-shortcut-icon {
+    color: #ea580c;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut.is-violet .acx-pwa-shortcut-icon {
+    color: #7c3aed;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut strong {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 750;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut em {
+    display: block;
+    margin-top: 0.12rem;
+    color: #64748b;
+    font-size: 0.68rem;
+    font-style: normal;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-shortcut > svg {
+    color: #94a3b8;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-recent,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-messages {
+    padding: 0.9rem 0.9rem 0.7rem;
+    border: 0;
+    border-radius: var(--app-card-radius);
+    background: #fff;
+    box-shadow: var(--app-card-shadow);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-messages {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f3fbf6, #fff 42%);
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outings {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outings a,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-message {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.7rem 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outings li + li a {
+    border-top: 1px solid #eef2f0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outing-photo {
+    width: 2.85rem;
+    height: 2.85rem;
+    object-fit: cover;
+    border-radius: var(--app-card-radius);
+    background: #eef6f1;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outing-copy {
+    display: grid;
+    gap: 0.18rem;
+    min-width: 0;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outing-copy strong {
+    overflow: hidden;
+    color: #12382e;
+    font-size: 0.88rem;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outing-copy em {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-style: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outing-status {
+    justify-self: end;
+    padding: 0.22rem 0.45rem;
+    border-radius: var(--app-card-radius);
+    font-size: 0.64rem;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outing-status.is-ok {
+    background: #e7f6ee;
+    color: #006b40;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-outing-status.is-wait {
+    background: #fff3e0;
+    color: #b45309;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-msg-count {
+    display: grid;
+    place-items: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.28rem;
+    border-radius: var(--app-card-radius);
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 800;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-message-mark {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: var(--app-card-radius);
+    background: #e7f6ee;
+    color: #008751;
+  }
+
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-pwa-message time {
+    color: #94a3b8;
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+}
+

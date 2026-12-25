@@ -4,14 +4,11 @@ import {
   GetEstablishmentByIdResponse,
   ListEstablishmentsQueryParams,
   ListEstablishmentsResponse,
-  ListDrenaEstablishmentsParams,
-  ListDrenaEstablishmentsResponse,
   ListPublicDrenaResponse,
 } from "@workspace/api-zod";
 
 import { notFound } from "../lib/errors";
 import { listPublicDrena } from "../repositories/directorates";
-import { listOfficialEstablishments } from "../repositories/school-registrations";
 import {
   getEstablishmentById,
   listEstablishments,
@@ -23,16 +20,6 @@ router.get("/drena", async (_req, res, next) => {
   try {
     const data = await listPublicDrena();
     res.json(ListPublicDrenaResponse.parse({ data }));
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.get("/drena/:id/establishments", async (req, res, next) => {
-  try {
-    const params = ListDrenaEstablishmentsParams.parse(req.params);
-    const data = await listOfficialEstablishments(params.id);
-    res.json(ListDrenaEstablishmentsResponse.parse({ data }));
   } catch (error) {
     next(error);
   }

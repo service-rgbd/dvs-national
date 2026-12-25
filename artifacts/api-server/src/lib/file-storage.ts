@@ -24,6 +24,14 @@ export function assertFileSize(sizeBytes: number, maxBytes = MAX_FILE_BYTES): vo
   }
 }
 
+/** Accepte un base64 brut ou une data URL. */
+export function decodeFileBuffer(fileContentBase64: string): Buffer {
+  const payload = fileContentBase64.includes(",")
+    ? fileContentBase64.slice(fileContentBase64.indexOf(",") + 1)
+    : fileContentBase64;
+  return Buffer.from(payload, "base64");
+}
+
 function safeExtension(fileName: string): string {
   const extension = path.extname(fileName).toLowerCase();
   if (!/^\.[a-z0-9]{1,8}$/.test(extension)) return ".bin";

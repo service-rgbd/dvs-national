@@ -6,10 +6,32 @@ export const MAX_FILES_PER_PUBLICATION = 12;
 
 export const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 export const VIDEO_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
+export { PHOTO_DEPOSIT_MIMES, REPORT_DEPOSIT_MIMES, MEDIA_DEPOSIT_MIMES } from '@/lib/file-signature';
+
+export function normalizeMediaMimeType(file: File): string {
+  const raw = (file.type || '').trim().toLowerCase();
+  if (raw === 'image/jpg' || raw === 'image/pjpeg') return 'image/jpeg';
+  if (raw === 'image/x-png') return 'image/png';
+  if (PHOTO_TYPES.has(raw) || VIDEO_TYPES.has(raw)) return raw;
+
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const fromExt: Record<string, string> = {
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    gif: 'image/gif',
+    mp4: 'video/mp4',
+    webm: 'video/webm',
+    mov: 'video/quicktime',
+  };
+  return fromExt[ext] ?? raw;
+}
 
 export function detectMediaType(file: File): 'photo' | 'video' | null {
-  if (PHOTO_TYPES.has(file.type)) return 'photo';
-  if (VIDEO_TYPES.has(file.type)) return 'video';
+  const mime = normalizeMediaMimeType(file);
+  if (PHOTO_TYPES.has(mime)) return 'photo';
+  if (VIDEO_TYPES.has(mime)) return 'video';
   return null;
 }
 

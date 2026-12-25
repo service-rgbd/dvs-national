@@ -2,7 +2,8 @@ import { isAdminSectionActive } from '@/config/admin-sections';
 import { appRoutes } from '@/content/routes';
 
 function splitHref(href: string): { path: string; query: string } {
-  const [pathPart, query = ''] = href.split('?');
+  const hashless = href.split('#')[0] ?? href;
+  const [pathPart, query = ''] = hashless.split('?');
   return { path: pathPart, query };
 }
 

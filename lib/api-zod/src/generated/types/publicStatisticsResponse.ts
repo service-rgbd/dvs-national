@@ -5,6 +5,7 @@
  * API PNIGVS — portail public, référentiel établissements, auth et application métier
  * OpenAPI spec version: 0.8.0
  */
+import type { PublicDrenaStatistic } from './publicDrenaStatistic';
 
 export interface PublicStatisticsResponse {
   /** @minimum 0 */
@@ -17,10 +18,5 @@ export interface PublicStatisticsResponse {
      */
   establishmentsWithAdministrativeData: number;
   updatedAt: Date;
-  byDrena?: {
-    id: string;
-    name: string;
-    establishmentsActive: number;
-    schoolRegistrations: number;
-  }[];
+  byDrena: PublicDrenaStatistic[];
 }

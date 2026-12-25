@@ -5,6 +5,7 @@
  * API PNIGVS — portail public, référentiel établissements, auth et application métier
  * OpenAPI spec version: 0.8.0
  */
+import type { ActivityParticipation } from './activityParticipation';
 import type { AppDashboardKpis } from './appDashboardKpis';
 import type { StatisticsBreakdownItem } from './statisticsBreakdownItem';
 
@@ -12,4 +13,5 @@ export interface AppStatisticsResponse {
   kpis: AppDashboardKpis;
   requestsByStatus: StatisticsBreakdownItem[];
   activitiesByType: StatisticsBreakdownItem[];
+  participation: ActivityParticipation;
 }

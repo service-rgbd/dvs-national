@@ -7,7 +7,7 @@ export const cookieBanner = {
   customizeDetail:
     'Personnaliser : les cookies essentiels restent actifs ; les cookies de mesure d\'audience sont désactivés par défaut.',
   detailsLabel: 'En savoir plus sur les données personnelles et les cookies',
-  detailsHref: publicRoutes.contact,
+  detailsHref: publicRoutes.confidentialite,
   acceptLabel: 'Tout accepter',
   refuseLabel: 'Tout refuser',
   customizeLabel: 'Personnaliser',

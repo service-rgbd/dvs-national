@@ -5,6 +5,7 @@
  * API PNIGVS — portail public, référentiel établissements, auth et application métier
  * OpenAPI spec version: 0.8.0
  */
+import type { ListActivitiesMonth } from './listActivitiesMonth';
 import type { PageParamParameter } from './pageParamParameter';
 import type { PageSizeParamParameter } from './pageSizeParamParameter';
 
@@ -18,4 +19,8 @@ page?: PageParamParameter;
  * @maximum 100
  */
 pageSize?: PageSizeParamParameter;
+/**
+ * Mois calendaire des activités (mois en cours ou mois suivant, UTC).
+ */
+month?: ListActivitiesMonth;
 };

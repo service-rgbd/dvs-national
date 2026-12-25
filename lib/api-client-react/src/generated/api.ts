@@ -653,7 +653,7 @@ export const getCreateAdminUserUrl = () => {
 }
 
 /**
- * @summary Créer un compte directeur / fondateur d'établissement
+ * @summary Créer un compte directeur, fondateur ou responsable de DREN
  */
 export const createAdminUser = async (createAdminUserBody: CreateAdminUserBody, options?: Parameters<typeof customFetch>[1]): Promise<AdminUserDetail> => {
 
@@ -702,7 +702,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateAdminUserMutationError = ErrorType<ApiError>
 
     /**
- * @summary Créer un compte directeur / fondateur d'établissement
+ * @summary Créer un compte directeur, fondateur ou responsable de DREN
  */
 export const useCreateAdminUser = <TError = ErrorType<ApiError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminUser>>, TError,{data: BodyType<CreateAdminUserBody>}, TContext>, request?: SecondParameter<typeof customFetch>}

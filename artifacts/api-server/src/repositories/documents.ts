@@ -1,13 +1,17 @@
 import { and, count, desc, eq, isNull, type SQL } from "drizzle-orm";
 
-import { db, documents } from "@workspace/db";
+import { db, documents, establishments } from "@workspace/db";
 
+import { DOCUMENT_DEPOSIT_MIMES, KIND_MIME, sniffFileKind, unsafeUploadReason } from "../lib/file-signature";
+import { decodeFileBuffer } from "../lib/file-storage";
 import { badRequest, forbidden, notFound } from "../lib/errors";
+import { writeAuditLog } from "../lib/audit";
 import type { AuthenticatedUser } from "./auth";
 import {
   assertEstablishmentInScope,
 } from "./establishment-access";
-import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
+import { documentVisibleToScope } from "../lib/scope-policy";
+import { getUserScope, isNationalRole, scopeCondition, type UserScope } from "./user-scope";
 
 export type DocumentSummary = {
   id: string;
@@ -24,12 +28,11 @@ export type DocumentSummary = {
 const DOCUMENT_CATEGORIES = new Set(["circulaire", "rapport", "fichier_scolaire", "autre"]);
 
 function documentScopeCondition(scope: UserScope): SQL | undefined {
-  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
-  if (ownEstablishmentId) return eq(documents.establishmentId, ownEstablishmentId);
-  if (scope.establishmentId) return eq(documents.establishmentId, scope.establishmentId);
-  if (scope.drenaId) return eq(documents.drenaId, scope.drenaId);
-  if (isNationalRole(scope.roleCodes)) return undefined;
-  return eq(documents.id, "00000000-0000-0000-0000-000000000000");
+  return scopeCondition(scope, {
+    establishmentId: documents.establishmentId,
+    drenaId: documents.drenaId,
+    denyColumn: documents.id,
+  });
 }
 
 function mapDocument(row: typeof documents.$inferSelect): DocumentSummary {
@@ -146,10 +149,17 @@ export async function createDocument(
 
   let buffer: Buffer;
   try {
-    buffer = Buffer.from(input.fileContentBase64, "base64");
+    buffer = decodeFileBuffer(input.fileContentBase64);
   } catch {
     throw badRequest("Contenu du fichier invalide.");
   }
+
+  const mimeTypeClaim = input.mimeType.trim();
+  const reason = unsafeUploadReason(buffer, input.fileName, mimeTypeClaim, DOCUMENT_DEPOSIT_MIMES);
+  if (reason) throw badRequest(reason);
+  const kind = sniffFileKind(buffer);
+  if (!kind) throw badRequest("Format non autorisé. Image JPG, PNG, WebP ou PDF uniquement.");
+  const mimeType = KIND_MIME[kind];
 
   let saved: { storageKey: string; sizeBytes: number };
   try {
@@ -173,7 +183,7 @@ export async function createDocument(
       category: input.category,
       storageKey: saved.storageKey,
       fileName: input.fileName.trim(),
-      mimeType: input.mimeType.trim(),
+      mimeType,
       sizeBytes: saved.sizeBytes,
       isPublic: Boolean(input.isPublic),
       uploadedBy: user.id,
@@ -183,6 +193,19 @@ export async function createDocument(
     .returning();
 
   if (!created) throw badRequest("Impossible d'enregistrer le document.");
+
+  await writeAuditLog({
+    userId: user.id,
+    action: "document.create",
+    entityType: "document",
+    entityId: created.id,
+    newValues: {
+      category: created.category,
+      isPublic: created.isPublic,
+      fileName: created.fileName,
+      mimeType: created.mimeType,
+    },
+  });
 
   return mapDocument(created);
 }
@@ -198,6 +221,21 @@ export async function getDocumentById(documentId: string) {
   return row;
 }
 
+async function loadDocumentEstablishmentGeo(establishmentId: string | null) {
+  if (!establishmentId) return null;
+  const [row] = await db
+    .select({
+      id: establishments.id,
+      drenaId: establishments.drenaId,
+      ddenaId: establishments.ddenaId,
+      regionId: establishments.regionId,
+    })
+    .from(establishments)
+    .where(eq(establishments.id, establishmentId))
+    .limit(1);
+  return row ?? null;
+}
+
 export async function assertDocumentAccess(
   user: AuthenticatedUser | null,
   document: typeof documents.$inferSelect,
@@ -207,13 +245,21 @@ export async function assertDocumentAccess(
   if (!user) throw forbidden("Authentification requise pour ce document.");
 
   const scope = await getUserScope(user);
+  const establishment = await loadDocumentEstablishmentGeo(document.establishmentId);
 
-  if (isNationalRole(scope.roleCodes)) return;
-
-  if (scope.establishmentId && document.establishmentId === scope.establishmentId) return;
-  if (scope.drenaId && document.drenaId === scope.drenaId) return;
-
-  throw forbidden("Accès refusé à ce document.");
+  if (
+    !documentVisibleToScope(
+      scope,
+      {
+        isPublic: document.isPublic,
+        establishmentId: document.establishmentId,
+        drenaId: document.drenaId,
+      },
+      establishment,
+    )
+  ) {
+    throw forbidden("Accès refusé à ce document.");
+  }
 }
 
 export function serializeDocumentSummary(document: DocumentSummary) {

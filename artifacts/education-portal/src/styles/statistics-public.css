@@ -1,0 +1,470 @@
+/* ═══════════════════════════════════════════════════════════
+   Statistiques publiques — Scoped CSS
+   Ne pas modifier d'autres rubriques.
+   Palette : vert #078A54, fond #F8FAF9, surfaces #fff, texte #26332D
+   Typo : Inter / Source Sans 3, monospace tabular pour les chiffres
+   ═══════════════════════════════════════════════════════════ */
+
+.spub {
+  display: grid;
+  gap: 2.5rem;
+  min-width: 0;
+  font-family: 'Poppins', sans-serif;
+  color: #26332D;
+}
+
+/* ── En-tête ───────────────────────────────────────────── */
+
+.spub-header {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.spub-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #26332D;
+}
+
+.spub-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #5a6e62;
+  max-width: 60ch;
+}
+
+.spub-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #078A54;
+  letter-spacing: 0.01em;
+}
+
+.spub-source svg {
+  flex-shrink: 0;
+}
+
+.spub-source-sep {
+  margin: 0 0.15rem;
+  color: #9bb5a8;
+}
+
+/* ── Loading / Error ───────────────────────────────────── */
+
+.spub-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  color: #5a6e62;
+  background: #F8FAF9;
+  border: 1px solid #e2ebe6;
+  border-radius: 0.5rem;
+}
+
+.spub-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  color: #26332D;
+  background: #fef8f4;
+  border: 1px solid #f0d8c0;
+  border-radius: 0.5rem;
+}
+
+.spub-alert p {
+  margin: 0;
+  flex: 1;
+}
+
+/* ── Section label (commun) ────────────────────────────── */
+
+.spub-section-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #078A54;
+  line-height: 1.25;
+}
+
+/* ── Indicateurs nationaux ─────────────────────────────── */
+
+.spub-kpis {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.spub-kpi-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: #fff;
+  border: 1px solid #e2ebe6;
+  border-radius: 0.625rem;
+  overflow: hidden;
+}
+
+.spub-kpi {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  min-width: 0;
+}
+
+.spub-kpi-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 0.75rem 0;
+  background: #e2ebe6;
+  flex-shrink: 0;
+}
+
+.spub-kpi-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.375rem;
+  background: rgba(7, 138, 84, 0.08);
+  color: #078A54;
+}
+
+.spub-kpi-icon--accent {
+  background: rgba(7, 138, 84, 0.12);
+}
+
+.spub-kpi-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 1.375rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #26332D;
+  font-variant-numeric: tabular-nums;
+}
+
+.spub-kpi-pct {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: #5a6e62;
+  letter-spacing: 0;
+}
+
+.spub-kpi-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7a9188;
+  line-height: 1.3;
+}
+
+.spub-kpi-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #078A54;
+  background: rgba(7, 138, 84, 0.1);
+  border-radius: 0.25rem;
+  line-height: 1.4;
+}
+
+/* ── Analyse territoriale ──────────────────────────────── */
+
+.spub-territorial {
+  display: grid;
+  gap: 1rem;
+}
+
+.spub-territorial-lead {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #5a6e62;
+  max-width: 65ch;
+}
+
+/* Horizontal bars */
+.spub-bars {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  background: #fff;
+  border: 1px solid #e2ebe6;
+  border-radius: 0.625rem;
+}
+
+.spub-bar-row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.spub-bar-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #26332D;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spub-bar-track {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: #eef3f0;
+  overflow: hidden;
+}
+
+.spub-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #078A54;
+  transition: width 0.3s ease;
+}
+
+.spub-bar-value {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #078A54;
+  min-width: 2.5rem;
+  text-align: right;
+}
+
+/* Table */
+.spub-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e2ebe6;
+  border-radius: 0.625rem;
+}
+
+.spub-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.spub-table th,
+.spub-table td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #eef3f0;
+  vertical-align: top;
+}
+
+.spub-table thead th {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7a9188;
+  background: #F8FAF9;
+  border-bottom: 1px solid #e2ebe6;
+}
+
+.spub-th-btn {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font: inherit;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.spub-th-btn:hover {
+  color: #078A54;
+}
+
+.spub-table tbody th {
+  font-weight: 650;
+  color: #26332D;
+}
+
+.spub-table tbody td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #3d4f47;
+}
+
+.spub-table tbody tr:last-child th,
+.spub-table tbody tr:last-child td {
+  border-bottom: 1px solid #e2ebe6;
+}
+
+.spub-table tfoot th,
+.spub-table tfoot td {
+  font-weight: 750;
+  color: #26332D;
+  background: #F8FAF9;
+  border-bottom: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Bloc méthodologique ───────────────────────────────── */
+
+.spub-method {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.spub-method-grid {
+  background: #fff;
+  border: 1px solid #e2ebe6;
+  border-radius: 0.625rem;
+  padding: 1.25rem 1.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.spub-method-dl {
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.spub-method-item {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.spub-method-item dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #078A54;
+}
+
+.spub-method-item dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: #5a6e62;
+}
+
+.spub-method-item dd strong {
+  font-weight: 650;
+  color: #26332D;
+}
+
+.spub-method-actions {
+  padding-top: 0.75rem;
+  border-top: 1px solid #eef3f0;
+}
+
+.spub-method-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: #078A54;
+  text-decoration: none;
+}
+
+.spub-method-link:hover {
+  text-decoration: underline;
+}
+
+/* ── Responsive ────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .spub {
+    gap: 2rem;
+  }
+
+  .spub-title {
+    font-size: 1.375rem;
+  }
+
+  .spub-kpi-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .spub-kpi-divider {
+    width: auto;
+    height: 1px;
+    margin: 0 1rem;
+    align-self: auto;
+  }
+
+  .spub-kpi {
+    padding: 0.875rem 1rem;
+  }
+
+  .spub-bar-row {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .spub-bar-label {
+    font-size: 0.75rem;
+  }
+
+  .spub-bars {
+    padding: 1rem;
+  }
+
+  .spub-method-grid {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .spub-bar-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  }
+
+  .spub-bar-label {
+    font-size: 0.6875rem;
+  }
+
+  .spub-bar-value {
+    font-size: 0.75rem;
+  }
+}

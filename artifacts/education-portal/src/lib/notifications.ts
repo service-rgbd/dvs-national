@@ -95,6 +95,14 @@ export function notificationHref(item: {
   resourceType?: string | null;
   resourceId?: string | null;
 }): string {
+  return notificationSubjectHref(item) ?? appRoutes.notifications;
+}
+
+/** Lien vers le sujet déjà porté par la notification, sinon rien. */
+export function notificationSubjectHref(item: {
+  resourceType?: string | null;
+  resourceId?: string | null;
+}): string | null {
   if (item.resourceType === 'request' && item.resourceId) {
     return appRoutes.requestDetail(item.resourceId);
   }
@@ -107,7 +115,7 @@ export function notificationHref(item: {
   ) {
     return appRoutes.mediaPublicationDetail(item.resourceId);
   }
-  return appRoutes.notifications;
+  return null;
 }
 
 export function notificationGroupId(
@@ -159,12 +167,54 @@ export function groupNotifications(
     }));
 }
 
-export function formatNotificationDate(value: string): string {
-  return new Date(value).toLocaleString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+export function formatNotificationWhen(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+
+  const now = Date.now();
+  const diff = now - date.getTime();
+  if (diff < 45_000) return 'À l’instant';
+  if (diff < 3_600_000) return `Il y a ${Math.max(1, Math.round(diff / 60_000))} min`;
+
+  const today = new Date();
+  const sameDay =
+    date.getFullYear() === today.getFullYear() &&
+    date.getMonth() === today.getMonth() &&
+    date.getDate() === today.getDate();
+  if (sameDay || diff < 86_400_000) {
+    return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+
+export function notificationDayLabel(value: string): { key: string; label: string } {
+  const date = new Date(value);
+  const today = new Date();
+  const startToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const start = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const delta = Math.round((startToday - start) / 86_400_000);
+
+  if (delta <= 0) return { key: 'today', label: 'Aujourd’hui' };
+  if (delta === 1) return { key: 'yesterday', label: 'Hier' };
+  return {
+    key: String(start),
+    label: date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }),
+  };
+}
+
+export function groupNotificationsByDay(items: NotificationRecord[]): { key: string; label: string; items: NotificationRecord[] }[] {
+  const buckets = new Map<string, { label: string; items: NotificationRecord[] }>();
+
+  for (const item of items) {
+    const day = notificationDayLabel(item.createdAt);
+    const current = buckets.get(day.key);
+    if (current) {
+      current.items.push(item);
+    } else {
+      buckets.set(day.key, { label: day.label, items: [item] });
+    }
+  }
+
+  return [...buckets.entries()].map(([key, value]) => ({ key, ...value }));
 }

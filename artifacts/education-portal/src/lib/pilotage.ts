@@ -9,6 +9,7 @@ import type {
 import type { RequestActorKind } from '@/config/request-permissions';
 import { requestFilterHref } from '@/config/request-status-filters';
 import { REQUEST_STATUS_LABELS } from '@/config/workflow-labels';
+import { appRoutes } from '@/content/routes';
 
 export type PilotageViewpoint = 'overview' | 'queue' | 'activities' | 'reports';
 
@@ -295,6 +296,356 @@ export function buildSituationBrief(input: {
   };
 }
 
+const OVERDUE_DAYS = 7;
+const OVERDUE_STATUSES = ['submitted', 'under_review', 'forwarded', 'returned_for_correction'] as const;
+
+export type RequestWorkPriority = 'urgente' | 'haute' | 'normale';
+
+export type ActionWorkload = {
+  today: number;
+  overdue: number;
+  review: number;
+  todayHref: string;
+  overdueHref: string;
+  reviewHref: string;
+};
+
+export type CircuitStep = {
+  key: string;
+  label: string;
+  count: number;
+  href: string;
+  current: boolean;
+};
+
+export function isOverdueRequest(request: RequestSummary, now = Date.now()): boolean {
+  if (!OVERDUE_STATUSES.includes(request.status as (typeof OVERDUE_STATUSES)[number])) {
+    return false;
+  }
+  const start = new Date(request.submittedAt ?? request.createdAt).getTime();
+  if (Number.isNaN(start)) return false;
+  return now - start > OVERDUE_DAYS * 24 * 60 * 60 * 1000;
+}
+
+export function actionWorkload(
+  actor: RequestActorKind,
+  counts: Record<string, number>,
+  requests: RequestSummary[],
+): ActionWorkload {
+  const todayKeys =
+    actor === 'dvs'
+      ? (['forwarded'] as const)
+      : actor === 'drena'
+        ? (['submitted'] as const)
+        : (['draft', 'returned_for_correction'] as const);
+  const todayHref =
+    actor === 'dvs'
+      ? requestFilterHref('forwarded')
+      : actor === 'drena'
+        ? requestFilterHref('submitted')
+        : requestFilterHref('draft');
+
+  return {
+    today: sumStatuses(counts, todayKeys),
+    overdue: requests.filter((item) => isOverdueRequest(item)).length,
+    review: statusValue(counts, 'under_review'),
+    todayHref,
+    overdueHref: requestFilterHref(),
+    reviewHref: requestFilterHref('under_review'),
+  };
+}
+
+export function requestRef(id: string): string {
+  return `DS-${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+}
+
+export function requestWorkPriority(
+  actor: RequestActorKind,
+  request: RequestSummary,
+): RequestWorkPriority {
+  if (isOverdueRequest(request)) return 'urgente';
+  if (actor === 'drena' && (request.status === 'under_review' || request.status === 'submitted')) {
+    return 'haute';
+  }
+  if (actor === 'dvs' && request.status === 'forwarded') return 'haute';
+  if (actor === 'establishment' && request.status === 'returned_for_correction') return 'haute';
+  return 'normale';
+}
+
+export function primaryActionRequest(
+  actor: RequestActorKind,
+  requests: RequestSummary[],
+): RequestSummary | null {
+  const order =
+    actor === 'dvs'
+      ? ['forwarded', 'under_review']
+      : actor === 'drena'
+        ? ['under_review', 'submitted']
+        : ['returned_for_correction', 'draft'];
+
+  const ranked = priorityRequests(actor, requests);
+  return ranked.find((item) => order.includes(item.status)) ?? ranked[0] ?? null;
+}
+
+export function primaryActionCopy(actor: RequestActorKind, request: RequestSummary): {
+  title: string;
+  hint: string;
+  cta: string;
+} {
+  if (actor === 'drena' && request.status === 'under_review') {
+    return {
+      title: '1 dossier requiert votre analyse',
+      hint: 'Instruction en cours — ouvrir le dossier pour transmettre à la DVS.',
+      cta: 'Ouvrir le dossier',
+    };
+  }
+  if (actor === 'drena' && request.status === 'submitted') {
+    return {
+      title: '1 dossier à instruire',
+      hint: 'Nouveau dossier soumis par un établissement de votre périmètre.',
+      cta: 'Ouvrir le dossier',
+    };
+  }
+  if (actor === 'dvs' && request.status === 'forwarded') {
+    return {
+      title: '1 dossier transmis à trancher',
+      hint: 'Décision DVS à rendre : valider, renvoyer ou rejeter avec motif.',
+      cta: 'Ouvrir le dossier',
+    };
+  }
+  if (actor === 'establishment' && request.status === 'returned_for_correction') {
+    return {
+      title: '1 dossier en attente d’informations',
+      hint: 'Compléter les pièces demandées puis resoumettre à la DREN.',
+      cta: 'Ouvrir le dossier',
+    };
+  }
+  if (actor === 'establishment' && request.status === 'draft') {
+    return {
+      title: '1 brouillon à compléter',
+      hint: 'Finaliser le dossier d’autorisation puis le soumettre à la DREN.',
+      cta: 'Ouvrir le dossier',
+    };
+  }
+  return {
+    title: '1 dossier dans votre file',
+    hint: REQUEST_STATUS_LABELS[request.status] ?? request.status,
+    cta: 'Ouvrir le dossier',
+  };
+}
+
+export function buildCircuitTrack(
+  actor: RequestActorKind,
+  counts: Record<string, number>,
+): CircuitStep[] {
+  const decided = sumStatuses(counts, ['approved', 'rejected']);
+  const currentKey =
+    actor === 'dvs'
+      ? 'forwarded'
+      : actor === 'drena'
+        ? statusValue(counts, 'under_review') > 0
+          ? 'under_review'
+          : 'submitted'
+        : 'submitted';
+
+  return [
+    {
+      key: 'submitted',
+      label: 'Soumis',
+      count: statusValue(counts, 'submitted'),
+      href: requestFilterHref('submitted'),
+      current: currentKey === 'submitted',
+    },
+    {
+      key: 'under_review',
+      label: 'En analyse',
+      count: statusValue(counts, 'under_review'),
+      href: requestFilterHref('under_review'),
+      current: currentKey === 'under_review',
+    },
+    {
+      key: 'forwarded',
+      label: 'Transmis à la DVS',
+      count: statusValue(counts, 'forwarded'),
+      href: requestFilterHref('forwarded'),
+      current: currentKey === 'forwarded',
+    },
+    {
+      key: 'decided',
+      label: 'Décision rendue',
+      count: decided,
+      href: requestFilterHref('approved'),
+      current: false,
+    },
+  ];
+}
+
+export type DashboardKpiIcon =
+  | 'inbox'
+  | 'draft'
+  | 'review'
+  | 'forward'
+  | 'approved'
+  | 'buildings'
+  | 'activities'
+  | 'camera'
+  | 'image';
+
+export type DashboardKpiItem = {
+  id: string;
+  icon: DashboardKpiIcon;
+  label: string;
+  value: string | number;
+  href?: string;
+  tone?: 'default' | 'urgent';
+};
+
+export function dashboardKpiItems(input: {
+  actor: RequestActorKind;
+  kpis: AppDashboardKpis;
+  counts: Record<string, number>;
+  workload: ActionWorkload;
+  rate: number | null;
+  canOpenEstablishments: boolean;
+}): DashboardKpiItem[] {
+  const { actor, kpis, counts, workload, rate, canOpenEstablishments } = input;
+  const establishmentsHref = canOpenEstablishments ? appRoutes.establishments : undefined;
+
+  if (actor === 'dvs') {
+    return [
+      {
+        id: 'decide',
+        icon: 'inbox',
+        label: 'À trancher',
+        value: workload.today,
+        href: workload.todayHref,
+        tone: workload.today > 0 ? 'urgent' : 'default',
+      },
+      {
+        id: 'review',
+        icon: 'review',
+        label: 'Analyse DREN',
+        value: workload.review,
+        href: workload.reviewHref,
+      },
+      {
+        id: 'establishments',
+        icon: 'buildings',
+        label: 'Établissements',
+        value: kpis.establishments,
+        href: establishmentsHref,
+      },
+      {
+        id: 'rate',
+        icon: 'approved',
+        label: 'Tranchés',
+        value: rate != null ? `${rate} %` : '—',
+        href: requestFilterHref('approved'),
+      },
+    ];
+  }
+
+  if (actor === 'drena') {
+    return [
+      {
+        id: 'instruct',
+        icon: 'inbox',
+        label: 'À instruire',
+        value: workload.today,
+        href: workload.todayHref,
+        tone: workload.today > 0 ? 'urgent' : 'default',
+      },
+      {
+        id: 'review',
+        icon: 'review',
+        label: 'En analyse',
+        value: workload.review,
+        href: workload.reviewHref,
+      },
+      {
+        id: 'forward',
+        icon: 'forward',
+        label: 'Transmis DVS',
+        value: statusValue(counts, 'forwarded'),
+        href: requestFilterHref('forwarded'),
+      },
+      {
+        id: 'establishments',
+        icon: 'buildings',
+        label: 'Établissements',
+        value: kpis.establishments,
+        href: establishmentsHref,
+      },
+    ];
+  }
+
+  return schoolActivityKpis({
+    registered: kpis.activities,
+    photosBefore: 0,
+    photosAfter: 0,
+    thisMonth: 0,
+  });
+}
+
+/** Compteurs du parcours école : activités et photos, sans circuit de demandes. */
+export function schoolActivityKpis(input: {
+  registered: number;
+  photosBefore: number;
+  photosAfter: number;
+  thisMonth: number;
+}): DashboardKpiItem[] {
+  return [
+    {
+      id: 'registered',
+      icon: 'activities',
+      label: 'Activités enregistrées',
+      value: input.registered,
+      href: appRoutes.activities,
+    },
+    {
+      id: 'photos-before',
+      icon: 'camera',
+      label: 'Photos avant',
+      value: input.photosBefore,
+      href: `${appRoutes.documents}?section=photos-avant`,
+    },
+    {
+      id: 'photos-after',
+      icon: 'image',
+      label: 'Photos après',
+      value: input.photosAfter,
+      href: `${appRoutes.documents}?section=photos-apres`,
+    },
+    {
+      id: 'this-month',
+      icon: 'activities',
+      label: 'Activités de ce mois',
+      value: input.thisMonth,
+      href: appRoutes.activities,
+    },
+  ];
+}
+
+export function treatmentRate(counts: Record<string, number>): number | null {
+  const decided = sumStatuses(counts, DECIDED_STATUSES);
+  const pipeline = decided + sumStatuses(counts, OPEN_STATUSES);
+  if (pipeline === 0) return null;
+  return Math.round((decided / pipeline) * 100);
+}
+
+export function treatmentStateLabel(workload: ActionWorkload, openCount: number): string {
+  if (workload.overdue > 0) {
+    return `${qty(workload.overdue, 'dossier en retard', 'dossiers en retard')}`;
+  }
+  if (workload.today > 0) {
+    return `${qty(workload.today, 'dossier à traiter aujourd’hui', 'dossiers à traiter aujourd’hui')}`;
+  }
+  if (openCount > 0) {
+    return `${qty(openCount, 'dossier en instruction', 'dossiers en instruction')}`;
+  }
+  return 'Aucun dossier en instruction';
+}
+
 export function priorityRequests(actor: RequestActorKind, requests: RequestSummary[]): RequestSummary[] {
   const priority =
     actor === 'dvs'
@@ -309,6 +660,8 @@ export function priorityRequests(actor: RequestActorKind, requests: RequestSumma
       const rank = (status: string) => priority.indexOf(status);
       const byStatus = rank(a.status) - rank(b.status);
       if (byStatus !== 0) return byStatus;
+      const overdueDelta = Number(isOverdueRequest(b)) - Number(isOverdueRequest(a));
+      if (overdueDelta !== 0) return overdueDelta;
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
 }

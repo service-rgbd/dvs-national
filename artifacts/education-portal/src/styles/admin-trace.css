@@ -63,6 +63,10 @@
   gap: 0.35rem;
 }
 
+.admin-desk .admin-trace-filters button {
+  min-height: 2.35rem;
+}
+
 .admin-trace-filters button {
   min-height: 1.85rem;
   padding: 0 0.7rem;

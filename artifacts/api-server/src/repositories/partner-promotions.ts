@@ -2,7 +2,10 @@ import { and, asc, count, desc, eq, gte, isNull, lte, ne, or, type SQL } from "d
 
 import { db, partnerPromotions } from "@workspace/db";
 
-import { badRequest, forbidden, notFound } from "../lib/errors";
+import { writeAuditLog } from "../lib/audit";
+import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
+import { KIND_MIME, sniffFileKind, unsafeUploadReason } from "../lib/file-signature";
+import { decodeFileBuffer } from "../lib/file-storage";
 import { PHOTO_MIME_TYPES } from "../lib/media-workflow";
 import type { AuthenticatedUser } from "./auth";
 import { getUserScope, isNationalRole } from "./user-scope";
@@ -65,13 +68,6 @@ function mapRow(row: typeof partnerPromotions.$inferSelect): PartnerPromotionRec
   };
 }
 
-function decodeFileBuffer(fileContentBase64: string): Buffer {
-  const payload = fileContentBase64.includes(",")
-    ? fileContentBase64.slice(fileContentBase64.indexOf(",") + 1)
-    : fileContentBase64;
-  return Buffer.from(payload, "base64");
-}
-
 function assertHttpsUrl(value: string): string {
   const trimmed = value.trim();
   let parsed: URL;
@@ -110,8 +106,20 @@ function normalizeImageMime(fileName: string, mimeType: string): string {
   throw badRequest("Format d’image non accepté (JPG, PNG, WebP, GIF).");
 }
 
-function parseOptionalDate(value: string | undefined | null): Date | null {
+function assertPartnerImage(buffer: Buffer, fileName: string, claimedMime: string): string {
+  const reason = unsafeUploadReason(buffer, fileName, claimedMime, PHOTO_MIME_TYPES);
+  if (reason) throw badRequest(reason);
+  const kind = sniffFileKind(buffer);
+  if (!kind) throw badRequest("Format d’image non accepté (JPG, PNG, WebP, GIF).");
+  return KIND_MIME[kind];
+}
+
+function parseOptionalDate(value: string | Date | undefined | null): Date | null {
   if (!value) return null;
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) throw badRequest("Date invalide.");
+    return value;
+  }
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
     throw badRequest("Date invalide.");
@@ -287,8 +295,8 @@ export async function createPartnerPromotion(
     ctaUrl: string;
     placement: string;
     sortOrder?: number;
-    startsAt?: string;
-    endsAt?: string;
+    startsAt?: string | Date;
+    endsAt?: string | Date;
     imageAlt: string;
     fileName: string;
     mimeType: string;
@@ -307,9 +315,10 @@ export async function createPartnerPromotion(
 
   const placement = assertPlacement(input.placement);
   const ctaUrl = assertHttpsUrl(input.ctaUrl);
-  const mimeType = normalizeImageMime(input.fileName, input.mimeType);
+  const claimedMime = normalizeImageMime(input.fileName, input.mimeType);
   const buffer = decodeFileBuffer(input.imageContentBase64);
   if (!buffer.length) throw badRequest("Image vide.");
+  const mimeType = assertPartnerImage(buffer, input.fileName, claimedMime);
 
   const { saveBinaryFile } = await import("../lib/file-storage");
   const saved = await saveBinaryFile(buffer, input.fileName, { maxBytes: MAX_IMAGE_BYTES });
@@ -355,8 +364,8 @@ export async function updatePartnerPromotion(
     ctaUrl?: string;
     placement?: string;
     sortOrder?: number;
-    startsAt?: string | null;
-    endsAt?: string | null;
+    startsAt?: string | Date | null;
+    endsAt?: string | Date | null;
     imageAlt?: string;
     fileName?: string;
     mimeType?: string;
@@ -386,9 +395,10 @@ export async function updatePartnerPromotion(
   if (input.imageAlt !== undefined) patch.imageAlt = input.imageAlt.trim();
 
   if (input.imageContentBase64 && input.fileName && input.mimeType) {
-    const mimeType = normalizeImageMime(input.fileName, input.mimeType);
+    const claimedMime = normalizeImageMime(input.fileName, input.mimeType);
     const buffer = decodeFileBuffer(input.imageContentBase64);
     if (!buffer.length) throw badRequest("Image vide.");
+    const mimeType = assertPartnerImage(buffer, input.fileName, claimedMime);
     const { saveBinaryFile, removeBinaryFile } = await import("../lib/file-storage");
     const saved = await saveBinaryFile(buffer, input.fileName, { maxBytes: MAX_IMAGE_BYTES });
     patch.imageStorageKey = saved.storageKey;
@@ -438,9 +448,17 @@ export async function transitionPartnerPromotion(
         publishedBy: user.id,
         updatedAt: new Date(),
       })
-      .where(eq(partnerPromotions.id, id))
+      .where(and(eq(partnerPromotions.id, id), eq(partnerPromotions.status, "draft")))
       .returning();
-    if (!updated) throw notFound("Campagne introuvable.");
+    if (!updated) throw conflict("Cette campagne n'est plus un brouillon.");
+    await writeAuditLog({
+      userId: user.id,
+      action: "partner.publish",
+      entityType: "partner_promotion",
+      entityId: id,
+      previousValues: { status: "draft" },
+      newValues: { status: "published" },
+    });
     return mapRow(updated);
   }
 
@@ -471,10 +489,12 @@ export async function getPartnerPromotionImagePayload(
   const [row] = await db.select().from(partnerPromotions).where(eq(partnerPromotions.id, promotionId)).limit(1);
   if (!row) throw notFound("Campagne introuvable.");
 
-  if (options?.publicOnly) {
+  const publicReadable = publicPartnerPromotionWindowIssue(row, new Date()) === null;
+  if (publicReadable) {
+    // Image d'une campagne publiée dans sa fenêtre : lecture publique.
+  } else if (options?.publicOnly || !user) {
     assertPublicPartnerPromotionReadable(row, new Date());
   } else {
-    if (!user) throw forbidden("Authentification requise.");
     await assertDvsManage(user);
   }
 

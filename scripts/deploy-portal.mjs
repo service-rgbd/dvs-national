@@ -7,6 +7,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
+import {
+  PRODUCTION_DASHBOARD_PORTAL_ORIGIN,
+  PRODUCTION_LOGIN_PORTAL_ORIGIN,
+} from '../deploy/production-urls.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 
@@ -18,8 +23,11 @@ if (existsSync(node22Bin)) {
 const portalDir = path.join(root, 'artifacts/education-portal');
 const distDir = path.join(portalDir, 'dist/public');
 
-const agentsOrigin = (
-  process.env.VITE_AGENTS_PORTAL_URL ?? 'https://pnigvs-agents.pages.dev'
+const loginOrigin = (
+  process.env.VITE_LOGIN_PORTAL_URL ?? PRODUCTION_LOGIN_PORTAL_ORIGIN
+).replace(/\/$/, '');
+const dashboardOrigin = (
+  process.env.VITE_DASHBOARD_PORTAL_URL ?? PRODUCTION_DASHBOARD_PORTAL_ORIGIN
 ).replace(/\/$/, '');
 
 const env = {
@@ -28,7 +36,8 @@ const env = {
   BASE_PATH: '/',
   PORT: '4173',
   VITE_PORTAL_SURFACE: 'public',
-  VITE_AGENTS_PORTAL_URL: agentsOrigin,
+  VITE_LOGIN_PORTAL_URL: loginOrigin,
+  VITE_DASHBOARD_PORTAL_URL: dashboardOrigin,
 };
 
 function run(command, args, cwd = root) {
@@ -43,11 +52,13 @@ function run(command, args, cwd = root) {
   }
 }
 
-console.log(`\n→ Build portail public (agents → ${agentsOrigin})\n`);
+console.log(`\n→ Build portail institutionnel (login → ${loginOrigin}, dashboard → ${dashboardOrigin})\n`);
 run('pnpm', ['--filter', '@workspace/education-portal', 'run', 'build']);
 
 const templatePath = path.join(root, 'deploy/redirects/public/_redirects.template');
-const redirects = readFileSync(templatePath, 'utf8').replaceAll('{{AGENTS_ORIGIN}}', agentsOrigin);
+const redirects = readFileSync(templatePath, 'utf8')
+  .replaceAll('{{LOGIN_ORIGIN}}', loginOrigin)
+  .replaceAll('{{DASHBOARD_ORIGIN}}', dashboardOrigin);
 writeFileSync(path.join(distDir, '_redirects'), redirects);
 
 console.log('\n→ Déploiement Cloudflare Pages (pnigvs-portail)\n');
@@ -70,4 +81,10 @@ if (!existsSync(path.join(distDir, 'index.html'))) {
   process.exit(1);
 }
 
-console.log('\n✓ Portail public déployé.\n');
+console.log('\n✓ Portail public déployé.');
+console.log(
+  '  Vitrine custom : espace.voyagesdecouvertes-menaet.ci → pnigvs-decouvrir (surface discover, pas ce projet).',
+);
+console.log(
+  '  Connexion : login-agent.* · Application : dashboard.voyagesdecouvertes-menaet.ci\n',
+);

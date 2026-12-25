@@ -1,4 +1,7 @@
-const DEFAULT_API_ORIGIN = 'https://pnigvs-api.rafiils120.workers.dev';
+/** Proxy vers l'API Express (Render). */
+import { buildApiProxyResponse } from './proxy-response';
+
+const DEFAULT_API_ORIGIN = 'https://api-dvs.voyagesdecouvertes-menaet.ci';
 
 interface Env {
   API_ORIGIN?: string;
@@ -19,17 +22,15 @@ export async function onRequest(context: { request: Request; env: Env }): Promis
   };
 
   if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
-    init.body = context.request.body;
+    init.body = await context.request.arrayBuffer();
   }
 
-  const response = await fetch(target, init);
-  const responseHeaders = new Headers(response.headers);
-  responseHeaders.delete('content-encoding');
-  responseHeaders.delete('content-length');
+  let response = await fetch(target, init);
+  // Offre gratuite Render : 429 immédiat pendant le réveil (x-render-routing: hibernate-rate-limited).
+  if (response.headers.get('x-render-routing') === 'hibernate-rate-limited') {
+    await new Promise((resolve) => setTimeout(resolve, 12_000));
+    response = await fetch(target, init);
+  }
 
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers: responseHeaders,
-  });
+  return buildApiProxyResponse(response, incoming.hostname);
 }

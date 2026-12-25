@@ -1,7 +1,35 @@
-import { FormEvent, useMemo, useState } from 'react';
-import { Loader2, Plus, Search, UserPlus } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
+import { FormEvent, useMemo, useState, type MouseEvent } from 'react';
+import {
+  Building2,
+  CheckCircle2,
+  ChevronRight,
+  FileText,
+  GraduationCap,
+  Loader2,
+  Mail,
+  School,
+  Shield,
+  UserPlus,
+  UserRound,
+  Users,
+} from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import {
+  RosterBoard,
+  RosterCounters,
+  RosterFilterButton,
+  RosterFoot,
+  RosterHead,
+  RosterMore,
+  RosterPop,
+  RosterPrimary,
+  RosterStatus,
+  RosterToolbar,
+  rosterSummary,
+  sliceRoster,
+  useRosterMenu,
+} from '@/components/app/admin/AdminRoster';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { userInitials } from '@/components/app/admin/admin-utils';
 import {
@@ -12,15 +40,16 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ACCOUNT_CREATION_RULE, canOpenSchoolHeadAccount } from '@/config/admin-rules';
+import { fetchAdminDirectory, type AdminDirectory } from '@/lib/admin-directory';
 import { invalidateAdminUsers } from '@/lib/query-sync';
 import {
+  ApiError,
   useAuthMe,
   useCreateAdminUser,
   useListAdminUsers,
   useListAppEstablishments,
-  useLinkSchoolRegistration,
-  useListDrenaEstablishments,
   useListSchoolRegistrations,
+  useSetStaffRegistrationReview,
   useUpdateAdminUser,
 } from '@workspace/api-client-react';
 
@@ -35,7 +64,15 @@ const PROFILES = [
     title: 'Collège',
     hint: 'Directeur ou fondateur — cycle 2',
   },
+  {
+    id: 'drena_manager' as const,
+    title: 'Responsable DREN',
+    hint: 'Une direction régionale',
+  },
 ];
+
+type CreatableRole = (typeof PROFILES)[number]['id'];
+type AccountFilter = 'all' | CreatableRole | 'pending';
 
 const REGISTRATION_ROLES = new Set(['dvs_director', 'dvs_staff', 'drena_manager']);
 
@@ -45,10 +82,28 @@ function accountStatusLabel(status: string) {
   return 'Inactif';
 }
 
-function accountStatusClass(status: string) {
-  if (status === 'active') return '';
-  if (status === 'pending_verification') return ' is-wait';
-  return ' is-off';
+function accountStatusTone(status: string): 'on' | 'wait' | 'off' {
+  if (status === 'active') return 'on';
+  if (status === 'pending_verification') return 'wait';
+  return 'off';
+}
+
+function profileTone(roleCode: string) {
+  if (roleCode === 'school_head_primary') return 'primary';
+  if (roleCode === 'school_head_secondary') return 'college';
+  if (roleCode === 'drena_manager') return 'dren';
+  return 'neutral';
+}
+
+function matchesAccount(user: { roleCode: string; status: string }, filter: AccountFilter) {
+  if (filter === 'all') return true;
+  if (filter === 'pending') return user.status === 'pending_verification';
+  return user.roleCode === filter;
+}
+
+function registrationTone(item: { userStatus: string; status: string }): 'on' | 'wait' | 'off' {
+  if (item.userStatus === 'pending_verification' || item.status === 'pending') return 'wait';
+  return accountStatusTone(item.userStatus);
 }
 
 function formatRegistrationDate(value: string) {
@@ -59,64 +114,15 @@ function formatRegistrationDate(value: string) {
   );
 }
 
-function OfficialEstablishmentAttach({
-  registrationId,
-  drenaId,
-  cycle,
-}: {
-  registrationId: string;
-  drenaId: string;
-  cycle: string;
+function canToggleAccount(user: {
+  status: string;
+  roleCode: string;
+  establishmentId?: string | null;
 }) {
-  const queryClient = useQueryClient();
-  const [establishmentId, setEstablishmentId] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const catalog = useListDrenaEstablishments(drenaId);
-  const link = useLinkSchoolRegistration({
-    mutation: {
-      onSuccess: async () => {
-        await Promise.all([
-          invalidateAdminUsers(queryClient),
-          queryClient.invalidateQueries({ queryKey: ['/api/app/admin/school-registrations'] }),
-          queryClient.invalidateQueries({ queryKey: ['/api/drena', drenaId, 'establishments'] }),
-        ]);
-        setError(null);
-      },
-      onError: () => setError('Rattachement impossible. Cette fiche est déjà prise.'),
-    },
-  });
-  const options = (catalog.data?.data ?? []).filter((item) =>
-    cycle === 'secondaire' ? item.secondaryAvailable : item.primaryAvailable,
-  );
-
-  return (
-    <form
-      className="adx-actions"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!establishmentId) return;
-        setError(null);
-        link.mutate({ id: registrationId, establishmentId });
-      }}
-    >
-      <select
-        value={establishmentId}
-        onChange={(event) => setEstablishmentId(event.target.value)}
-        aria-label="Établissement officiel"
-        disabled={catalog.isLoading || link.isPending}
-      >
-        <option value="">Choisir dans le référentiel</option>
-        {options.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
-      <button type="submit" className="link" disabled={!establishmentId || link.isPending}>
-        Rattacher
-      </button>
-      {error ? <span>{error}</span> : null}
-    </form>
+  return !(
+    user.status !== 'active' &&
+    (user.roleCode === 'school_head_primary' || user.roleCode === 'school_head_secondary') &&
+    !user.establishmentId
   );
 }
 
@@ -124,9 +130,37 @@ const EMPTY_FORM = {
   email: '',
   fullName: '',
   password: '',
-  roleCode: 'school_head_primary' as const,
+  roleCode: 'school_head_primary' as CreatableRole,
   establishmentId: '',
+  drenaId: '',
 };
+
+function accountScopeLabel(user: {
+  roleCode: string;
+  establishmentName?: string | null;
+  drenaName?: string | null;
+}) {
+  if (user.roleCode === 'drena_manager') return user.drenaName ?? '—';
+  return user.establishmentName ?? '—';
+}
+
+function apiErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof ApiError && error.data && typeof error.data === 'object' && 'error' in error.data) {
+    const message = (error.data as { error?: { message?: unknown } }).error?.message;
+    if (typeof message === 'string' && message.trim()) return message;
+  }
+  return fallback;
+}
+
+function registrationIsPending(item: { userStatus: string; status: string }) {
+  return item.userStatus === 'pending_verification' || item.status === 'pending';
+}
+
+function canManageAccount(user: { status: string }, allowed: boolean, review: boolean) {
+  if (!allowed) return false;
+  if (user.status === 'pending_verification' && !review) return false;
+  return true;
+}
 
 export function AdminAccountsManager() {
   const queryClient = useQueryClient();
@@ -134,17 +168,25 @@ export function AdminAccountsManager() {
   const roleCodes = auth?.user.roles.map((role) => role.code) ?? [];
   const canOpen = canOpenSchoolHeadAccount(roleCodes);
   const canSeeRegistrations = roleCodes.some((code) => REGISTRATION_ROLES.has(code));
+  const isDirector = roleCodes.includes('dvs_director');
 
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [accountFilter, setAccountFilter] = useState<AccountFilter>('all');
+  const [regFilter, setRegFilter] = useState<'pending' | 'all'>('pending');
+  const { menu, toggle, close } = useRosterMenu();
   const [composeOpen, setComposeOpen] = useState(false);
   const [email, setEmail] = useState(EMPTY_FORM.email);
   const [fullName, setFullName] = useState(EMPTY_FORM.fullName);
   const [password, setPassword] = useState(EMPTY_FORM.password);
-  const [roleCode, setRoleCode] = useState<'school_head_primary' | 'school_head_secondary'>(
-    EMPTY_FORM.roleCode,
-  );
+  const [roleCode, setRoleCode] = useState<CreatableRole>(EMPTY_FORM.roleCode);
   const [establishmentId, setEstablishmentId] = useState(EMPTY_FORM.establishmentId);
+  const [drenaId, setDrenaId] = useState(EMPTY_FORM.drenaId);
   const [formError, setFormError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [grantingId, setGrantingId] = useState<string | null>(null);
+  const isDrenaManager = roleCode === 'drena_manager';
 
   const { data: usersData, isLoading: usersLoading } = useListAdminUsers({
     page: 1,
@@ -156,10 +198,13 @@ export function AdminAccountsManager() {
     pageSize: 100,
     status: 'active',
   });
-  const { data: registrationsData, isLoading: registrationsLoading } = useListSchoolRegistrations(
-    { page: 1, pageSize: 50 },
-    { query: { enabled: canSeeRegistrations } },
-  );
+  const { data: directory, isLoading: directoryLoading, isError: directoryError } = useQuery<AdminDirectory>({
+    queryKey: ['/api/app/admin/directory'],
+    queryFn: fetchAdminDirectory,
+    enabled: canOpen && (composeOpen || isDirector),
+  });
+  const { data: registrationsData, isLoading: registrationsLoading, isError: registrationsError } =
+    useListSchoolRegistrations({ page: 1, pageSize: 50 }, { query: { enabled: canSeeRegistrations } });
 
   const createUser = useCreateAdminUser({
     mutation: {
@@ -168,7 +213,7 @@ export function AdminAccountsManager() {
         resetForm();
         setComposeOpen(false);
       },
-      onError: () => setFormError('Impossible de créer le compte. Vérifiez les champs.'),
+      onError: (error) => setFormError(apiErrorMessage(error, 'Impossible de créer le compte. Vérifiez les champs.')),
     },
   });
 
@@ -180,6 +225,17 @@ export function AdminAccountsManager() {
     },
   });
 
+  const grantReview = useSetStaffRegistrationReview({
+    mutation: {
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({ queryKey: ['/api/app/admin/directory'] });
+      },
+      onError: (error) =>
+        setActionError(apiErrorMessage(error, 'Impossible de modifier cette autorisation.')),
+      onSettled: () => setGrantingId(null),
+    },
+  });
+
   const establishments = establishmentsData?.data ?? [];
   const users = useMemo(() => {
     const rows = [...(usersData?.data ?? [])];
@@ -188,23 +244,39 @@ export function AdminAccountsManager() {
       const rightRank = right.status === 'pending_verification' ? 0 : 1;
       return leftRank - rightRank;
     });
-    return rows;
+    return rows.filter((user) => matchesAccount(user, accountFilter));
+  }, [accountFilter, usersData?.data]);
+  const accountKpis = useMemo(() => {
+    const rows = usersData?.data ?? [];
+    return {
+      total: rows.length,
+      primaire: rows.filter((user) => user.roleCode === 'school_head_primary').length,
+      college: rows.filter((user) => user.roleCode === 'school_head_secondary').length,
+      dren: rows.filter((user) => user.roleCode === 'drena_manager').length,
+      pending: rows.filter((user) => user.status === 'pending_verification').length,
+    };
   }, [usersData?.data]);
   const registrations = registrationsData?.data ?? [];
-  const registrationsByDrena = useMemo(() => {
-    const groups = new Map<string, typeof registrations>();
-    for (const item of registrations) {
-      const current = groups.get(item.drenaName) ?? [];
-      current.push(item);
-      groups.set(item.drenaName, current);
-    }
-    return [...groups.entries()].sort(([left], [right]) => left.localeCompare(right, 'fr'));
-  }, [registrations]);
+  const canReview = registrationsData?.canReview === true;
+  const reviewStaff = useMemo(() => {
+    const seen = new Set<string>();
+    return (directory?.members ?? []).filter((member) => {
+      if (member.roleCode !== 'dvs_staff' || seen.has(member.id)) return false;
+      seen.add(member.id);
+      return true;
+    });
+  }, [directory?.members]);
+  const pendingRegistrations = registrations.filter((item) => registrationIsPending(item));
+  const visibleRegistrations =
+    regFilter === 'all' ? registrations : pendingRegistrations;
+  const { pageCount: userPages, safePage, rows: pagedUsers } = sliceRoster(users, page);
   const establishmentOptions = useMemo(
     () => establishments.map((item) => ({ id: item.id, label: `${item.name} (${item.establishmentCode})` })),
     [establishments],
   );
   const selectedEstablishment = establishmentOptions.find((item) => item.id === establishmentId);
+  const drenaOptions = directory?.drena ?? [];
+  const selectedDrena = drenaOptions.find((item) => item.id === drenaId);
 
   function resetForm() {
     setEmail(EMPTY_FORM.email);
@@ -212,6 +284,7 @@ export function AdminAccountsManager() {
     setPassword(EMPTY_FORM.password);
     setRoleCode(EMPTY_FORM.roleCode);
     setEstablishmentId(EMPTY_FORM.establishmentId);
+    setDrenaId(EMPTY_FORM.drenaId);
     setFormError(null);
   }
 
@@ -224,237 +297,386 @@ export function AdminAccountsManager() {
     event.preventDefault();
     if (!canOpen) return;
     setFormError(null);
+    if (isDrenaManager && !drenaId) {
+      setFormError('Sélectionnez la DREN de ce responsable.');
+      return;
+    }
+    if (!isDrenaManager && !establishmentId) {
+      setFormError("Sélectionnez l'établissement rattaché.");
+      return;
+    }
     createUser.mutate({
       data: {
         email: email.trim(),
         fullName: fullName.trim(),
         password,
         roleCode,
-        establishmentId,
+        ...(isDrenaManager ? { drenaId } : { establishmentId }),
       },
     });
   }
 
   function toggleStatus(userId: string, currentStatus: string) {
-    updateUser.mutate({
-      id: userId,
-      data: { status: currentStatus === 'active' ? 'inactive' : 'active' },
-    });
+    setActionError(null);
+    updateUser.mutate(
+      {
+        id: userId,
+        data: { status: currentStatus === 'active' ? 'inactive' : 'active' },
+      },
+      {
+        onError: (error) =>
+          setActionError(apiErrorMessage(error, 'Impossible de modifier ce compte.')),
+      },
+    );
+    close();
   }
+
+  function acceptRegistration(userId: string) {
+    setActionError(null);
+    setAcceptingId(userId);
+    updateUser.mutate(
+      { id: userId, data: { status: 'active' } },
+      {
+        onSettled: () => setAcceptingId(null),
+        onError: (error) =>
+          setActionError(apiErrorMessage(error, 'Impossible d’accepter cette demande.')),
+      },
+    );
+  }
+
+  function toggleStaffReview(staffId: string, authorized: boolean) {
+    setActionError(null);
+    setGrantingId(staffId);
+    grantReview.mutate({ id: staffId, data: { authorized } });
+  }
+
+  function openMenu(event: MouseEvent<HTMLButtonElement>, id: string, width: number, height: number) {
+    toggle(id, event.currentTarget, width, height);
+  }
+
+  const menuUser = pagedUsers.find((user) => menu?.id === `user:${user.id}`);
 
   return (
     <>
-      {canSeeRegistrations ? (
-        <section className="adx-block">
-          <div className="adx-toolbar">
-            <div>
-              <h2>Demandes d’inscription</h2>
-              <p>
-                Chaque demande est rattachée à une fiche du référentiel. Activez le compte seulement
-                après ce lien.
-              </p>
+      <RosterBoard>
+        <RosterHead
+          icon={Users}
+          title="Comptes"
+          subtitle="Gérez les comptes et les demandes d’inscription."
+        />
+        <RosterCounters
+          label="Filtrer les comptes"
+          active={accountFilter}
+          onChange={(id) => {
+            setAccountFilter(id as AccountFilter);
+            setPage(1);
+            close();
+          }}
+          items={[
+            { id: 'all', label: 'Tous', count: accountKpis.total, icon: Users },
+            { id: 'school_head_primary', label: 'Primaire', count: accountKpis.primaire, icon: School },
+            { id: 'school_head_secondary', label: 'Collège', count: accountKpis.college, icon: GraduationCap },
+            { id: 'drena_manager', label: 'DREN', count: accountKpis.dren, icon: Shield },
+            { id: 'pending', label: 'En attente', count: accountKpis.pending, icon: Mail },
+          ]}
+        />
+        {canSeeRegistrations ? (
+          <section className="adb-card adb-queue" aria-labelledby="adb-registrations-title">
+            <div className="adb-queue-head">
+              <span className="adb-queue-mark" aria-hidden="true">
+                <FileText size={18} />
+              </span>
+              <div className="adb-queue-copy">
+                <h2 id="adb-registrations-title">Demandes d’inscription</h2>
+                <p>
+                  Chaque école inscrite est ajoutée au référentiel de sa DREN. Activez le compte après
+                  vérification.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="adb-queue-pill"
+                aria-pressed={regFilter === 'pending'}
+                onClick={() => setRegFilter((current) => (current === 'pending' ? 'all' : 'pending'))}
+              >
+                <CheckCircle2 size={15} aria-hidden="true" />
+                {regFilter === 'pending'
+                  ? `${pendingRegistrations.length.toLocaleString('fr-FR')} demande${pendingRegistrations.length > 1 ? 's' : ''} en attente`
+                  : 'Toutes les demandes'}
+                <ChevronRight size={15} aria-hidden="true" />
+              </button>
             </div>
-          </div>
-          {registrationsLoading ? (
-            <p className="adx-empty">Chargement…</p>
-          ) : registrations.length === 0 ? (
-            <p className="adx-empty">Aucune demande d’inscription pour le moment.</p>
-          ) : (
-            <div className="adx-zones">
-              {registrationsByDrena.map(([drenaName, items]) => (
-                <article key={drenaName} className="adx-zone">
-                  <h3>
-                    {drenaName}
-                    <span>
-                      {' '}
-                      · {items.length} demande{items.length > 1 ? 's' : ''}
-                    </span>
-                  </h3>
-                  <div className="adx-table-wrap adx-desktop">
-                    <table className="adx-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Établissement</th>
-                          <th scope="col">Directeur</th>
-                          <th scope="col">Cycle</th>
-                          <th scope="col">Rattachement</th>
-                          <th scope="col">Reçue le</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {items.map((item) => (
-                          <tr key={item.id}>
-                            <td>{item.establishmentName}</td>
-                            <td>
-                              {item.fullName}
-                              <br />
-                              {item.email}
-                            </td>
-                            <td>{item.cycle === 'secondaire' ? 'Secondaire' : 'Primaire'}</td>
-                            <td>
-                              {item.establishmentId ? (
-                                (item.matchedEstablishmentName ?? item.establishmentName)
-                              ) : canOpen ? (
-                                <OfficialEstablishmentAttach
-                                  registrationId={item.id}
-                                  drenaId={item.drenaId}
-                                  cycle={item.cycle}
-                                />
-                              ) : (
-                                'À rattacher par la DVS'
-                              )}
-                            </td>
-                            <td>{formatRegistrationDate(item.createdAt)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <ul className="adx-mobile-list">
-                    {items.map((item) => (
-                      <li key={item.id} className="adx-person">
+            {isDirector ? (
+              <div className="adb-queue-grants">
+                <h3>Autorisation du staff</h3>
+                <p>
+                  Vous choisissez, compte par compte, quel collaborateur DVS peut accepter une demande
+                  d’inscription.
+                </p>
+                {directoryLoading && !directory ? (
+                  <p className="adb-note">Chargement…</p>
+                ) : directoryError ? (
+                  <p className="adb-note" role="alert">
+                    Impossible de charger les collaborateurs DVS.
+                  </p>
+                ) : reviewStaff.length === 0 ? (
+                  <p className="adb-note">Aucun collaborateur DVS.</p>
+                ) : (
+                  <ul>
+                    {reviewStaff.map((member) => (
+                      <li key={member.id}>
                         <span>
-                          <strong>{item.establishmentName}</strong>
-                          <em>
-                            {item.fullName} · {drenaName} ·{' '}
-                            {item.matchedEstablishmentName ?? 'À rattacher'}
-                          </em>
+                          <strong>{member.fullName}</strong>
+                          <em>{member.email}</em>
                         </span>
+                        <button
+                          type="button"
+                          className={
+                            member.canReviewSchoolRegistrations
+                              ? 'adb-queue-action is-quiet'
+                              : 'adb-queue-action'
+                          }
+                          disabled={grantReview.isPending && grantingId === member.id}
+                          onClick={() =>
+                            toggleStaffReview(member.id, !member.canReviewSchoolRegistrations)
+                          }
+                        >
+                          {member.canReviewSchoolRegistrations ? 'Retirer l’autorisation' : 'Autoriser'}
+                        </button>
                       </li>
                     ))}
                   </ul>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      ) : null}
-
-      <section className="adx-block">
-        <div className="adx-toolbar">
-          <div>
-            <h2>Comptes</h2>
-            <p>Directeurs et fondateurs déjà ouverts.</p>
-          </div>
-          <div className="adx-toolbar-actions">
-            <label className="adx-search">
-              <Search size={15} aria-hidden="true" />
-              <span className="sr-only">Rechercher</span>
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Nom ou e-mail"
-              />
-            </label>
-            {canOpen ? (
-              <button type="button" className="adx-plus" onClick={() => setComposeOpen(true)}>
-                <Plus size={16} aria-hidden="true" />
-                Créer un profil
-              </button>
+                )}
+              </div>
             ) : null}
-          </div>
-        </div>
+            {actionError ? (
+              <p className="adb-note" role="alert">
+                {actionError}
+              </p>
+            ) : null}
+            {registrationsError ? (
+              <p className="adb-note" role="alert">
+                Impossible de charger les demandes d’inscription.
+              </p>
+            ) : registrationsLoading ? (
+              <p className="adb-note">Chargement…</p>
+            ) : visibleRegistrations.length === 0 ? (
+              <p className="adb-note">Aucune demande d’inscription pour le moment.</p>
+            ) : (
+              <ul className="adb-queue-list">
+                {visibleRegistrations.map((item) => (
+                  <li key={item.id} className="adb-queue-row">
+                    <span className="adb-queue-icon" aria-hidden="true">
+                      <Building2 size={18} />
+                    </span>
+                    <div className="adb-queue-main">
+                      <span className="adb-kicker">
+                        {item.cycle === 'secondaire' ? 'Collège' : 'Primaire'} ·{' '}
+                        {formatRegistrationDate(item.createdAt)}
+                      </span>
+                      <strong>{item.establishmentName}</strong>
+                      <span>
+                        <UserRound size={13} aria-hidden="true" />
+                        {item.fullName} | {item.email}
+                      </span>
+                      <span>{item.drenaName}</span>
+                    </div>
+                    <RosterStatus tone={registrationTone(item)}>
+                      {registrationTone(item) === 'wait' ? 'En attente' : accountStatusLabel(item.userStatus)}
+                    </RosterStatus>
+                    {canReview && registrationIsPending(item) ? (
+                      <button
+                        type="button"
+                        className="adb-queue-action"
+                        disabled={updateUser.isPending && acceptingId === item.userId}
+                        onClick={() => acceptRegistration(item.userId)}
+                      >
+                        {updateUser.isPending && acceptingId === item.userId ? 'Acceptation…' : 'Accepter'}
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
 
-        {usersLoading ? (
-          <p className="adx-empty">Chargement…</p>
-        ) : users.length === 0 ? (
-          <p className="adx-empty">
-            {canOpen ? 'Aucun compte. Créez un profil pour un directeur ou fondateur.' : 'Aucun compte.'}
-          </p>
-        ) : (
-          <>
-            <div className="adx-table-wrap adx-desktop">
-              <table className="adx-table">
+        <section className="adb-card" aria-labelledby="adb-accounts-title">
+          <h2 id="adb-accounts-title" className="sr-only">
+            Liste des comptes
+          </h2>
+          <RosterToolbar
+            query={search}
+            placeholder="Nom du compte, e-mail ou profil…"
+            onQuery={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+          >
+            {canSeeRegistrations ? (
+              <RosterFilterButton
+                expanded={menu?.id === 'registrations'}
+                onClick={(event) => openMenu(event, 'registrations', 240, 108)}
+              />
+            ) : null}
+            {canOpen ? <RosterPrimary onClick={() => setComposeOpen(true)}>Créer un profil</RosterPrimary> : null}
+          </RosterToolbar>
+
+          {usersLoading ? (
+            <p className="adb-note">Chargement…</p>
+          ) : users.length === 0 ? (
+            <p className="adb-note">
+              {canOpen
+                ? 'Aucun compte. Créez un profil pour un directeur, un fondateur ou un responsable de DREN.'
+                : 'Aucun compte.'}
+            </p>
+          ) : (
+            <div className="adb-table-wrap">
+              <table className="adb-table">
+                <caption className="sr-only">Comptes des directeurs, fondateurs et responsables de DREN</caption>
                 <thead>
                   <tr>
                     <th scope="col">Nom</th>
                     <th scope="col">E-mail</th>
                     <th scope="col">Profil</th>
-                    <th scope="col">Établissement</th>
+                    <th scope="col">Périmètre</th>
                     <th scope="col">Statut</th>
-                    <th scope="col" />
+                    <th scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((user) => (
-                    <tr key={user.id}>
-                      <td>{user.fullName}</td>
-                      <td>{user.email}</td>
-                      <td>{user.roleLabel}</td>
-                      <td>{user.establishmentName ?? '—'}</td>
-                      <td>
-                        <span className={`adx-badge${accountStatusClass(user.status)}`}>
-                          {accountStatusLabel(user.status)}
+                  {pagedUsers.map((user) => {
+                    const manageable = canManageAccount(user, canOpen, canReview);
+                    return (
+                    <tr
+                      key={user.id}
+                      className={manageable ? 'adb-row is-action' : 'adb-row'}
+                      tabIndex={manageable ? 0 : undefined}
+                      onClick={
+                        manageable
+                          ? (event) => {
+                              const button = event.currentTarget.querySelector('button.adb-more');
+                              if (button instanceof HTMLButtonElement) {
+                                toggle(`user:${user.id}`, button, 210, 64);
+                              }
+                            }
+                          : undefined
+                      }
+                      onKeyDown={
+                        manageable
+                          ? (event) => {
+                              if (event.target !== event.currentTarget) return;
+                              if (event.key !== 'Enter' && event.key !== ' ') return;
+                              event.preventDefault();
+                              const button = event.currentTarget.querySelector('button.adb-more');
+                              if (button instanceof HTMLButtonElement) {
+                                toggle(`user:${user.id}`, button, 210, 64);
+                              }
+                            }
+                          : undefined
+                      }
+                    >
+                      <td data-label="Nom">
+                        <span className="adb-who">
+                          <span className="adb-avatar" aria-hidden="true">
+                            {userInitials(user.fullName)}
+                          </span>
+                          <span>
+                            <strong>{user.fullName}</strong>
+                            <em>{user.roleLabel}</em>
+                          </span>
                         </span>
                       </td>
-                      <td>
-                        {canOpen ? (
-                          <span className="adx-actions">
-                            {user.status !== 'active' &&
-                            (user.roleCode === 'school_head_primary' ||
-                              user.roleCode === 'school_head_secondary') &&
-                            !user.establishmentId ? (
-                              'Rattachement requis'
-                            ) : (
-                              <button
-                                type="button"
-                                className="link"
-                                disabled={updateUser.isPending}
-                                onClick={() => toggleStatus(user.id, user.status)}
-                              >
-                                {user.status === 'active' ? 'Désactiver' : 'Activer'}
-                              </button>
-                            )}
-                          </span>
-                        ) : null}
+                      <td data-label="E-mail">
+                        <span className="adb-mail">
+                          <Mail size={13} aria-hidden="true" />
+                          {user.email}
+                        </span>
+                      </td>
+                      <td data-label="Profil">
+                        <span className={`adb-pill adb-pill--${profileTone(user.roleCode)}`}>{user.roleLabel}</span>
+                      </td>
+                      <td data-label="Périmètre">{accountScopeLabel(user)}</td>
+                      <td data-label="Statut">
+                        <RosterStatus tone={accountStatusTone(user.status)}>
+                          {accountStatusLabel(user.status)}
+                        </RosterStatus>
+                      </td>
+                      <td data-label="Actions">
+                        {manageable ? (
+                          <RosterMore
+                            label={`Actions pour ${user.fullName}`}
+                            expanded={menu?.id === `user:${user.id}`}
+                            onClick={(event) => openMenu(event, `user:${user.id}`, 210, 64)}
+                          />
+                        ) : (
+                          '—'
+                        )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+          )}
+          <RosterFoot
+            summary={rosterSummary(users.length, users.length > 1 ? 'comptes' : 'compte', safePage)}
+            page={safePage}
+            pageCount={userPages}
+            onPage={setPage}
+            label="Pagination des comptes"
+          />
+        </section>
+      </RosterBoard>
 
-            <ul className="adx-mobile-list">
-              {users.map((user) => (
-                <li key={user.id} className="adx-person">
-                  <span className="adx-avatar" aria-hidden="true">
-                    {userInitials(user.fullName)}
-                  </span>
-                  <span>
-                    <strong>{user.fullName}</strong>
-                    <em>
-                      {user.email} · {user.establishmentName ?? 'Sans établissement'} · {user.roleLabel}
-                    </em>
-                  </span>
-                  <span className={`adx-badge${accountStatusClass(user.status)}`}>
-                    {accountStatusLabel(user.status)}
-                  </span>
-                  {canOpen ? (
-                    <span className="adx-actions">
-                      {user.status !== 'active' &&
-                      (user.roleCode === 'school_head_primary' ||
-                        user.roleCode === 'school_head_secondary') &&
-                      !user.establishmentId ? (
-                        'Rattachement requis'
-                      ) : (
-                        <button
-                          type="button"
-                          className="link"
-                          disabled={updateUser.isPending}
-                          onClick={() => toggleStatus(user.id, user.status)}
-                        >
-                          {user.status === 'active' ? 'Désactiver' : 'Activer'}
-                        </button>
-                      )}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
+      {menu?.id === 'registrations' ? (
+        <RosterPop menu={menu} label="Filtrer les demandes">
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked={regFilter === 'pending'}
+            className={regFilter === 'pending' ? 'is-active' : undefined}
+            onClick={() => {
+              setRegFilter('pending');
+              close();
+            }}
+          >
+            En attente de validation
+          </button>
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked={regFilter === 'all'}
+            className={regFilter === 'all' ? 'is-active' : undefined}
+            onClick={() => {
+              setRegFilter('all');
+              close();
+            }}
+          >
+            Toutes les demandes
+          </button>
+        </RosterPop>
+      ) : null}
+
+      {menuUser && menu ? (
+        <RosterPop menu={menu} label={`Actions pour ${menuUser.fullName}`}>
+          {canToggleAccount(menuUser) ? (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={updateUser.isPending}
+              onClick={() => toggleStatus(menuUser.id, menuUser.status)}
+            >
+              {menuUser.status === 'active' ? 'Désactiver' : 'Activer'}
+            </button>
+          ) : (
+            <button type="button" role="menuitem" disabled>
+              Rattachement requis
+            </button>
+          )}
+        </RosterPop>
+      ) : null}
 
       <Dialog open={composeOpen} onOpenChange={handleComposeChange}>
         <DialogContent className="adx-compose-dialog" aria-describedby="adx-compose-desc">
@@ -482,7 +704,10 @@ export function AdminAccountsManager() {
                       name="admin-user-role"
                       value={profile.id}
                       checked={roleCode === profile.id}
-                      onChange={() => setRoleCode(profile.id)}
+                      onChange={() => {
+                        setRoleCode(profile.id);
+                        setFormError(null);
+                      }}
                     />
                     <strong>{profile.title}</strong>
                     <em>{profile.hint}</em>
@@ -529,27 +754,53 @@ export function AdminAccountsManager() {
                 />
                 <span className="adx-field-hint">12 caractères minimum — à remettre au titulaire.</span>
               </div>
-              <div className="adx-field">
-                <label htmlFor="admin-user-establishment">Établissement rattaché</label>
-                <select
-                  id="admin-user-establishment"
-                  value={establishmentId}
-                  onChange={(event) => setEstablishmentId(event.target.value)}
-                  required
-                >
-                  <option value="">Sélectionner un établissement</option>
-                  {establishmentOptions.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <span className="adx-field-hint">
-                  {selectedEstablishment
-                    ? 'La DREN de cet établissement est celle du fichier DRENA.'
-                    : ACCOUNT_CREATION_RULE.opener}
-                </span>
-              </div>
+              {isDrenaManager ? (
+                <div className="adx-field">
+                  <label htmlFor="admin-user-drena">DREN</label>
+                  <select
+                    id="admin-user-drena"
+                    value={drenaId}
+                    onChange={(event) => setDrenaId(event.target.value)}
+                    required
+                  >
+                    <option value="">Sélectionner une DREN</option>
+                    {drenaOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.regionName ? `${option.name} — ${option.regionName}` : option.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="adx-field-hint">
+                    {drenaOptions.length === 0
+                      ? 'Aucune DREN dans le référentiel.'
+                      : selectedDrena
+                        ? 'Une seule DREN par compte.'
+                        : 'Directions régionales déjà enregistrées.'}
+                  </span>
+                </div>
+              ) : (
+                <div className="adx-field">
+                  <label htmlFor="admin-user-establishment">Établissement rattaché</label>
+                  <select
+                    id="admin-user-establishment"
+                    value={establishmentId}
+                    onChange={(event) => setEstablishmentId(event.target.value)}
+                    required
+                  >
+                    <option value="">Sélectionner un établissement</option>
+                    {establishmentOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="adx-field-hint">
+                    {selectedEstablishment
+                      ? 'La DREN de cet établissement est celle du fichier DRENA.'
+                      : ACCOUNT_CREATION_RULE.opener}
+                  </span>
+                </div>
+              )}
             </div>
 
             {formError ? (

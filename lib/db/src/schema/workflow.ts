@@ -1,5 +1,6 @@
 import { index, jsonb, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
+import { users } from './auth';
 import { establishments } from './establishments';
 import { requestStatusEnum } from './enums';
 
@@ -16,7 +17,9 @@ export const activities = pgTable(
     description: text('description'),
     scheduledAt: timestamp('scheduled_at', { withTimezone: true }),
     location: varchar('location', { length: 500 }),
-    createdBy: uuid('created_by'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    /** Renseigné quand le directeur soumet. Null = brouillon, invisible hors de l'établissement. */
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -45,7 +48,7 @@ export const requests = pgTable(
     dvsValidation: jsonb('dvs_validation').notNull().default({}),
     submittedAt: timestamp('submitted_at', { withTimezone: true }),
     decidedAt: timestamp('decided_at', { withTimezone: true }),
-    createdBy: uuid('created_by'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -67,7 +70,7 @@ export const requestStatusHistory = pgTable(
       .references(() => requests.id, { onDelete: 'cascade' }),
     previousStatus: requestStatusEnum('previous_status'),
     newStatus: requestStatusEnum('new_status').notNull(),
-    changedBy: uuid('changed_by'),
+    changedBy: uuid('changed_by').references(() => users.id, { onDelete: 'set null' }),
     reason: text('reason'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },

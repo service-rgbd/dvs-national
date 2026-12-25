@@ -26,6 +26,12 @@ export function forbidden(message = "Accès refusé."): ApiError {
   return new ApiError(403, "FORBIDDEN", message);
 }
 
+export function conflict(
+  message = "Le dossier a été modifié. Rechargez puis réessayez.",
+): ApiError {
+  return new ApiError(409, "CONFLICT", message);
+}
+
 export function serviceUnavailable(
   message = "Le service met du temps à répondre. Réessayez dans quelques secondes.",
 ): ApiError {

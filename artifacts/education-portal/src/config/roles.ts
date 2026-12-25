@@ -58,14 +58,10 @@ export const authorizationWorkflow = [
   { step: 4, actor: 'Système', action: 'Envoie une notification automatique' },
 ] as const;
 
-export const activityTypes = [
-  'Sorties pédagogiques',
-  'Événements culturels',
-  'Compétitions',
-  'Conférences',
-  'Campagnes éducatives',
-  'Activités sportives',
-] as const;
+import { ACTIVITY_RUBRICS } from '@/config/activity-rubrics';
+
+/** Rubriques d’activité (alignées vitrine publique et création). */
+export const activityTypes = ACTIVITY_RUBRICS;
 
 export type UserProfileId =
   | typeof userProfiles.adminPrincipal.id

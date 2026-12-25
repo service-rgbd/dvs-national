@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 
 import {
   db,
@@ -11,8 +11,8 @@ import {
   users,
 } from "@workspace/db";
 
-import { badRequest, notFound } from "../lib/errors";
-import { findUserByEmail, hashPassword } from "./auth";
+import { badRequest, forbidden, notFound } from "../lib/errors";
+import { findUserByEmail, hashPassword, type AuthenticatedUser } from "./auth";
 
 export type SchoolCycle = "primaire" | "secondaire";
 
@@ -31,8 +31,6 @@ export type SchoolRegistrationSummary = {
   userStatus: string;
   createdAt: Date;
 };
-
-const SCHOOL_HEAD_ROLE_CODES = ["school_head_primary", "school_head_secondary"] as const;
 
 function normalizeName(value: string): string {
   return value
@@ -53,15 +51,19 @@ export async function enrollSchoolEstablishment(input: {
 }) {
   const name = input.name.trim();
   const needle = normalizeName(name);
-  const official = await db
+  const directory = await db
     .select({
       id: establishments.id,
       name: establishments.name,
+      code: establishments.establishmentCode,
+      status: establishments.status,
     })
     .from(establishments)
-    .where(and(eq(establishments.drenaId, input.drenaId), eq(establishments.status, "active")));
+    .where(eq(establishments.drenaId, input.drenaId));
 
-  const already = official.find((row) => normalizeName(row.name) === needle);
+  const already = directory.find(
+    (row) => row.status === "active" && normalizeName(row.name) === needle,
+  );
   if (already) {
     return claimOfficialEstablishment({
       establishmentId: already.id,
@@ -87,12 +89,7 @@ export async function enrollSchoolEstablishment(input: {
     throw badRequest("Aucune localité n’est rattachée à cette DREN.");
   }
 
-  const usedCodes = new Set(official.map(() => ""));
-  const codeRows = await db
-    .select({ code: establishments.establishmentCode })
-    .from(establishments)
-    .where(eq(establishments.drenaId, input.drenaId));
-  for (const row of codeRows) usedCodes.add(row.code);
+  const usedCodes = new Set(directory.map((row) => row.code));
 
   let establishmentCode = "";
   for (let number = 900001; number <= 909999; number += 1) {
@@ -192,48 +189,6 @@ export async function claimOfficialEstablishment(input: {
   return establishment;
 }
 
-export async function listOfficialEstablishments(drenaId: string) {
-  const [directorate] = await db.select({ id: drena.id }).from(drena).where(eq(drena.id, drenaId)).limit(1);
-  if (!directorate) throw notFound("DREN introuvable.");
-
-  const rows = await db
-    .select({
-      id: establishments.id,
-      code: establishments.establishmentCode,
-      name: establishments.name,
-    })
-    .from(establishments)
-    .where(and(eq(establishments.drenaId, drenaId), eq(establishments.status, "active")))
-    .orderBy(establishments.name);
-
-  const claims = await db
-    .select({
-      establishmentId: userRoles.establishmentId,
-      roleCode: roles.code,
-    })
-    .from(userRoles)
-    .innerJoin(roles, eq(userRoles.roleId, roles.id))
-    .innerJoin(establishments, eq(userRoles.establishmentId, establishments.id))
-    .where(
-      and(eq(establishments.drenaId, drenaId), inArray(roles.code, [...SCHOOL_HEAD_ROLE_CODES])),
-    );
-
-  const primaryTaken = new Set(
-    claims.filter((row) => row.roleCode === "school_head_primary").map((row) => row.establishmentId),
-  );
-  const secondaryTaken = new Set(
-    claims.filter((row) => row.roleCode === "school_head_secondary").map((row) => row.establishmentId),
-  );
-
-  return rows.map((row) => ({
-    id: row.id,
-    code: row.code,
-    name: row.name,
-    primaryAvailable: !primaryTaken.has(row.id),
-    secondaryAvailable: !secondaryTaken.has(row.id),
-  }));
-}
-
 function roleCodeForCycle(cycle: SchoolCycle): "school_head_primary" | "school_head_secondary" {
   return cycle === "secondaire" ? "school_head_secondary" : "school_head_primary";
 }
@@ -322,56 +277,27 @@ export async function registerSchool(input: {
   return { matched: true, drenaName: directorate.name, establishmentName: establishment.name };
 }
 
-export async function linkSchoolRegistration(registrationId: string, establishmentId: string) {
-  const [registration] = await db
-    .select()
-    .from(schoolRegistrations)
-    .where(eq(schoolRegistrations.id, registrationId))
-    .limit(1);
-
-  if (!registration) throw notFound("Demande d’inscription introuvable.");
-  if (registration.establishmentId) {
-    throw badRequest("Ce compte est déjà rattaché à un établissement du référentiel.");
-  }
-
-  const cycle: SchoolCycle = registration.cycle === "secondaire" ? "secondaire" : "primaire";
-  const establishment = await claimOfficialEstablishment({
-    establishmentId,
-    drenaId: registration.drenaId,
-    cycle,
-    exceptUserId: registration.userId,
-  });
-
-  await db
-    .update(userRoles)
-    .set({
-      establishmentId: establishment.id,
-      drenaId: establishment.drenaId,
-      regionId: establishment.regionId,
-    })
-    .where(eq(userRoles.userId, registration.userId));
-
-  await db
-    .update(schoolRegistrations)
-    .set({
-      establishmentId: establishment.id,
-      establishmentName: establishment.name,
-      updatedAt: new Date(),
-    })
-    .where(eq(schoolRegistrations.id, registration.id));
-
-  return { establishmentName: establishment.name };
-}
-
 export async function listSchoolRegistrations(input: {
   page: number;
   pageSize: number;
   drenaId?: string;
+  nationalUnfiltered?: boolean;
 }): Promise<{
   data: SchoolRegistrationSummary[];
   pagination: { page: number; pageSize: number; total: number; totalPages: number };
 }> {
   const offset = (input.page - 1) * input.pageSize;
+  if (!input.nationalUnfiltered && !input.drenaId) {
+    return {
+      data: [],
+      pagination: {
+        page: input.page,
+        pageSize: input.pageSize,
+        total: 0,
+        totalPages: 0,
+      },
+    };
+  }
   const filters = input.drenaId ? [eq(schoolRegistrations.drenaId, input.drenaId)] : [];
   const where = filters.length > 0 ? and(...filters) : undefined;
 
@@ -430,4 +356,118 @@ export async function listSchoolRegistrations(input: {
       totalPages: Math.max(1, Math.ceil(total / input.pageSize)),
     },
   };
+}
+
+/** L’administrateur valide toujours. Un collaborateur DVS seulement si ce compte a reçu le droit. */
+export async function actorCanReviewSchoolRegistrations(actor: AuthenticatedUser): Promise<boolean> {
+  const codes = new Set(actor.roles.map((role) => role.code));
+  if (codes.has("dvs_director")) return true;
+  if (!codes.has("dvs_staff")) return false;
+
+  const [row] = await db
+    .select({ canReviewSchoolRegistrations: users.canReviewSchoolRegistrations })
+    .from(users)
+    .where(eq(users.id, actor.id))
+    .limit(1);
+
+  return row?.canReviewSchoolRegistrations === true;
+}
+
+export async function hasPendingSchoolRegistration(userId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: schoolRegistrations.id })
+    .from(schoolRegistrations)
+    .where(and(eq(schoolRegistrations.userId, userId), eq(schoolRegistrations.status, "pending")))
+    .limit(1);
+
+  return Boolean(row);
+}
+
+/**
+ * Clôt une demande en attente.
+ * L’établissement est déjà créé à l’inscription : on ne recrée le rattachement que s’il manque.
+ */
+export async function settlePendingSchoolRegistration(userId: string): Promise<void> {
+  const [registration] = await db
+    .select()
+    .from(schoolRegistrations)
+    .where(and(eq(schoolRegistrations.userId, userId), eq(schoolRegistrations.status, "pending")))
+    .limit(1);
+
+  if (!registration) return;
+
+  let establishmentId = registration.establishmentId;
+  let establishmentName = registration.establishmentName;
+
+  if (!establishmentId) {
+    const [directorate] = await db
+      .select({ id: drena.id, regionId: drena.regionId })
+      .from(drena)
+      .where(eq(drena.id, registration.drenaId))
+      .limit(1);
+
+    if (!directorate) {
+      throw badRequest("DREN introuvable.");
+    }
+
+    const cycle: SchoolCycle = registration.cycle === "secondaire" ? "secondaire" : "primaire";
+    const establishment = await enrollSchoolEstablishment({
+      name: registration.establishmentName,
+      drenaId: directorate.id,
+      regionId: directorate.regionId,
+      cycle,
+      exceptUserId: userId,
+    });
+
+    establishmentId = establishment.id;
+    establishmentName = establishment.name;
+
+    await db
+      .update(userRoles)
+      .set({
+        establishmentId: establishment.id,
+        drenaId: establishment.drenaId,
+        regionId: establishment.regionId,
+      })
+      .where(and(eq(userRoles.userId, userId), isNull(userRoles.establishmentId)));
+  }
+
+  await db
+    .update(schoolRegistrations)
+    .set({
+      establishmentId,
+      establishmentName,
+      status: "active",
+      updatedAt: new Date(),
+    })
+    .where(eq(schoolRegistrations.id, registration.id));
+}
+
+export async function setStaffRegistrationReview(
+  actor: AuthenticatedUser,
+  userId: string,
+  authorized: boolean,
+): Promise<{ id: string; canReviewSchoolRegistrations: boolean }> {
+  if (!actor.roles.some((role) => role.code === "dvs_director")) {
+    throw forbidden("Seul l’administrateur peut autoriser un collaborateur à valider les inscriptions.");
+  }
+
+  const [staff] = await db
+    .select({ id: users.id })
+    .from(users)
+    .innerJoin(userRoles, eq(userRoles.userId, users.id))
+    .innerJoin(roles, eq(userRoles.roleId, roles.id))
+    .where(and(eq(users.id, userId), eq(roles.code, "dvs_staff")))
+    .limit(1);
+
+  if (!staff) {
+    throw notFound("Collaborateur DVS introuvable.");
+  }
+
+  await db
+    .update(users)
+    .set({ canReviewSchoolRegistrations: authorized, updatedAt: new Date() })
+    .where(eq(users.id, userId));
+
+  return { id: userId, canReviewSchoolRegistrations: authorized };
 }

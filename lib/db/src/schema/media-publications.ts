@@ -1,5 +1,6 @@
 import { boolean, index, integer, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
+import { users } from './auth';
 import { activities } from './workflow';
 import { establishments } from './establishments';
 import { mediaPublicationStatusEnum, mediaTypeEnum } from './enums';
@@ -29,7 +30,7 @@ export const mediaPublications = pgTable(
     incidentReported: boolean('incident_reported').notNull().default(false),
     incidentDescription: text('incident_description'),
     incidentReportedAt: timestamp('incident_reported_at', { withTimezone: true }),
-    createdBy: uuid('created_by'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -74,7 +75,7 @@ export const mediaPublicationStatusHistory = pgTable(
       .references(() => mediaPublications.id, { onDelete: 'cascade' }),
     previousStatus: mediaPublicationStatusEnum('previous_status'),
     newStatus: mediaPublicationStatusEnum('new_status').notNull(),
-    changedBy: uuid('changed_by'),
+    changedBy: uuid('changed_by').references(() => users.id, { onDelete: 'set null' }),
     reason: text('reason'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },

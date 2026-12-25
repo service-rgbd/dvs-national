@@ -1,5 +1,10 @@
 import { boolean, index, integer, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
+import { users } from './auth';
+import { drena } from './directorates';
+import { establishments } from './establishments';
+import { regions } from './geo';
+
 export const documents = pgTable(
   'documents',
   {
@@ -13,9 +18,11 @@ export const documents = pgTable(
     mimeType: varchar('mime_type', { length: 128 }).notNull(),
     sizeBytes: integer('size_bytes'),
     isPublic: boolean('is_public').notNull().default(false),
-    uploadedBy: uuid('uploaded_by'),
-    establishmentId: uuid('establishment_id'),
-    drenaId: uuid('drena_id'),
+    uploadedBy: uuid('uploaded_by').references(() => users.id, { onDelete: 'set null' }),
+    establishmentId: uuid('establishment_id').references(() => establishments.id, {
+      onDelete: 'set null',
+    }),
+    drenaId: uuid('drena_id').references(() => drena.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
@@ -36,11 +43,13 @@ export const reports = pgTable(
     type: varchar('type', { length: 64 }).notNull(),
     periodStart: timestamp('period_start', { withTimezone: true }),
     periodEnd: timestamp('period_end', { withTimezone: true }),
-    regionId: uuid('region_id'),
-    drenaId: uuid('drena_id'),
-    establishmentId: uuid('establishment_id'),
+    regionId: uuid('region_id').references(() => regions.id, { onDelete: 'set null' }),
+    drenaId: uuid('drena_id').references(() => drena.id, { onDelete: 'set null' }),
+    establishmentId: uuid('establishment_id').references(() => establishments.id, {
+      onDelete: 'set null',
+    }),
     documentId: uuid('document_id').references(() => documents.id, { onDelete: 'set null' }),
-    generatedBy: uuid('generated_by'),
+    generatedBy: uuid('generated_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

@@ -4,6 +4,7 @@ export * from './directorates';
 export * from './establishments';
 export * from './auth';
 export * from './workflow';
+export * from './activity-publications';
 export * from './comms';
 export * from './documents';
 export * from './media-publications';

@@ -5,6 +5,8 @@ import { appRoutes } from '@/content/routes';
 
 type AppPageProps = {
   title: string;
+  /** Icône PNG (fond transparent) à gauche du titre. */
+  titleIcon?: string;
   description?: string;
   children: ReactNode;
   action?: ReactNode;

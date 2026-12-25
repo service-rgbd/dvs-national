@@ -1,19 +1,17 @@
-import { ArrowRight } from 'lucide-react';
+import { PublicRubricMark } from '@/components/public/PublicRubricMark';
+import '@/styles/institutional-public.css';
 import { Link } from 'wouter';
 
-import { BreakingNewsTicker } from '@/components/portal/BreakingNewsTicker';
-import { EditorialArticleGrid } from '@/components/portal/EditorialArticleGrid';
-import { EditorialSectionTitle } from '@/components/portal/EditorialSectionTitle';
+import { PublicDocumentCards } from '@/components/portal/PublicDocumentCards';
 import { PublicPage } from '@/components/portal/PublicPage';
-import { PublicPageStrip } from '@/components/portal/PublicPageStrip';
-import { actualitesPageContent } from '@/content/actualites';
 import { newsSection } from '@/content/homepage';
 import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
+import { usesDiscoverPublicNavigation } from '@/config/agents-portal';
 
 export default function ActualitesPage() {
   const content = publicPageContent.actualites;
-  const page = actualitesPageContent;
+  const { latest } = newsSection;
 
   return (
     <PublicPage
@@ -26,57 +24,58 @@ export default function ActualitesPage() {
         { label: content.title },
       ]}
     >
-      <PublicPageStrip title={page.stripTitle} summary={page.stripSummary} />
+      <div className="actualites-newsroom pnigvs-editorial">
+        <header className="actualites-masthead">
+          <p className="actualites-masthead__eyebrow">Direction de la Vie Scolaire</p>
+          <h1 id="actualites-title" className="public-title-with-icon"><PublicRubricMark kind="news"/><span>{content.title}</span></h1>
+          <p className="actualites-masthead__lead">{content.description}</p>
+        </header>
 
-      <BreakingNewsTicker items={newsSection.items} />
-
-      <div className="actualites-layout">
-        <main className="actualites-main">
-          <section className="public-section editorial-news-section" aria-labelledby="actualites-grid-heading">
-            <div className="public-section-head editorial-section-heading">
-              <EditorialSectionTitle title="Fil d'actualités" id="actualites-grid-heading" />
-            </div>
-            <EditorialArticleGrid items={newsSection.items} testIdPrefix="actualite" />
-          </section>
-
-          <section className="actualites-info" aria-labelledby="actualites-info-heading">
-            <h2 id="actualites-info-heading" className="actualites-info-title">
-              Informations
-            </h2>
-            <div className="actualites-info-grid">
-              {page.infoBlocks.map((block) => (
-                <article className="actualites-info-block" key={block.title}>
-                  <h3>{block.title}</h3>
-                  <ul>
-                    {block.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </section>
-        </main>
-
-        <aside className="actualites-spots" aria-labelledby="actualites-spots-heading">
-          <h2 id="actualites-spots-heading" className="actualites-spots-title">
-            {page.spotsTitle}
-          </h2>
-          <ul className="actualites-spots-list">
-            {page.spots.map((spot) => (
-              <li key={spot.id}>
-                <Link href={spot.href} className="actualites-spot">
-                  <span className="actualites-spot-tag">{spot.tag}</span>
-                  <strong>{spot.title}</strong>
-                  <p>{spot.text}</p>
-                  <span className="actualites-spot-link">
-                    Accéder <ArrowRight size={14} aria-hidden="true" />
-                  </span>
+        <section className="actualites-grid-section" aria-labelledby="actualites-grid-heading">
+          <div className="actualites-block-head">
+            <h2 id="actualites-grid-heading">{newsSection.latestLabel}</h2>
+          </div>
+          <ul className="actualites-grid">
+            {latest.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="home-feed-card home-feed-card--media actualites-card">
+                  <img
+                    className="home-feed-card__cover"
+                    src={item.image.src}
+                    alt={item.image.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="home-feed-card__body">
+                    <p className="home-feed-meta">{item.kicker}</p>
+                    <h3>{item.title}</h3>
+                    <p>{item.legend}</p>
+                    <span className="news-read-more">Consulter <span aria-hidden="true">→</span></span>
+                  </div>
                 </Link>
               </li>
             ))}
           </ul>
-        </aside>
+        </section>
+
+        <section className="actualites-docs" aria-labelledby="actualites-docs-heading">
+          <div className="actualites-block-head">
+            <h2 id="actualites-docs-heading" className="public-title-with-icon"><PublicRubricMark kind="documents" size="small"/><span>{newsSection.recentDocsTitle}</span></h2>
+            {!usesDiscoverPublicNavigation() && (
+              <Link className="accent-link" href={publicRoutes.documents}>
+                Tous les documents publics
+              </Link>
+            )}
+          </div>
+          <div className="actualites-docs__panel">
+            <PublicDocumentCards
+              layout="compact"
+              pageSize={5}
+              testIdPrefix="actualite"
+              emptyMessage={newsSection.emptyMessage}
+            />
+          </div>
+        </section>
       </div>
     </PublicPage>
   );

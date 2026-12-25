@@ -6,20 +6,18 @@ import { appRoutes } from '@/content/routes';
 
 type ProfileMenuProps = {
   fullName: string;
+  roleLabel?: string;
+  email?: string;
   initials: string;
-  canOpenSettings: boolean;
-  settingsHref: string;
-  settingsActive: boolean;
   onLogout: () => void;
   logoutPending: boolean;
 };
 
 export function ProfileMenu({
   fullName,
+  roleLabel,
+  email,
   initials,
-  canOpenSettings,
-  settingsHref,
-  settingsActive,
   onLogout,
   logoutPending,
 }: ProfileMenuProps) {
@@ -53,8 +51,8 @@ export function ProfileMenu({
     <div className="dash-profile-menu" ref={rootRef}>
       <button
         type="button"
-        className={`dash-profile-btn${open ? ' is-open' : ''}`}
-        aria-label="Menu du compte"
+        className={`dash-account${open ? ' is-open' : ''}`}
+        aria-label={`Compte : ${fullName}`}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((current) => !current)}
@@ -62,43 +60,54 @@ export function ProfileMenu({
         <span className="dash-avatar" aria-hidden="true">
           {initials}
         </span>
+        <span className="dash-account-copy">
+          <strong>{fullName}</strong>
+          {roleLabel ? <em>{roleLabel}</em> : null}
+        </span>
       </button>
 
       {open ? (
         <div className="dash-profile-dropdown" role="menu" aria-label="Compte">
-          <p className="dash-profile-dropdown-name">{fullName}</p>
-          <Link
-            href={appRoutes.profile}
-            className="dash-profile-dropdown-item"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-          >
-            <User size={15} aria-hidden="true" />
-            Mon profil
-          </Link>
-          <Link
-            href={appRoutes.notifications}
-            className="dash-profile-dropdown-item"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-          >
-            <Bell size={15} aria-hidden="true" />
-            Notifications
-          </Link>
-          {canOpenSettings ? (
+          <div className="dash-profile-dropdown-head">
+            <p className="dash-profile-dropdown-name">{fullName}</p>
+            {roleLabel ? <p className="dash-profile-dropdown-role">{roleLabel}</p> : null}
+            {email ? <p className="dash-profile-dropdown-mail">{email}</p> : null}
+          </div>
+
+          <div className="dash-profile-dropdown-group">
+            <p className="dash-profile-dropdown-label">Compte</p>
             <Link
-              href={settingsHref}
-              className={`dash-profile-dropdown-item${settingsActive ? ' is-active' : ''}`}
+              href={appRoutes.profile}
+              className="dash-profile-dropdown-item"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+            >
+              <User size={15} aria-hidden="true" />
+              Mon profil
+            </Link>
+            <Link
+              href={`${appRoutes.profile}?tab=settings&section=account`}
+              className="dash-profile-dropdown-item"
               role="menuitem"
               onClick={() => setOpen(false)}
             >
               <Settings size={15} aria-hidden="true" />
-              Administration
+              Paramètres
             </Link>
-          ) : null}
+            <Link
+              href={appRoutes.notifications}
+              className="dash-profile-dropdown-item"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+            >
+              <Bell size={15} aria-hidden="true" />
+              Notifications
+            </Link>
+          </div>
+
           <button
             type="button"
-            className="dash-profile-dropdown-item"
+            className="dash-profile-dropdown-item dash-profile-dropdown-item--exit"
             role="menuitem"
             onClick={onLogout}
             disabled={logoutPending}

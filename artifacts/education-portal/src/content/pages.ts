@@ -38,7 +38,7 @@ export const publicPageContent = {
     description: 'Photos et vidéos de sorties scolaires validées et publiées sur le portail.',
     seoDescription: 'Galerie publique des sorties scolaires autorisées — PNIGVS.',
     intro:
-      'Retrouvez ici les médias de sorties publiés après validation des demandes d\'autorisation par la DREN et la DVS.',
+      'Découvrez en images les activités, événements et sorties organisés par le Ministère.',
   },
   documents: {
     title: 'Documents',
@@ -70,7 +70,7 @@ export const publicPageContent = {
     description: 'Consultation publique des activités scolaires autorisées sur le territoire national.',
     seoDescription: 'Activités scolaires validées — PNIGVS, Direction de la Vie Scolaire.',
     intro:
-      'Découvrez les sorties, voyages et événements scolaires dont les demandes d\'autorisation ont été validées par la DREN et la DVS.',
+      'Registre national des activités dont la demande d\'autorisation a été validée par la DVS — type, établissement, DREN et calendrier.',
   },
 } as const;
 

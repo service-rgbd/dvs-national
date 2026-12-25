@@ -10,7 +10,10 @@ import {
   requests,
 } from "@workspace/db";
 
-import { badRequest, forbidden, notFound } from "../lib/errors";
+import { writeAuditLog } from "../lib/audit";
+import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
+import { KIND_MIME, sniffFileKind, unsafeUploadReason } from "../lib/file-signature";
+import { decodeFileBuffer } from "../lib/file-storage";
 import { buildPublicObjectUrl } from "../lib/r2-storage";
 import {
   findMediaTransition,
@@ -26,7 +29,7 @@ import {
 } from "../lib/media-workflow";
 import type { AuthenticatedUser } from "./auth";
 import { getActivityById } from "./activities";
-import { getUserScope, isNationalRole, schoolHeadEstablishmentId, type UserScope } from "./user-scope";
+import { getUserScope, isNationalRole, scopeCondition, type UserScope } from "./user-scope";
 
 export type MediaFileSummary = {
   id: string;
@@ -102,7 +105,13 @@ function deriveSchoolLevel(cycle: string | null): SchoolLevel | null {
   return null;
 }
 
-function buildSchoolLevelCondition(level: "primaire" | "secondaire"): SQL {
+function buildSchoolLevelCondition(level: SchoolLevel): SQL {
+  if (level === "mixte") {
+    return and(
+      like(establishments.authorizedCycle, "%1%"),
+      like(establishments.authorizedCycle, "%2%"),
+    )!;
+  }
   return like(establishments.authorizedCycle, level === "primaire" ? "%1%" : "%2%");
 }
 
@@ -132,13 +141,13 @@ function buildMediaFileDownloadUrl(
 }
 
 function publicationScopeCondition(scope: UserScope): SQL | undefined {
-  const ownEstablishmentId = schoolHeadEstablishmentId(scope);
-  if (ownEstablishmentId) return eq(mediaPublications.establishmentId, ownEstablishmentId);
-  if (scope.establishmentId) return eq(mediaPublications.establishmentId, scope.establishmentId);
-  if (scope.drenaId) return eq(establishments.drenaId, scope.drenaId);
-  if (scope.regionId) return eq(establishments.regionId, scope.regionId);
-  if (isNationalRole(scope.roleCodes)) return undefined;
-  return eq(mediaPublications.id, "00000000-0000-0000-0000-000000000000");
+  return scopeCondition(scope, {
+    establishmentId: mediaPublications.establishmentId,
+    drenaId: establishments.drenaId,
+    ddenaId: establishments.ddenaId,
+    regionId: establishments.regionId,
+    denyColumn: mediaPublications.id,
+  });
 }
 
 function getAllowedActions(
@@ -210,18 +219,11 @@ function normalizeMimeType(fileName: string, mimeType: string): string {
   return fromExt[ext] ?? raw;
 }
 
-function decodeFileBuffer(fileContentBase64: string): Buffer {
-  const payload = fileContentBase64.includes(",")
-    ? fileContentBase64.slice(fileContentBase64.indexOf(",") + 1)
-    : fileContentBase64;
-  return Buffer.from(payload, "base64");
-}
-
 function validateFileInput(file: CreateMediaFileInput, buffer: Buffer) {
+  const allowed = file.mediaType === "photo" ? PHOTO_MIME_TYPES : VIDEO_MIME_TYPES;
+  const reason = unsafeUploadReason(buffer, file.fileName, file.mimeType, allowed);
+  if (reason) throw badRequest(reason);
   if (file.mediaType === "photo") {
-    if (!PHOTO_MIME_TYPES.has(file.mimeType)) {
-      throw badRequest(`Type photo non supporté : ${file.mimeType || "inconnu"}`);
-    }
     if (buffer.length > MAX_PHOTO_BYTES) {
       throw badRequest("Chaque photo ne doit pas dépasser 10 Mo.");
     }
@@ -413,7 +415,7 @@ export async function listPublicMediaPublications(input: {
   pageSize: number;
   mediaType?: "photo" | "video";
   activityType?: string;
-  schoolLevel?: "primaire" | "secondaire";
+  schoolLevel?: SchoolLevel;
   establishmentId?: string;
   search?: string;
 }) {
@@ -468,6 +470,11 @@ export async function listPublicMediaPublications(input: {
     .where(whereClause);
 
   let data = await Promise.all(rows.map((row) => mapSummary(row)));
+  data = data.map((item) => ({
+    ...item,
+    decisionReason: null,
+    incidentDescription: null,
+  }));
 
   if (input.mediaType) {
     data = data.filter((item) => item.coverMediaType === input.mediaType);
@@ -577,8 +584,6 @@ export async function createMediaPublication(
   if (!created) throw badRequest("Impossible de créer la publication.");
 
   for (const [index, file] of input.files.entries()) {
-    const mimeType = normalizeMimeType(file.fileName, file.mimeType);
-    const normalized = { ...file, mimeType };
     let buffer: Buffer;
     try {
       buffer = decodeFileBuffer(file.fileContentBase64);
@@ -588,7 +593,11 @@ export async function createMediaPublication(
     if (!buffer.length) {
       throw badRequest(`Le fichier « ${file.fileName} » est vide.`);
     }
+    const mimeType = normalizeMimeType(file.fileName, file.mimeType);
+    const normalized = { ...file, mimeType };
     validateFileInput(normalized, buffer);
+    const sniffed = sniffFileKind(buffer);
+    const storedMime = sniffed ? KIND_MIME[sniffed] : mimeType;
 
     const { saveBinaryFile } = await import("../lib/file-storage");
     let saved: { storageKey: string; sizeBytes: number };
@@ -605,7 +614,7 @@ export async function createMediaPublication(
       mediaType: file.mediaType,
       storageKey: saved.storageKey,
       fileName: file.fileName.trim(),
-      mimeType,
+      mimeType: storedMime,
       sizeBytes: saved.sizeBytes,
       caption: file.caption?.trim() || null,
       sortOrder: index,
@@ -663,20 +672,34 @@ export async function transitionMediaPublication(
   if (input.action === "approve") updatePayload.approvedAt = now;
   if (input.action === "publish") updatePayload.publishedAt = now;
 
-  const [updated] = await db
-    .update(mediaPublications)
-    .set(updatePayload)
-    .where(eq(mediaPublications.id, publicationId))
-    .returning();
+  await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(mediaPublications)
+      .set(updatePayload)
+      .where(and(eq(mediaPublications.id, publicationId), eq(mediaPublications.status, currentStatus)))
+      .returning();
 
-  if (!updated) throw badRequest("Transition impossible.");
+    if (!updated) throw conflict();
 
-  await db.insert(mediaPublicationStatusHistory).values({
-    publicationId,
-    previousStatus: currentStatus,
-    newStatus: rule.to,
-    changedBy: user.id,
-    reason: input.reason?.trim() || null,
+    await tx.insert(mediaPublicationStatusHistory).values({
+      publicationId,
+      previousStatus: currentStatus,
+      newStatus: rule.to,
+      changedBy: user.id,
+      reason: input.reason?.trim() || null,
+    });
+
+    await writeAuditLog(
+      {
+        userId: user.id,
+        action: `media.${input.action}`,
+        entityType: "media_publication",
+        entityId: publicationId,
+        previousValues: { status: currentStatus },
+        newValues: { status: rule.to, reason: input.reason?.trim() || null },
+      },
+      tx,
+    );
   });
 
   return getMediaPublicationById(user, publicationId);
@@ -716,25 +739,39 @@ export async function reportMediaPublicationIncident(
   }
 
   const now = new Date();
-  const [updated] = await db
-    .update(mediaPublications)
-    .set({
-      incidentReported: true,
-      incidentDescription: trimmed,
-      incidentReportedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(mediaPublications.id, publicationId))
-    .returning();
+  await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(mediaPublications)
+      .set({
+        incidentReported: true,
+        incidentDescription: trimmed,
+        incidentReportedAt: now,
+        updatedAt: now,
+      })
+      .where(and(eq(mediaPublications.id, publicationId), eq(mediaPublications.incidentReported, false)))
+      .returning();
 
-  if (!updated) throw badRequest("Impossible d'enregistrer l'incident.");
+    if (!updated) throw conflict("Un incident a déjà été signalé pour cette sortie.");
 
-  await db.insert(mediaPublicationStatusHistory).values({
-    publicationId,
-    previousStatus: currentStatus,
-    newStatus: currentStatus,
-    changedBy: user.id,
-    reason: `Incident signalé : ${trimmed.slice(0, 240)}`,
+    await tx.insert(mediaPublicationStatusHistory).values({
+      publicationId,
+      previousStatus: currentStatus,
+      newStatus: currentStatus,
+      changedBy: user.id,
+      reason: `Incident signalé : ${trimmed.slice(0, 240)}`,
+    });
+
+    await writeAuditLog(
+      {
+        userId: user.id,
+        action: "media.incident",
+        entityType: "media_publication",
+        entityId: publicationId,
+        previousValues: { incidentReported: false },
+        newValues: { incidentReported: true },
+      },
+      tx,
+    );
   });
 
   return getMediaPublicationById(user, publicationId);
@@ -811,6 +848,8 @@ export async function getPublicMediaPublicationById(publicationId: string) {
 
   return {
     ...summary,
+    decisionReason: null,
+    incidentDescription: null,
     fileCount: files.length,
     files,
     history: [],
@@ -835,12 +874,11 @@ export async function getMediaFileDownloadPayload(
 
   if (!row) throw notFound("Fichier introuvable.");
 
-  if (options?.publicOnly) {
-    if (row.publication.status !== "published") {
-      throw forbidden("Ce média n'est pas publié.");
-    }
+  if (row.publication.status === "published") {
+    // Un fichier publié est lisible publiquement, y compris pour un compte hors périmètre.
+  } else if (options?.publicOnly || !user) {
+    throw forbidden("Ce média n'est pas publié.");
   } else {
-    if (!user) throw forbidden("Authentification requise pour ce fichier.");
     const scope = await getUserScope(user);
     const publicationRow = await fetchPublicationRow(row.publication.id, scope);
     if (!publicationRow) throw forbidden("Accès refusé à ce fichier.");

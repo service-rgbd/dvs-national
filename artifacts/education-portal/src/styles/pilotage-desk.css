@@ -1,0 +1,1588 @@
+/**
+ * Pilotage — poste de travail administratif.
+ * Principes GOV.UK Layout (sans classes govuk-*) : mobile-first,
+ * une colonne, largeur max 1020px, grille ⅔ / ⅓ dès le desktop.
+ */
+
+.dash-shell.app-pro-shell .dash-main-inner:has(.pilot-page) {
+  max-width: 80rem;
+}
+
+.dash-shell.app-pro-shell .pilot-page,
+.dash-shell.app-pro-shell .pilot-page .app-pro-page-body,
+.dash-shell.app-pro-shell .pilot-page .dash-v2 {
+  width: 100%;
+  max-width: 80rem;
+  min-width: 0;
+}
+
+.dash-shell .pilot-page .dash-page-header--dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pnigvs-space-3);
+  align-items: start;
+}
+
+.dash-shell .pilot-page .dash-page-subtitle {
+  max-width: 75ch;
+}
+
+.dash-shell .pilot-page .dash-surface {
+  border: 1px solid var(--pnigvs-border);
+  border-radius: var(--pnigvs-radius-md);
+  min-width: 0;
+}
+
+.dash-shell .pilot-stack {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.dash-shell .pilot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  min-width: 0;
+}
+
+.dash-shell .pilot-col {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.dash-shell .pilot-col > * {
+  max-width: 100%;
+}
+
+.dash-shell .pilot-measure {
+  max-width: 75ch;
+}
+
+.dash-shell .pilot-desk {
+  --desk-bg: var(--pnigvs-paper);
+  --desk-line: var(--pnigvs-border);
+  --desk-radius: var(--pnigvs-radius-md);
+  display: grid;
+  gap: var(--pnigvs-space-4);
+  min-width: 0;
+}
+
+.dash-shell .pilot-desk .dash-surface {
+  border: 1px solid var(--desk-line);
+  border-radius: var(--desk-radius);
+  box-shadow: none;
+  min-width: 0;
+}
+
+.dash-shell .pilot-view {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.dash-shell .pilot-desk-aside {
+  display: grid;
+  gap: var(--pnigvs-space-4);
+  min-width: 0;
+}
+
+.dash-shell .pilot-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pnigvs-space-4);
+  align-items: start;
+  padding: var(--pnigvs-space-4);
+  background: var(--pnigvs-surface);
+  border: 1px solid var(--desk-line);
+  border-radius: var(--desk-radius);
+  min-width: 0;
+}
+
+.dash-shell .pilot-context-identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.dash-shell .pilot-context-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--pnigvs-primary-muted);
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell .pilot-context-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell .pilot-context h2,
+.dash-shell .pilot-priority h3,
+.dash-shell .pilot-directive-copy h3 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--pnigvs-ink);
+  overflow-wrap: break-word;
+}
+
+.dash-shell .pilot-context-meta,
+.dash-shell .pilot-priority p,
+.dash-shell .pilot-directive-copy p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-context-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dash-shell .pilot-context-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pnigvs-space-3);
+  margin: 0;
+}
+
+.dash-shell .pilot-context-facts div {
+  display: grid;
+  gap: 4px;
+}
+
+.dash-shell .pilot-context-facts dt {
+  font-size: 12px;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-context-facts dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--pnigvs-ink);
+}
+
+.dash-shell .pilot-desk-attention {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.dash-shell .pilot-priority {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: 24px;
+  background: var(--pnigvs-primary-dark);
+  color: var(--pnigvs-primary-foreground);
+  border-radius: var(--desk-radius);
+}
+
+.dash-shell .pilot-priority.is-clear {
+  background: var(--pnigvs-surface);
+  color: inherit;
+  border: 1px solid var(--desk-line);
+}
+
+.dash-shell .pilot-priority .pilot-context-kicker {
+  color: color-mix(in srgb, var(--pnigvs-primary-foreground) 72%, var(--pnigvs-primary));
+}
+
+.dash-shell .pilot-priority.is-clear .pilot-context-kicker {
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell .pilot-priority h3 {
+  color: inherit;
+  font-size: 24px;
+}
+
+.dash-shell .pilot-priority p {
+  color: color-mix(in srgb, var(--pnigvs-primary-foreground) 82%, var(--pnigvs-primary));
+}
+
+.dash-shell .pilot-priority.is-clear p {
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-priority-hint {
+  max-width: 42rem;
+}
+
+.dash-shell .pilot-priority-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pnigvs-surface);
+  color: var(--pnigvs-primary-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dash-shell .pilot-priority-cta:hover,
+.dash-shell .pilot-priority-cta:focus-visible {
+  background: var(--pnigvs-accent-light);
+  color: var(--pnigvs-accent-dark);
+}
+
+.dash-shell .pilot-directive {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 24px;
+}
+
+.dash-shell .pilot-directive .dash-chip-btn {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 8px;
+}
+
+.dash-shell .pilot-directive-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--pnigvs-primary-muted);
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell .pilot-directive-copy h3 {
+  font-size: 16px;
+}
+
+.dash-shell .pilot-alerts {
+  display: grid;
+  gap: 8px;
+}
+
+.dash-shell .pilot-alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1px solid var(--desk-line);
+  border-radius: 10px;
+  background: var(--pnigvs-surface);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dash-shell .pilot-alert span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dash-shell .pilot-alert strong {
+  font-size: 14px;
+}
+
+.dash-shell .pilot-alert span span,
+.dash-shell .pilot-alert time {
+  font-size: 13px;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-alert.is-urgent {
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-color: color-mix(in srgb, var(--pnigvs-error) 35%, var(--desk-line));
+  background: var(--pnigvs-error-bg);
+}
+
+.dash-shell .pilot-queue-surface,
+.dash-shell .pilot-circuit-surface,
+.dash-shell .pilot-territory,
+.dash-shell .pilot-info {
+  padding: var(--pnigvs-space-4);
+}
+
+.dash-shell .pilot-desk .pilot-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+
+.dash-shell .pilot-desk .pilot-section-head p,
+.dash-shell .pilot-panel .dash-form-head p {
+  max-width: 75ch;
+}
+
+.dash-shell .pilot-desk .pilot-section-head h2 {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.dash-shell .pilot-table-wrap {
+  overflow-x: auto;
+}
+
+.dash-shell .pilot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.dash-shell .pilot-table th,
+.dash-shell .pilot-table td {
+  padding: 12px 8px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--desk-line);
+}
+
+.dash-shell .pilot-table th {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--pnigvs-muted);
+  white-space: nowrap;
+}
+
+.dash-shell .pilot-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dash-shell .pilot-table-ref {
+  font-family: var(--pnigvs-font-mono);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.dash-shell .pilot-table-action {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--desk-line);
+  border-radius: 8px;
+  background: var(--pnigvs-surface);
+  color: var(--pnigvs-primary-dark);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dash-shell .pilot-table-action:hover {
+  border-color: var(--pnigvs-primary);
+  background: var(--pnigvs-primary-muted);
+}
+
+.dash-shell .pilot-circuit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dash-shell .pilot-circuit li {
+  position: relative;
+  min-width: 0;
+}
+
+.dash-shell .pilot-circuit-step {
+  display: grid;
+  gap: 8px;
+  min-height: 88px;
+  padding: 16px;
+  border: 1px solid var(--desk-line);
+  border-radius: 10px;
+  background: var(--desk-bg);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dash-shell .pilot-circuit li.is-current .pilot-circuit-step {
+  border-color: var(--pnigvs-primary);
+  background: var(--pnigvs-primary-muted);
+}
+
+.dash-shell .pilot-circuit-step:hover {
+  border-color: var(--pnigvs-primary);
+}
+
+.dash-shell .pilot-circuit-count {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-shell .pilot-circuit-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-desk-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.dash-shell .pilot-territory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dash-shell .pilot-territory-grid li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell .pilot-territory-grid strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--pnigvs-ink);
+}
+
+.dash-shell .pilot-territory-grid span {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-info-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.dash-shell .pilot-info-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--desk-line);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dash-shell .pilot-info-list li:last-child a {
+  border-bottom: 0;
+}
+
+.dash-shell .pilot-info-list a.is-unread strong {
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell .pilot-info-list time {
+  flex: none;
+  font-size: 13px;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-kpi-band.is-actions .pilot-kpi-strip {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dash-shell .pilot-kpi-cell {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dash-shell .pilot-kpi-cell:hover {
+  background: var(--pnigvs-primary-muted);
+}
+
+.dash-shell .pilot-kpi-cell--urgent .pilot-kpi-icon {
+  background: var(--pnigvs-error-bg);
+  color: var(--pnigvs-error);
+}
+
+@media (min-width: 40.0625em) {
+  .dash-shell .pilot-desk {
+    gap: 0;
+  }
+
+  .dash-shell .pilot-stack,
+  .dash-shell .pilot-view {
+    gap: 0;
+  }
+
+  .dash-shell .pilot-grid {
+    gap: 0;
+  }
+
+  .dash-shell .pilot-grid--halves,
+  .dash-shell .pilot-context-facts,
+  .dash-shell .pilot-circuit,
+  .dash-shell .pilot-kpi-band.is-actions .pilot-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-shell .pilot-context,
+  .dash-shell .pilot-queue-surface,
+  .dash-shell .pilot-circuit-surface,
+  .dash-shell .pilot-territory,
+  .dash-shell .pilot-info {
+    padding: 0.95rem 1.05rem;
+  }
+}
+
+@media (min-width: 48.0625em) {
+  .dash-shell .pilot-page .dash-page-header--dashboard {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .dash-shell .pilot-page .dash-page-header-action {
+    justify-self: end;
+  }
+
+  .dash-shell .pilot-grid--split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .dash-shell .pilot-grid--split .pilot-col + .pilot-col .erp-card {
+    border-left: 0;
+  }
+
+  .dash-shell .pilot-context {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--pnigvs-space-4);
+  }
+}
+
+@media (min-width: 64em) {
+  .dash-shell .pilot-territory-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Langage visuel type ERP scolaire, tokens PNIGVS ── */
+.dash-shell .pilot-page {
+  --erp-radius: 0.75rem;
+  --erp-shadow: 0 8px 24px rgba(16, 24, 40, 0.06);
+  --erp-line: #e6eaef;
+  --erp-head: var(--pnigvs-footer);
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-page-title--home {
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-page-subtitle {
+  max-width: 62ch;
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+}
+
+.dash-shell .pilot-page .dash-page-header--dashboard {
+  padding-bottom: 0;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-breadcrumb--compact {
+  margin-bottom: 0.15rem;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-page-header-action .dash-chip-btn {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--erp-head);
+  color: var(--pnigvs-primary-foreground);
+  box-shadow: none;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-page-header-action .dash-chip-btn:hover,
+.dash-shell.app-pro-shell .pilot-page .dash-page-header-action .dash-chip-btn:focus-visible {
+  background: var(--pnigvs-primary-dark);
+  color: var(--pnigvs-primary-foreground);
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-surface,
+.dash-shell .pilot-page .dash-surface,
+.dash-shell .pilot-desk .dash-surface {
+  border: 1px solid var(--erp-line);
+  border-radius: var(--erp-radius);
+  box-shadow: var(--erp-shadow);
+  background: var(--pnigvs-surface);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-grid {
+  gap: 0.65rem;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card {
+  min-height: 5.15rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--erp-line);
+  border-radius: var(--erp-radius);
+  box-shadow: var(--erp-shadow);
+  background: var(--pnigvs-surface);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.7rem;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card:nth-child(1) .gov-kpi-icon {
+  background: var(--pnigvs-info-bg);
+  color: var(--pnigvs-info);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card:nth-child(2) .gov-kpi-icon {
+  background: var(--pnigvs-error-bg);
+  color: var(--pnigvs-error);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card:nth-child(3) .gov-kpi-icon {
+  background: var(--pnigvs-accent-light);
+  color: var(--pnigvs-accent-dark);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card:nth-child(4) .gov-kpi-icon {
+  background: var(--pnigvs-primary-muted);
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card:nth-child(5) .gov-kpi-icon {
+  background: var(--pnigvs-accent-light);
+  color: var(--pnigvs-primary);
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.25rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.4rem;
+  margin: 0 0 -1px;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #4b5563;
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-tab:hover {
+  color: var(--pnigvs-ink);
+  background: transparent;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-tab.is-active {
+  color: var(--pnigvs-primary-dark);
+  background: transparent;
+  border-bottom-color: var(--pnigvs-primary);
+  font-weight: 650;
+}
+
+.dash-shell .pilot-page .erp-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.dash-shell .pilot-page .erp-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  background: var(--erp-head);
+  color: var(--pnigvs-primary-foreground);
+}
+
+.dash-shell .pilot-page .erp-card-head h2 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+.dash-shell .pilot-page .erp-card-head a,
+.dash-shell .pilot-page .erp-card-head .dash-chip-btn {
+  min-height: 1.85rem;
+  padding: 0 0.7rem;
+  border-color: color-mix(in srgb, var(--pnigvs-surface) 28%, transparent);
+  background: transparent;
+  color: var(--pnigvs-primary-foreground);
+}
+
+.dash-shell .pilot-page .erp-card-body {
+  padding: 0.8rem 0.95rem 0.9rem;
+}
+
+.dash-shell .pilot-page .erp-card-body .pilot-section-head,
+.dash-shell .pilot-page .erp-card-body .dash-form-head {
+  margin-bottom: 0.85rem;
+}
+
+.dash-shell .pilot-page .erp-profile {
+  padding: 1.15rem 1.2rem 1.2rem;
+}
+
+.dash-shell .pilot-page .pilot-context {
+  padding: 1.15rem 1.2rem 1.2rem;
+  background: var(--pnigvs-surface);
+  border: 1px solid var(--erp-line);
+  border-radius: var(--erp-radius);
+  box-shadow: var(--erp-shadow);
+}
+
+.dash-shell .pilot-page .pilot-context-mark {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--pnigvs-radius-pill);
+  background: var(--pnigvs-primary-muted);
+  color: var(--pnigvs-primary-dark);
+}
+
+.dash-shell .pilot-page .pilot-context-facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.dash-shell .pilot-page .pilot-context-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--erp-line);
+}
+
+.dash-shell .pilot-page .pilot-context-facts div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.dash-shell .pilot-page .pilot-context-facts dt {
+  font-size: 0.8125rem;
+}
+
+.dash-shell .pilot-page .pilot-context-facts dd {
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-table {
+  font-size: 0.8125rem;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-table th {
+  background: var(--erp-head);
+  color: var(--pnigvs-primary-foreground);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-table td,
+.dash-shell.app-pro-shell .pilot-page .gov-table th {
+  padding: 0.7rem 0.75rem;
+  border-bottom-color: var(--erp-line);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-table tbody tr:hover {
+  background: #f7f9fc;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-table-search {
+  border-radius: 0.5rem;
+  background: #f7f9fc;
+}
+
+.dash-shell .pilot-page .pilot-table-action {
+  min-height: 1.85rem;
+  border-radius: 0.45rem;
+  border-color: var(--erp-line);
+}
+
+.dash-shell .pilot-page .dash-status {
+  min-height: 1.45rem;
+  padding: 0 0.6rem;
+  border-radius: var(--pnigvs-radius-pill);
+  font-size: 0.6875rem;
+}
+
+.dash-shell .pilot-page .dash-status .dash-status-dot {
+  display: none;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-summary {
+  padding: 0;
+  border: 1px solid var(--erp-line);
+  border-radius: var(--erp-radius);
+  box-shadow: var(--erp-shadow);
+  background: var(--pnigvs-surface);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-summary h3 {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+}
+
+.dash-shell .pilot-page .erp-card-body .pilot-panel {
+  padding: 0;
+}
+
+.dash-shell .pilot-page .erp-card-body > .gov-kpi-hint,
+.dash-shell .pilot-page .erp-card-body > .pilot-measure {
+  margin: 0 0 0.85rem;
+}
+
+.dash-shell .pilot-page .pilot-school {
+  padding: 1.15rem 1.2rem;
+}
+
+.dash-shell .pilot-page .pilot-context-badge {
+  margin: 0.5rem 0 0;
+}
+
+.dash-shell.app-pro-shell .pilot-page .pilot-desk-aside .gov-process {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-process-step {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.6rem;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-process-step::before {
+  display: none;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-process-count {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 1.15rem;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-process-label,
+.dash-shell.app-pro-shell .pilot-page .gov-process-now {
+  grid-column: 1;
+}
+
+.dash-shell .pilot-page .erp-card-body .gov-table-wrap {
+  margin-inline: -1.15rem;
+  margin-bottom: -1.15rem;
+}
+
+.dash-shell .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 64em) {
+  .dash-shell.app-pro-shell .pilot-page .gov-kpi-card {
+    min-height: 4.25rem;
+    padding: 0.7rem 0.85rem;
+  }
+
+  .dash-shell.app-pro-shell .pilot-page .gov-kpi-grid {
+    gap: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dash-shell .pilot-page .pilot-context {
+    padding: 0.7rem 0.9rem;
+    gap: 0.85rem;
+  }
+
+  .dash-shell .pilot-page .pilot-context-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .dash-shell .pilot-page .pilot-context h2 {
+    margin-top: 0;
+    font-size: 1.05rem;
+  }
+
+  .dash-shell .pilot-page .pilot-context-kicker {
+    display: none;
+  }
+
+  .dash-shell .pilot-page .pilot-context-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 0.85rem;
+  }
+
+  .dash-shell .pilot-page .pilot-context-facts div {
+    display: grid;
+    padding: 0;
+    border: 0;
+  }
+
+  .dash-shell .pilot-page .gov-alert-stack {
+    gap: 0.5rem;
+  }
+}
+
+.dash-shell .pilot-desk--board {
+  gap: 0;
+}
+
+.dash-shell .pilot-workboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--erp-line);
+  border-top: 0;
+  background: var(--pnigvs-surface);
+}
+
+.dash-shell .pilot-today h2,
+.dash-shell .pilot-side h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dash-shell .pilot-today-kicker {
+  margin: 0.45rem 0 0.6rem;
+  color: var(--pnigvs-error);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.dash-shell .pilot-today-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 0.65rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--pnigvs-error) 22%, #e5e7eb);
+  border-left: 4px solid var(--pnigvs-error);
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--pnigvs-error-bg) 70%, #fff);
+}
+
+.dash-shell .pilot-today-card strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.dash-shell .pilot-today-card p,
+.dash-shell .pilot-today-empty {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-today-empty {
+  margin-top: 0.65rem;
+}
+
+.dash-shell .pilot-today-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+}
+
+.dash-shell .pilot-today-list li + li {
+  border-top: 1px solid #eef1f4;
+}
+
+.dash-shell .pilot-today-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dash-shell .pilot-today-list strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--pnigvs-ink);
+}
+
+.dash-shell .pilot-today-list em {
+  display: block;
+  margin-top: 0.15rem;
+  font-style: normal;
+  font-size: 0.8125rem;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-today-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--pnigvs-primary);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dash-shell .pilot-side-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dash-shell .pilot-side-head a,
+.dash-shell .pilot-side-head span {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--pnigvs-primary);
+  text-decoration: none;
+}
+
+.dash-shell .pilot-side-list {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+}
+
+.dash-shell .pilot-side-list li + li {
+  border-top: 1px solid #eef1f4;
+}
+
+.dash-shell .pilot-side-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dash-shell .pilot-side-list strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.dash-shell .pilot-side-list time {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: #8a97a8;
+}
+
+.dash-shell .pilot-side-go {
+  flex: none;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.dash-shell .pilot-circuit-mini {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eef1f4;
+}
+
+.dash-shell .pilot-circuit-mini h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dash-shell .pilot-circuit-mini ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-shell .pilot-circuit-mini a {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.55rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dash-shell .pilot-circuit-mini li.is-current a {
+  border-color: var(--pnigvs-primary);
+  background: var(--pnigvs-primary-muted);
+}
+
+.dash-shell .pilot-circuit-mini strong {
+  font-size: 1.05rem;
+}
+
+.dash-shell .pilot-circuit-mini span {
+  font-size: 0.75rem;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-hint,
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-trend {
+  display: none;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card {
+  min-height: 4.5rem;
+}
+
+@media (min-width: 48.0625em) {
+  .dash-shell .pilot-workboard {
+    grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 0.85fr);
+    align-items: stretch;
+  }
+}
+
+/* Vue web : sections collées, coins carrés, chiffres denses */
+.dash-shell .app-pro-page.pilot-page {
+  gap: 0.4rem;
+}
+
+.dash-shell .pilot-page {
+  --erp-radius: 0;
+  --erp-shadow: none;
+}
+
+.dash-shell.app-pro-shell .dash-main:has(.pilot-page) {
+  padding-top: 0.85rem;
+  padding-bottom: 1.25rem;
+}
+
+.dash-shell .pilot-page .dash-v2 {
+  gap: 0;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-page-header--dashboard {
+  padding: 0 0 0.4rem;
+  align-items: center;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-page-subtitle {
+  margin-top: 0.1rem;
+  max-width: none;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-grid {
+  gap: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--erp-line);
+  background: var(--pnigvs-surface);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card,
+.dash-shell.app-pro-shell .pilot-page a.gov-kpi-card {
+  min-height: 4.15rem;
+  padding: 0.65rem 0.8rem;
+  border: 0;
+  border-right: 1px solid var(--erp-line);
+  border-bottom: 1px solid var(--erp-line);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--pnigvs-surface);
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-card:nth-child(2n) {
+  border-right: 0;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-icon {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+
+.dash-shell.app-pro-shell .pilot-page .gov-kpi-value {
+  margin: 0.15rem 0 0;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-tabs {
+  margin: 0;
+  padding: 0 0.35rem;
+  background: var(--pnigvs-surface);
+  border: 1px solid var(--erp-line);
+  border-top: 0;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-tab {
+  min-height: 2.2rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.dash-shell.app-pro-shell .pilot-page .dash-surface,
+.dash-shell .pilot-page .dash-surface,
+.dash-shell .pilot-desk .dash-surface {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dash-shell .pilot-page .erp-card {
+  border-top: 0;
+}
+
+.dash-shell .pilot-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.35rem;
+  margin: 0;
+  padding: 0 0.85rem;
+  background: var(--erp-head);
+  color: var(--pnigvs-primary-foreground);
+}
+
+.dash-shell .pilot-pane-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+.dash-shell .pilot-pane-head a,
+.dash-shell .pilot-pane-head span {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.88;
+}
+
+.dash-shell .pilot-pane-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  background: color-mix(in srgb, #fff 16%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dash-shell .pilot-today,
+.dash-shell .pilot-facts,
+.dash-shell .pilot-feed {
+  min-width: 0;
+}
+
+.dash-shell .pilot-today-card {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--pnigvs-error) 22%, var(--erp-line));
+  border-left: 3px solid var(--pnigvs-error);
+  border-radius: 0;
+}
+
+.dash-shell .pilot-today-empty {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+}
+
+.dash-shell .pilot-today-list {
+  margin: 0;
+}
+
+.dash-shell .pilot-today-list li + li {
+  border-top: 1px solid var(--erp-line);
+}
+
+.dash-shell .pilot-today-list button {
+  padding: 0.55rem 0.85rem;
+}
+
+.dash-shell .pilot-today-foot {
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  border-top: 1px solid var(--erp-line);
+  background: color-mix(in srgb, var(--pnigvs-surface) 88%, var(--pnigvs-primary-muted));
+}
+
+.dash-shell .pilot-side {
+  display: grid;
+  align-content: start;
+}
+
+.dash-shell .pilot-facts {
+  border-bottom: 1px solid var(--erp-line);
+}
+
+.dash-shell .pilot-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0;
+  margin: 0;
+  border-bottom: 1px solid var(--erp-line);
+}
+
+.dash-shell .pilot-fact-grid div {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border-right: 1px solid var(--erp-line);
+}
+
+.dash-shell .pilot-fact-grid div:last-child {
+  border-right: 0;
+}
+
+.dash-shell .pilot-fact-grid dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-fact-grid dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--pnigvs-ink);
+}
+
+.dash-shell .pilot-circuit-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-shell .pilot-circuit-strip a {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0.55rem;
+  border-right: 1px solid var(--erp-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.dash-shell .pilot-circuit-strip li:last-child a {
+  border-right: 0;
+}
+
+.dash-shell .pilot-circuit-strip li.is-current a {
+  background: var(--pnigvs-primary-muted);
+}
+
+.dash-shell .pilot-circuit-strip strong {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-shell .pilot-circuit-strip span {
+  font-size: 0.6875rem;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-type-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--erp-line);
+}
+
+.dash-shell .pilot-type-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8125rem;
+  border-top: 1px solid #eef1f4;
+}
+
+.dash-shell .pilot-type-list li:first-child {
+  border-top: 0;
+}
+
+.dash-shell .pilot-type-list strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-shell .pilot-type-list em {
+  font-style: normal;
+  font-weight: 550;
+  color: var(--pnigvs-muted);
+}
+
+.dash-shell .pilot-feed .pilot-side-list {
+  margin: 0;
+}
+
+.dash-shell .pilot-feed .pilot-side-list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.85rem;
+}
+
+.dash-shell .pilot-feed .pilot-side-list strong {
+  font-size: 0.8125rem;
+}
+
+.dash-shell .pilot-feed .pilot-side-list time {
+  margin: 0;
+  flex: none;
+  font-size: 0.75rem;
+}
+
+@media (min-width: 48.0625em) {
+  .dash-shell .pilot-side {
+    border-left: 1px solid var(--erp-line);
+  }
+
+  .dash-shell.app-pro-shell .pilot-page .gov-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dash-shell.app-pro-shell .pilot-page .gov-kpi-card,
+  .dash-shell.app-pro-shell .pilot-page a.gov-kpi-card {
+    border-bottom: 0;
+  }
+
+  .dash-shell.app-pro-shell .pilot-page .gov-kpi-card:nth-child(2n) {
+    border-right: 1px solid var(--erp-line);
+  }
+
+  .dash-shell.app-pro-shell .pilot-page .gov-kpi-card:nth-child(4n) {
+    border-right: 0;
+  }
+}
+
+@media (max-width: 48em) {
+  .dash-shell .pilot-circuit-strip,
+  .dash-shell .pilot-fact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-shell .pilot-circuit-strip li:nth-child(2n) a,
+  .dash-shell .pilot-fact-grid div:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .dash-shell .pilot-circuit-strip li:nth-child(-n + 2) a {
+    border-bottom: 1px solid var(--erp-line);
+  }
+}

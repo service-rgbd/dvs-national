@@ -7,6 +7,40 @@ export type ChartBreakdownItem = {
 /** Données territoriales — brancher sur l'API régions/DRENA lorsque disponible. */
 export type TerritorialBreakdownItem = ChartBreakdownItem;
 
+export function buildMonthlyRequestSeries(
+  requests: { createdAt: string; submittedAt?: string | null; decidedAt?: string | null }[],
+  months = 6,
+) {
+  const now = new Date();
+  const rows = Array.from({ length: months }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - (months - 1 - index), 1);
+    return {
+      key: `${date.getFullYear()}-${date.getMonth()}`,
+      label: date.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''),
+      soumis: 0,
+      tranchés: 0,
+    };
+  });
+  const index = new Map(rows.map((row) => [row.key, row]));
+
+  for (const request of requests) {
+    const submitted = new Date(request.submittedAt ?? request.createdAt);
+    if (!Number.isNaN(submitted.getTime())) {
+      const row = index.get(`${submitted.getFullYear()}-${submitted.getMonth()}`);
+      if (row) row.soumis += 1;
+    }
+    if (request.decidedAt) {
+      const decided = new Date(request.decidedAt);
+      if (!Number.isNaN(decided.getTime())) {
+        const row = index.get(`${decided.getFullYear()}-${decided.getMonth()}`);
+        if (row) row.tranchés += 1;
+      }
+    }
+  }
+
+  return rows;
+}
+
 export function buildWeeklySeries(total: number, labels: string[]) {
   if (total <= 0) {
     return labels.map((label) => ({ label, value: 0 }));

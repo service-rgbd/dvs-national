@@ -20,5 +20,8 @@ export interface CreateAdminUserBody {
      */
   password: string;
   roleCode: SchoolHeadRoleCode;
-  establishmentId: string;
+  /** Requis pour un directeur ou fondateur. Ignoré pour un responsable DREN. */
+  establishmentId?: string | null;
+  /** Requis pour un responsable DREN. Une seule DREN par compte (user_roles.drena_id). */
+  drenaId?: string | null;
 }

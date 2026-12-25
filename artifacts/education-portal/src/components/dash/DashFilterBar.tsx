@@ -20,6 +20,7 @@ type DashFilterBarProps = {
   searchPlaceholder?: string;
   onSearchChange?: (value: string) => void;
   actions?: ReactNode;
+  showLabels?: boolean;
 };
 
 export function DashFilterBar({
@@ -28,15 +29,16 @@ export function DashFilterBar({
   searchPlaceholder = 'Rechercher…',
   onSearchChange,
   actions,
+  showLabels = false,
 }: DashFilterBarProps) {
   const hasSearch = typeof search === 'string' && onSearchChange;
 
   return (
-    <div className="dash-toolbar">
+    <div className={`dash-toolbar${showLabels ? ' dash-toolbar--labeled' : ''}`}>
       <div className="dash-toolbar-filters">
         {filters.map((filter) => (
           <label key={filter.id} className="dash-filter">
-            <span className="sr-only">{filter.label}</span>
+            <span className={showLabels ? 'dash-filter-label' : 'sr-only'}>{filter.label}</span>
             <select
               value={filter.value}
               onChange={(event: ChangeEvent<HTMLSelectElement>) => filter.onChange(event.target.value)}

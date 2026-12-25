@@ -8,8 +8,17 @@
 
 export interface CreateActivityBody {
   establishmentId?: string;
+  /**
+     * Une rubrique, ou plusieurs si l'établissement le souhaite.
+     * @minItems 1
+     * @maxItems 8
+     * @items.maxLength 120
+     */
   rubrics?: string[];
-  /** @maxLength 512 */
+  /**
+     * Rubriques sérialisées — ignoré si rubrics est fourni.
+     * @maxLength 512
+     */
   type?: string;
   /** @maxLength 500 */
   title: string;

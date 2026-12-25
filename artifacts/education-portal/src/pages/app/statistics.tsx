@@ -1,10 +1,12 @@
 import { FormEvent, useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { BarChart3, CalendarDays, Download, Loader2 } from 'lucide-react';
+import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { AppPage } from '@/components/app/AppPage';
-import { PilotageKpiBand } from '@/components/app/dashboard/PilotageKpiBand';
+import { portalIcons } from '@/config/portal-icons';
 import { StatisticsCharts } from '@/components/app/StatisticsCharts';
+import { appRoutes } from '@/content/routes';
 import { AppProEmpty } from '@/components/app/pro/AppProEmpty';
 import { AppProLoading } from '@/components/app/pro/AppProLoading';
 import { AppProPageShell } from '@/components/app/pro/AppProPageShell';
@@ -22,6 +24,38 @@ import {
 function formatReportDate(value: string | null | undefined): string {
   if (!value) return '—';
   return new Date(value).toLocaleDateString('fr-FR');
+}
+
+function KpiCard({
+  artwork,
+  value,
+  title,
+  hint,
+  href,
+  link,
+}: {
+  artwork: string;
+  value: number;
+  title: string;
+  hint: string;
+  href: string;
+  link: string;
+}) {
+  return (
+    <Link href={href} className="stats-board-kpi">
+      <div className="stats-board-kpi-top">
+        <span className="stats-board-kpi-art">
+          <img src={artwork} alt="" width={56} height={56} />
+          <b>{value.toLocaleString('fr-FR')}</b>
+        </span>
+        <span>
+          <strong>{title}</strong>
+          <em>{hint}</em>
+        </span>
+      </div>
+      <span className="stats-board-kpi-go">{link} →</span>
+    </Link>
+  );
 }
 
 export default function AppStatisticsPage() {
@@ -54,19 +88,44 @@ export default function AppStatisticsPage() {
   }
 
   const reports = reportsData?.data ?? [];
-  const periodLabel = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(new Date());
+  const exportCount = reportsData?.pagination.total ?? reports.length;
+  const periodDate = new Date();
+  const rawPeriod = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(periodDate);
+  const periodLabel = rawPeriod.charAt(0).toUpperCase() + rawPeriod.slice(1);
+  const rawMonth = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(periodDate);
+  const monthLabel = rawMonth.charAt(0).toUpperCase() + rawMonth.slice(1);
 
   return (
     <AppPage
       title="Statistiques"
-      description="Indicateurs et exports de pilotage — périmètre DVS / DREN."
-      action={
-        <div className="dash-period-picker" aria-label="Période affichée">
-          <span>Période</span>
-          <strong>{periodLabel}</strong>
-        </div>
-      }
+      hideHeading
+      className="ref-page ref-page--statistics stats-board-page"
     >
+      <header className="stats-board-top">
+        <div>
+          <nav className="stats-board-crumbs" aria-label="Fil d'Ariane">
+            <Link href={appRoutes.app}>Accueil</Link>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">Statistiques</span>
+          </nav>
+          <div className="stats-board-title">
+            <span className="stats-board-mark" aria-hidden="true">
+              <BarChart3 size={22} strokeWidth={1.75} />
+            </span>
+            <div>
+              <h1>Statistiques</h1>
+              <p>Participation des écoles et exports de pilotage — périmètre national DVS.</p>
+            </div>
+          </div>
+        </div>
+        <div className="stats-board-period" aria-label="Période affichée">
+          <CalendarDays size={16} aria-hidden="true" />
+          <span>
+            <small>Période</small>
+            <strong>{periodLabel}</strong>
+          </span>
+        </div>
+      </header>
       <AppProPageShell>
         {isLoading ? <AppProLoading label="Chargement des statistiques…" /> : null}
 
@@ -84,42 +143,45 @@ export default function AppStatisticsPage() {
 
         {data && !isLoading ? (
           <>
-            <PilotageKpiBand
-              items={[
-                {
-                  id: 'buildings',
-                  icon: 'buildings',
-                  label: 'Établissements',
-                  value: data.kpis.establishments,
-                  hint: 'Référentiel du périmètre',
-                },
-                {
-                  id: 'activities',
-                  icon: 'activities',
-                  label: 'Activités',
-                  value: data.kpis.activities,
-                  hint: 'Sorties et événements',
-                },
-                {
-                  id: 'inbox',
-                  icon: 'inbox',
-                  label: 'En attente',
-                  value: data.kpis.requestsPending,
-                  hint: 'Dossiers soumis, non encore instruits',
-                },
-                {
-                  id: 'review',
-                  icon: 'review',
-                  label: 'En analyse',
-                  value: data.kpis.requestsUnderReview,
-                  hint: 'Instruction DREN ou DVS',
-                },
-              ]}
-            />
+            <section className="stats-board-kpis" aria-label="Indicateurs">
+              <KpiCard
+                artwork={portalIcons.establishment}
+                value={data.kpis.establishments}
+                title="Établissements"
+                hint="Référentiel de votre périmètre"
+                href={appRoutes.establishments}
+                link="Voir le détail"
+              />
+              <KpiCard
+                artwork={portalIcons.statistics}
+                value={exportCount}
+                title="Exports"
+                hint="Cette période"
+                href={`${appRoutes.documents}?section=rapport`}
+                link="Voir les exports"
+              />
+              <KpiCard
+                artwork={portalIcons.messaging}
+                value={data.kpis.requestsPending}
+                title="En attente"
+                hint="À traiter"
+                href={`${appRoutes.requests}?vue=open`}
+                link="Voir la liste"
+              />
+              <KpiCard
+                artwork={portalIcons.drenAnalysis}
+                value={data.kpis.requestsUnderReview}
+                title="En analyse"
+                hint="Traitement en cours"
+                href={appRoutes.requests}
+                link="Voir le détail"
+              />
+            </section>
 
             <StatisticsCharts
               requestsByStatus={data.requestsByStatus}
               activitiesByType={data.activitiesByType}
+              periodLabel={monthLabel}
             />
           </>
         ) : null}
@@ -127,7 +189,7 @@ export default function AppStatisticsPage() {
         <div className="stats-reports">
           <DashSurface>
             <section className="stats-panel" aria-labelledby="reports-generate-heading">
-              <header className="stats-panel-head">
+              <header className="stats-report-head">
                 <h2 id="reports-generate-heading">Générer un rapport</h2>
                 <p>Export JSON des indicateurs, déposé dans les fichiers scolaires.</p>
               </header>
@@ -165,7 +227,7 @@ export default function AppStatisticsPage() {
 
           <DashSurface>
             <section className="stats-panel" aria-labelledby="reports-heading">
-              <header className="stats-panel-head">
+              <header className="stats-report-head">
                 <h2 id="reports-heading">Rapports générés</h2>
                 <p>{reports.length.toLocaleString('fr-FR')} export{reports.length > 1 ? 's' : ''} récent{reports.length > 1 ? 's' : ''}.</p>
               </header>

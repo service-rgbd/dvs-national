@@ -1,11 +1,14 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BarChart3,
+  BookOpen,
   Building2,
   CalendarDays,
-  ClipboardCheck,
+  Camera,
   FileText,
 } from 'lucide-react';
+
+import { institution } from '@/config/institution';
 
 import { publicRoutes } from './routes';
 
@@ -24,17 +27,12 @@ export type ServiceItem = {
   href: string;
 };
 
-export type SeasonalCard = {
-  title: string;
-  text: string;
-  image?: string;
-  href: string;
-};
-
 export type ExperienceItem = {
   title: string;
   text: string;
   href: string;
+  action: string;
+  image?: { src: string; alt: string };
 };
 
 export type OutingPhoto = {
@@ -44,157 +42,172 @@ export type OutingPhoto = {
 
 export const heroContent = {
   eyebrow: 'PNIGVS',
-  title: 'Piloter la vie scolaire à l\'échelle nationale',
+  title: 'Sorties scolaires et établissements',
   description:
-    'Projet de digitalisation et de modernisation des activités de la Direction de la Vie Scolaire sur l\'ensemble du territoire national.',
-  ctaLabel: 'Découvrir les services de la vie scolaire',
-  ctaHref: publicRoutes.services,
-  visualCaption: 'DIGITALISER · COORDONNER · SUIVRE',
-  visualAlt: 'Illustration éditoriale autour de la gestion numérique de la vie scolaire en Côte d\'Ivoire',
+    'Portail public de la Direction de la Vie Scolaire. Consultez les sorties déjà publiées, l\'annuaire des établissements et le programme Voyage Découverte, au service de la culture de la paix.',
+  ctaLabel: 'Voir les sorties publiées',
+  ctaHref: publicRoutes.galerieSorties,
+  visualCaption: 'SORTIES · ÉTABLISSEMENTS · PAIX',
+  visualAlt: 'Illustration éditoriale du portail public de la vie scolaire en Côte d\'Ivoire',
+  figureImage: {
+    src: '/home/hero-students.png',
+    alt: 'Élèves en travail collaboratif autour d\'une table en classe',
+    width: 1024,
+    height: 682,
+    testId: 'img-hero-students',
+  },
 } as const;
 
 export const newsSection = {
   title: 'À la une',
+  description: 'Les dernières nouvelles de l\'Éducation nationale et de la vie scolaire.',
   viewAllLabel: 'Toutes les actualités',
   viewAllHref: publicRoutes.actualites,
-  items: [
+  emptyMessage: 'Aucun document public publié pour le moment.',
+  recentDocsTitle: 'Derniers documents publiés',
+  latestLabel: 'Dernières nouvelles',
+  lead: {
+    kicker: 'À la une',
+    title: 'L\'Éducation nationale, tutelle de la vie scolaire',
+    legend: `${institution.ministry.fullName}. Politique éducative et alphabétisation sur tout le territoire. Devise : ${institution.motto}.`,
+    href: publicRoutes.ministere,
+    image: {
+      src: '/home/a-la-une-remise-kits.jpg',
+      alt: 'Remise de kits scolaires à des élèves lors d\'une cérémonie officielle.',
+    },
+  },
+  latest: [
     {
-      title: 'Mise en service progressive du PNIGVS',
-      text: 'La Direction de la Vie Scolaire déploie la plateforme numérique pour digitaliser les activités administratives, éducatives et communicationnelles.',
-      tag: 'Projet',
-      image: 'flag',
-      href: publicRoutes.services,
-      date: '2025-06-12',
+      kicker: 'Vie scolaire',
+      title: 'La Direction de la Vie Scolaire, au Plateau',
+      legend: `${institution.contact.dvs.address}, ${institution.contact.dvs.poBox}. Directeur : ${institution.contact.dvs.director}.`,
+      href: publicRoutes.contact,
+      image: {
+        src: '/home/programme-national.jpg',
+        alt: 'Élèves et personnels lors d\'une activité de vie scolaire.',
+      },
     },
     {
-      title: 'Centralisation des données des établissements',
-      text: 'Le référentiel national des établissements scolaires primaires et secondaires alimente l\'annuaire et les statistiques de la vie scolaire.',
-      tag: 'Référentiel',
-      image: 'portrait',
+      kicker: 'Programme',
+      title: 'Voyage Découverte dans les établissements',
+      legend: 'Sorties pédagogiques, visites et rencontres, publiées après validation de la Direction de la Vie Scolaire.',
+      href: publicRoutes.galerieSorties,
+      image: {
+        src: '/home/voyage-decouverte.jpg',
+        alt: 'Élèves en sortie pédagogique.',
+      },
+    },
+    {
+      kicker: 'Éducation',
+      title: 'La culture de la paix à l\'école',
+      legend: 'Vivre-ensemble, découverte du pays et respect mutuel dans les activités des établissements.',
+      href: publicRoutes.activites,
+      image: {
+        src: '/home/culture-de-la-paix.jpg',
+        alt: 'Élèves réunis pour une activité de culture de la paix.',
+      },
+    },
+    {
+      kicker: 'Établissements',
+      title: 'L\'annuaire national est consultable',
+      legend: 'Code, commune et direction régionale de rattachement pour chaque établissement.',
       href: publicRoutes.etablissements,
-      date: '2025-07-03',
+      image: {
+        src: '/home/a-la-une-rapport.jpg',
+        alt: 'Moment de vie scolaire dans un établissement de Côte d\'Ivoire.',
+      },
     },
-    {
-      title: 'Workflow de demande d\'autorisation',
-      text: 'Les établissements soumettent leurs demandes à la DREN pour analyse, puis à la DVS pour validation ou rejet, avec notification automatique.',
-      tag: 'Procédure',
-      href: publicRoutes.vieScolaire,
-      date: '2025-07-18',
-    },
-    {
-      title: 'Suivi statistique national des activités',
-      text: 'Tableaux de bord, rapports mensuels et annuels pour le pilotage des activités scolaires sur l\'ensemble du territoire.',
-      tag: 'Statistiques',
-      href: publicRoutes.statistiques,
-      date: '2025-08-01',
-    },
-  ] satisfies NewsItem[],
-};
+  ],
+} as const;
+
+/** Bandeau défilant au-dessus du bloc « À la une » (accueil public). */
+export const editorialMessageTicker = {
+  label: 'Message',
+  text: 'Chers partenaires de l’école, la transparence n’est pas un slogan : c’est une méthode. Sur PNIGVS, chaque document publié traduit un travail collectif — établissements, DRENA et Direction centrale — au bénéfice des élèves. Établissement par établissement, territoire par territoire, pour une vie scolaire lisible, équitable et performante.',
+} as const;
 
 export const servicesSection = {
   title: 'La vie scolaire et vous',
-  description: 'Services numériques de la Direction de la Vie Scolaire pour les DREN, les établissements et les partenaires institutionnels.',
+  description:
+    'Accès directs aux informations publiques : sorties, établissements, activités, documents et indicateurs du référentiel.',
   items: [
-    { title: 'Activités scolaires', icon: CalendarDays, href: publicRoutes.vieScolaire },
-    { title: 'Demandes d\'autorisation', icon: ClipboardCheck, href: publicRoutes.services },
+    { title: 'Sorties publiées', icon: Camera, href: publicRoutes.galerieSorties },
     { title: 'Annuaire des établissements', icon: Building2, href: publicRoutes.etablissements },
-    { title: 'Calendrier national', icon: CalendarDays, href: publicRoutes.vieScolaire },
-    { title: 'Documents et archives', icon: FileText, href: publicRoutes.documents },
-    { title: 'Statistiques et rapports', icon: BarChart3, href: publicRoutes.statistiques },
+    { title: 'Activités publiées', icon: CalendarDays, href: publicRoutes.activites },
+    { title: 'Documents publics', icon: FileText, href: publicRoutes.documents },
+    { title: 'Indicateurs du référentiel', icon: BarChart3, href: publicRoutes.statistiques },
+    { title: 'Programme Voyage Découverte', icon: BookOpen, href: `${publicRoutes.home}#voyage-decouverte` },
   ] satisfies ServiceItem[],
 };
 
 export const establishmentsSection = {
   id: 'etablissements',
   title: 'Annuaire des établissements',
-  description:
-    'Consultez la fiche de chaque établissement : identification, périmètre géographique et sorties publiées (photos, vidéos).',
   viewAllLabel: 'Voir l\'annuaire complet',
   viewAllHref: publicRoutes.etablissements,
   previewCount: 3,
 };
 
-export const seasonalSection = {
-  id: 'rentree',
-  title: 'Calendrier et rentrée scolaire',
-  viewAllLabel: 'Voir le calendrier complet',
-  viewAllHref: publicRoutes.vieScolaire,
-  items: [
-    {
-      title: 'Calendrier national des activités',
-      text: 'Programmation des événements, campagnes éducatives et périodes clés de l\'année scolaire.',
-      image: 'playground',
-      href: publicRoutes.vieScolaire,
-    },
-    {
-      title: 'Dates de la rentrée 2025-2026',
-      text: 'Reprise des cours, vacances scolaires et périodes d\'évaluation sur le territoire national.',
-      image: 'child',
-      href: publicRoutes.vieScolaire,
-    },
-    {
-      title: 'Soumettre une demande d\'activité',
-      text: 'Les établissements initient une demande d\'autorisation pour sorties, compétitions ou événements.',
-      href: publicRoutes.services,
-    },
-    {
-      title: 'Consulter l\'annuaire des établissements',
-      text: 'Recherche par nom, code, région, DRENA, localité et cycle d\'enseignement.',
-      href: publicRoutes.etablissements,
-    },
-  ] satisfies SeasonalCard[],
-};
+export const programmeSection = {
+  id: 'activites-publiees',
+  title: 'Activités publiées',
+  description:
+    'Fiches rendues publiques : type d\'activité, établissement, direction régionale de rattachement et date.',
+  viewAllLabel: 'Voir toutes les activités',
+  viewAllHref: publicRoutes.activites,
+  emptyMessage: 'Aucune activité publiée pour le moment.',
+  previewCount: 3,
+} as const;
 
-export type StaffCategory = {
-  id: string;
-  title: string;
-  links: string[];
-};
+/** Illustrations cycliques pour les cartes « Activités publiées » sur l’accueil. */
+export const programmeActivityIllustrations = [
+  {
+    src: '/home/programme-national.jpg',
+    alt: 'Élèves et personnels lors d\'une activité de vie scolaire',
+  },
+  {
+    src: '/home/voyage-decouverte.jpg',
+    alt: 'Élèves en sortie pédagogique devant une exposition',
+  },
+  {
+    src: '/home/culture-de-la-paix.jpg',
+    alt: 'Célébration de la culture de la paix avec des élèves',
+  },
+  {
+    src: '/home/a-la-une-rapport.jpg',
+    alt: 'Moment éditorial de vie scolaire en Côte d\'Ivoire',
+  },
+] as const;
+
+export function programmeActivityIllustration(index: number) {
+  return programmeActivityIllustrations[index % programmeActivityIllustrations.length];
+}
 
 export const staffSection = {
-  title: 'Espaces professionnels PNIGVS',
-  description: 'Accès réservé aux agents de la DVS, aux responsables DREN, aux chefs d\'établissement et aux partenaires autorisés.',
+  title: 'Espace agents PNIGVS',
+  description:
+    'Accès réservé aux agents autorisés. Le public consulte ici les sorties, les établissements et le programme.',
   feature: {
-    title: 'Connexion à l\'application métier PNIGVS',
-    text: 'Gérez les activités scolaires, les demandes d\'autorisation, la communication institutionnelle, les documents et les statistiques selon votre profil et vos permissions.',
+    title: 'Connexion des agents autorisés',
+    text: 'Les chefs d\'établissement renseignent la fiche d\'activité et déposent les photos avant et après. La Direction de la Vie Scolaire ouvre l\'accès de l\'établissement et publie les visuels retenus.',
     ctaLabel: 'Accéder à l\'espace agents PNIGVS',
     ctaHref: publicRoutes.espaceAgents,
-    visualCaption: 'DVS · DREN · ÉTABLISSEMENTS',
-    visualAlt: 'Illustration éditoriale autour des espaces professionnels de la Direction de la Vie Scolaire',
+    visualCaption: 'DVS · ÉTABLISSEMENTS',
+    visualAlt: 'Illustration éditoriale de l\'espace agents de la Direction de la Vie Scolaire',
   },
-  categories: [
+  notes: [
     {
-      id: 'direction',
-      title: 'Direction centrale',
-      links: [
-        'Directeur de la Vie Scolaire',
-        'Collaborateurs DVS',
-      ],
+      id: 'etablissement',
+      title: 'Établissement',
+      text: 'La direction régionale de rattachement est affichée en lecture seule, depuis l\'annuaire. La fiche indique le type, la description et la date.',
     },
     {
-      id: 'territorial',
-      title: 'Réseau territorial',
-      links: [
-        'Responsables régionaux DREN',
-      ],
+      id: 'dvs',
+      title: 'Direction de la Vie Scolaire',
+      text: 'La DVS donne le feu vert à l\'établissement, puis décide des photos publiées sur ce portail.',
     },
-    {
-      id: 'etablissements',
-      title: 'Chefs d\'établissement',
-      links: [
-        'Chefs d\'établissement primaire',
-        'Chefs d\'établissement secondaire',
-      ],
-    },
-    {
-      id: 'educatif',
-      title: 'Corps éducatif',
-      links: [
-        'Responsables éducatifs',
-      ],
-    },
-  ] satisfies StaffCategory[],
-};
+  ],
+} as const;
 
 export const outingsSection = {
   id: 'sorties-scolaires',
@@ -232,51 +245,53 @@ export const outingsSection = {
 };
 
 export const experiencesSection = {
-  eyebrow: 'Module activités scolaires',
-  title: 'Types d\'activités suivies',
-  description: 'Sorties pédagogiques, événements culturels, compétitions, conférences, campagnes éducatives et activités sportives.',
-  viewAllHref: publicRoutes.vieScolaire,
+  id: 'voyage-decouverte',
+  eyebrow: 'Programme national',
+  title: 'Voyage Découverte et culture de la paix',
+  description:
+    'Le programme accompagne les sorties scolaires des établissements, dans une visée éducative et de culture de la paix. Seules les activités et les photos déjà publiées apparaissent sur ce portail.',
   items: [
     {
-      title: 'Sorties pédagogiques et événements culturels',
-      text: 'Création, programmation et suivi des activités avec validation institutionnelle.',
+      title: 'Programme national',
+      text: 'Temps scolaire, encadrement et valorisation des activités sur le territoire.',
       href: publicRoutes.vieScolaire,
+      action: 'Découvrir la vie scolaire',
+      image: {
+        src: '/home/programme-national.jpg',
+        alt: 'Élèves et personnels lors d\'une activité de vie scolaire en Côte d\'Ivoire',
+      },
     },
     {
-      title: 'Compétitions et activités sportives',
-      text: 'Organisation nationale et régionale avec production de rapports d\'activités.',
-      href: publicRoutes.vieScolaire,
+      title: 'Voyage Découverte',
+      text: 'Sorties pédagogiques, visites et rencontres hors de l\'établissement, une fois publiées.',
+      href: publicRoutes.galerieSorties,
+      action: 'Voir la galerie',
+      image: {
+        src: '/home/voyage-decouverte.jpg',
+        alt: 'Élèves en sortie pédagogique devant un panneau d\'exposition',
+      },
     },
     {
-      title: 'Campagnes éducatives et conférences',
-      text: 'Diffusion, archivage sécurisé et statistiques de participation.',
-      href: publicRoutes.vieScolaire,
+      title: 'Culture de la paix',
+      text: 'Vivre ensemble, découverte du territoire et respect mutuel au cœur des activités.',
+      href: publicRoutes.activites,
+      action: 'Voir les activités',
+      image: {
+        src: '/home/culture-de-la-paix.jpg',
+        alt: 'Célébration de la Journée nationale de la paix avec des élèves et des partenaires',
+      },
     },
   ] satisfies ExperienceItem[],
 };
 
 export const contactSection = {
   title: 'Nous contacter',
-  description: 'Interlocuteurs de la Direction de la Vie Scolaire et du réseau DREN / établissements.',
-  links: [
-    'Direction de la Vie Scolaire (DVS)',
-    'Directions Régionales de l\'Éducation Nationale (DREN)',
-    'Établissements primaires et secondaires',
-    'Responsables éducatifs',
-    'Partenaires institutionnels',
-    'Protection des données personnelles',
-    'Assistance technique PNIGVS',
-    'Autres contacts',
-  ],
-  socialTitle: 'Suivez la Direction de la Vie Scolaire',
-  socialNetworks: [
-    { id: 'facebook', label: 'Facebook' },
-    { id: 'instagram', label: 'Instagram' },
-    { id: 'youtube', label: 'YouTube' },
-    { id: 'linkedin', label: 'LinkedIn' },
-    { id: 'x', label: 'X' },
-  ],
-};
+  description:
+    'Coordonnées de la Direction de la Vie Scolaire, au Ministère de l\'Éducation Nationale et de l\'Alphabétisation.',
+  pageLabel: 'Fiche de contact complète',
+  directoryLabel: 'Annuaire des établissements',
+  ministryLabel: 'Site du ministère',
+} as const;
 
 export const skipLinks = [
   { href: '#main-content', label: 'Accéder au contenu principal', testId: 'link-skip-content' },

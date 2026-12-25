@@ -11,13 +11,16 @@ import {
   ReportMediaPublicationIncidentBody,
 } from "@workspace/api-zod";
 
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
+import { z } from "zod";
+import { getActivityPublicationStatus, setActivityPublication } from "../repositories/activity-publications";
 import { serializeActivity, serializeMediaPublicationDetail } from "../lib/serializers";
 import {
   createActivity,
   getActivityById,
   listActivities,
   listPublicActivities,
+  submitActivity,
 } from "../repositories/activities";
 import { reportActivityIncident } from "../repositories/media-publications";
 
@@ -38,10 +41,28 @@ router.get("/activities/public", async (req, res, next) => {
       pagination: result.pagination,
     });
 
-    res.json(payload);
+    res.set("Cache-Control", "no-store");
+    res.json({ ...payload, publicationPolicy: "explicit-v1" });
   } catch (error) {
     next(error);
   }
+});
+
+router.get("/activities/:id/publication", requireAuth, requireRole("dvs_director", "dvs_staff"), async (req,res,next) => {
+  try {
+    const { id } = GetActivityByIdParams.parse(req.params);
+    res.set("Cache-Control", "no-store");
+    res.json(await getActivityPublicationStatus(req.authUser!,id));
+  } catch(error) { next(error); }
+});
+
+router.patch("/activities/:id/publication", requireAuth, requireRole("dvs_director", "dvs_staff"), async (req,res,next) => {
+  try {
+    const { id } = GetActivityByIdParams.parse(req.params);
+    const { published } = z.object({published:z.boolean()}).strict().parse(req.body);
+    res.set("Cache-Control", "no-store");
+    res.json(await setActivityPublication(req.authUser!,id,published));
+  } catch(error) { next(error); }
 });
 
 router.get("/activities", requireAuth, async (req, res, next) => {
@@ -90,6 +111,16 @@ router.get("/activities/:id", requireAuth, async (req, res, next) => {
     const activity = await getActivityById(req.authUser!, params.id);
     const payload = GetActivityByIdResponse.parse(serializeActivity(activity));
     res.json(payload);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/activities/:id/submit", requireAuth, async (req, res, next) => {
+  try {
+    const params = GetActivityByIdParams.parse(req.params);
+    const activity = await submitActivity(req.authUser!, params.id);
+    res.json(GetActivityByIdResponse.parse(serializeActivity(activity)));
   } catch (error) {
     next(error);
   }

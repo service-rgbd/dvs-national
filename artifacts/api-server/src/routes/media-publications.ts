@@ -19,6 +19,7 @@ import {
   TransitionMediaPublicationResponse,
 } from "@workspace/api-zod";
 
+import { contentDisposition } from "../lib/http-download";
 import type { MediaWorkflowAction } from "../lib/media-workflow";
 import { loadAuthSession, requireAuth } from "../middleware/auth";
 import {
@@ -81,10 +82,8 @@ router.get("/media-publications/files/:id/download", loadAuthSession, async (req
       : await getMediaFileDownloadPayload(null, params.id, { publicOnly: true });
 
     res.setHeader("Content-Type", payload.mimeType);
-    res.setHeader(
-      "Content-Disposition",
-      `inline; filename="${encodeURIComponent(payload.fileName)}"`,
-    );
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", contentDisposition(payload.fileName, "inline"));
     res.send(payload.buffer);
   } catch (error) {
     next(error);

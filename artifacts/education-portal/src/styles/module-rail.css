@@ -1,0 +1,67 @@
+.mod-desk {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.mod-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.15rem;
+  padding: 0.3rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #e8eef4;
+  border-radius: 1.15rem;
+  background: #fff;
+}
+
+.mod-rail button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  min-height: 2.55rem;
+  padding: 0.4rem 0.85rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: #4b5563;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mod-rail button:hover,
+.mod-rail button:focus-visible {
+  color: #12151a;
+}
+
+.mod-rail button.is-active {
+  background: var(--pnigvs-primary-muted);
+  color: var(--pnigvs-primary-dark);
+  font-weight: 650;
+}
+
+.mod-desk-body {
+  min-width: 0;
+}
+
+@media (min-width: 64em) {
+  .mod-desk {
+    grid-template-columns: 13.75rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .mod-rail {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .mod-rail button {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

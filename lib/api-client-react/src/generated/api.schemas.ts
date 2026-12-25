@@ -106,12 +106,16 @@ export interface AuthMeResponse {
   user: AuthUser;
 }
 
+/**
+ * Rôles qu'un administrateur DVS peut ouvrir depuis Comptes.
+ */
 export type SchoolHeadRoleCode = typeof SchoolHeadRoleCode[keyof typeof SchoolHeadRoleCode];
 
 
 export const SchoolHeadRoleCode = {
   school_head_primary: 'school_head_primary',
   school_head_secondary: 'school_head_secondary',
+  drena_manager: 'drena_manager',
 } as const;
 
 export type AdminUserSummaryStatus = typeof AdminUserSummaryStatus[keyof typeof AdminUserSummaryStatus];
@@ -133,6 +137,8 @@ export interface AdminUserSummary {
   roleLabel: string;
   establishmentId?: string | null;
   establishmentName?: string | null;
+  drenaId?: string | null;
+  drenaName?: string | null;
   lastLoginAt?: string | null;
   createdAt: string;
 }
@@ -157,7 +163,10 @@ export interface CreateAdminUserBody {
      */
   password: string;
   roleCode: SchoolHeadRoleCode;
-  establishmentId: string;
+  /** Requis pour un directeur ou fondateur. Ignoré pour un responsable DREN. */
+  establishmentId?: string | null;
+  /** Requis pour un responsable DREN. Une seule DREN par compte (user_roles.drena_id). */
+  drenaId?: string | null;
 }
 
 export type UpdateAdminUserBodyStatus = typeof UpdateAdminUserBodyStatus[keyof typeof UpdateAdminUserBodyStatus];
@@ -182,6 +191,8 @@ export interface AppDashboardProfile {
   drenaName?: string | null;
   drenaContactName?: string | null;
   drenaContactEmail?: string | null;
+  /** Feu vert DVS pour que le directeur enregistre une activité et dépose des photos. */
+  portalActivityAuthorized?: boolean | null;
 }
 
 export interface AppDashboardKpis {
@@ -209,6 +220,9 @@ export interface ActivitySummary {
   description?: string | null;
   scheduledAt?: string | null;
   location?: string | null;
+  /** DREN de rattachement de l'établissement. */
+  drenaName?: string | null;
+  submittedAt?: string | null;
   createdAt: string;
 }
 
@@ -219,8 +233,18 @@ export interface ActivityListResponse {
 
 export interface CreateActivityBody {
   establishmentId?: string;
-  /** @maxLength 64 */
-  type: string;
+  /**
+     * Une rubrique, ou plusieurs si l'établissement le souhaite.
+     * @minItems 1
+     * @maxItems 8
+     * @items.maxLength 120
+     */
+  rubrics?: string[];
+  /**
+     * Rubriques sérialisées — ignoré si rubrics est fourni.
+     * @maxLength 512
+     */
+  type?: string;
   /** @maxLength 500 */
   title: string;
   /** @maxLength 5000 */
@@ -383,6 +407,17 @@ export interface MediaPublicationHistoryEntry {
   createdAt: string;
 }
 
+/**
+ * Photos avant ou après la sortie.
+ */
+export type MediaPublicationSummaryAlbumPhase = typeof MediaPublicationSummaryAlbumPhase[keyof typeof MediaPublicationSummaryAlbumPhase];
+
+
+export const MediaPublicationSummaryAlbumPhase = {
+  before: 'before',
+  after: 'after',
+} as const;
+
 export interface MediaPublicationSummary {
   id: string;
   establishmentId: string;
@@ -394,6 +429,8 @@ export interface MediaPublicationSummary {
   requestId?: string | null;
   status: MediaPublicationStatus;
   title: string;
+  /** Photos avant ou après la sortie. */
+  albumPhase?: MediaPublicationSummaryAlbumPhase;
   description?: string | null;
   decisionReason?: string | null;
   /** @minimum 0 */
@@ -439,8 +476,21 @@ export interface CreateMediaPublicationFileInput {
   durationSeconds?: number;
 }
 
+/**
+ * Photos avant ou après la sortie. Défaut after si absent.
+ */
+export type CreateMediaPublicationBodyAlbumPhase = typeof CreateMediaPublicationBodyAlbumPhase[keyof typeof CreateMediaPublicationBodyAlbumPhase];
+
+
+export const CreateMediaPublicationBodyAlbumPhase = {
+  before: 'before',
+  after: 'after',
+} as const;
+
 export interface CreateMediaPublicationBody {
   activityId: string;
+  /** Photos avant ou après la sortie. Défaut after si absent. */
+  albumPhase?: CreateMediaPublicationBodyAlbumPhase;
   /**
      * @minLength 3
      * @maxLength 200
@@ -485,12 +535,27 @@ export interface NotificationListResponse {
   data: NotificationItem[];
 }
 
+export interface PublicDrenaStatistic {
+  id: string;
+  name: string;
+  /** @minimum 0 */
+  establishmentsActive: number;
+  /** @minimum 0 */
+  schoolRegistrations: number;
+}
+
 export interface PublicStatisticsResponse {
   /** @minimum 0 */
   establishments: number;
   /** @minimum 0 */
   establishmentsActive: number;
+  /**
+     * Établissements avec au moins un contact ou courriel renseigné dans le référentiel.
+     * @minimum 0
+     */
+  establishmentsWithAdministrativeData: number;
   updatedAt: string;
+  byDrena: PublicDrenaStatistic[];
 }
 
 export interface StatisticsBreakdownItem {
@@ -500,10 +565,23 @@ export interface StatisticsBreakdownItem {
   count: number;
 }
 
+/**
+ * Écoles avec au moins une activité / établissements actifs du périmètre.
+ */
+export interface ActivityParticipation {
+  /** @minimum 0 */
+  establishmentsWithActivity: number;
+  /** @minimum 0 */
+  establishmentsActive: number;
+  /** @minimum 0 */
+  percentage: number;
+}
+
 export interface AppStatisticsResponse {
   kpis: AppDashboardKpis;
   requestsByStatus: StatisticsBreakdownItem[];
   activitiesByType: StatisticsBreakdownItem[];
+  participation: ActivityParticipation;
 }
 
 export type ReportType = typeof ReportType[keyof typeof ReportType];
@@ -820,7 +898,19 @@ page?: PageParamParameter;
  * @maximum 100
  */
 pageSize?: PageSizeParamParameter;
+/**
+ * Mois calendaire des activités (mois en cours ou mois suivant, UTC).
+ */
+month?: ListActivitiesMonth;
 };
+
+export type ListActivitiesMonth = typeof ListActivitiesMonth[keyof typeof ListActivitiesMonth];
+
+
+export const ListActivitiesMonth = {
+  current: 'current',
+  next: 'next',
+} as const;
 
 export type ListRequestsParams = {
 /**
@@ -859,6 +949,10 @@ schoolLevel?: SchoolLevelParamParameter;
  * Filtrer les publications d'un établissement (UUID)
  */
 establishmentId?: EstablishmentIdParamParameter;
+/**
+ * @maxLength 200
+ */
+search?: SearchParamParameter;
 };
 
 export type ListMediaPublicationsParams = {

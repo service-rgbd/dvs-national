@@ -1,81 +1,98 @@
-import { useEffect } from 'react';
-import { Link, Redirect, useLocation } from 'wouter';
-import { ArrowRight } from 'lucide-react';
+import { Redirect, useSearch } from 'wouter';
 
 import { AppPage } from '@/components/app/AppPage';
-import {
-  ProfileAccess,
-  ProfileDetails,
-  ProfileHead,
-} from '@/components/app/profile/ProfileWorkspace';
+import { ProfileDesk, type ProfileSettingsSection, type ProfileTab } from '@/components/app/profile/ProfileWorkspace';
 import { AppProLoading } from '@/components/app/pro/AppProLoading';
 import { AppProPageShell } from '@/components/app/pro/AppProPageShell';
-import { DashSurface } from '@/components/dash/DashSurface';
+import { getRequestActorKind } from '@/config/request-permissions';
 import { appRoutes } from '@/content/routes';
+import { actionWorkload, countByStatus, primaryActionRequest } from '@/lib/pilotage';
+import { liveQueryHookOptions, notificationQueryHookOptions } from '@/lib/query-sync';
 import '@/styles/profile.css';
-import { liveQueryHookOptions } from '@/lib/query-sync';
-import { useAuthMe, useGetAppDashboard } from '@workspace/api-client-react';
+import {
+  useAuthMe,
+  useGetAppDashboard,
+  useListActivities,
+  useListNotifications,
+  useListRequests,
+} from '@workspace/api-client-react';
 
-function sectionFromUrl(location: string): 'identity' | 'roles' | 'rights' | 'dren' | 'notifications' {
-  const tab = new URLSearchParams(location.split('?')[1] ?? '').get('tab');
-  if (tab === 'notifications' || tab === 'roles' || tab === 'identity' || tab === 'dren' || tab === 'rights') {
-    return tab;
+function parseProfileSearch(search: string): {
+  tab: ProfileTab;
+  section: ProfileSettingsSection;
+  redirectNotifications: boolean;
+} {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const tab = params.get('tab');
+  const section = params.get('section');
+
+  if (tab === 'notifications') {
+    return { tab: 'overview', section: 'account', redirectNotifications: true };
   }
-  return 'identity';
+
+  if (tab === 'activity') {
+    return { tab: 'activity', section: 'account', redirectNotifications: false };
+  }
+
+  if (tab === 'settings' || tab === 'identity' || tab === 'roles' || tab === 'rights' || tab === 'dren') {
+    const mapped: ProfileSettingsSection =
+      section === 'rights' || tab === 'rights' || tab === 'roles'
+        ? 'rights'
+        : section === 'system'
+          ? 'system'
+          : section === 'perimeter' || tab === 'dren'
+            ? 'perimeter'
+            : section === 'notifications'
+              ? 'notifications'
+              : section === 'appearance'
+                ? 'appearance'
+                : 'account';
+    return { tab: 'settings', section: mapped, redirectNotifications: false };
+  }
+
+  return { tab: 'overview', section: 'account', redirectNotifications: false };
 }
 
 export default function AppProfilePage() {
-  const [location] = useLocation();
+  const search = useSearch();
+  const parsed = parseProfileSearch(search);
   const { data, isLoading } = useAuthMe();
   const { data: dashboardData } = useGetAppDashboard(liveQueryHookOptions());
+  const { data: requestsData } = useListRequests({ page: 1, pageSize: 50 }, liveQueryHookOptions());
+  const { data: activitiesData } = useListActivities({ page: 1, pageSize: 20 }, liveQueryHookOptions());
+  const { data: notificationsData } = useListNotifications(
+    { unreadOnly: false },
+    notificationQueryHookOptions(),
+  );
   const user = data?.user;
-  const section = sectionFromUrl(location);
-
-  useEffect(() => {
-    if (section === 'notifications' || section === 'identity' || section === 'dren') return;
-    const node = document.getElementById(`profile-${section}`);
-    if (node) {
-      node.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [section, user?.id]);
-
-  if (section === 'notifications') {
+  const profile = dashboardData?.profile;
+  const actor = getRequestActorKind(profile?.primaryRoleCode ?? user?.roles[0]?.code ?? '');
+  const requests = requestsData?.data ?? [];
+  const counts = countByStatus(requests);
+  const workload = actionWorkload(actor, counts, requests);
+  const primary = primaryActionRequest(actor, requests);
+  if (parsed.redirectNotifications) {
     return <Redirect to={appRoutes.notifications} />;
   }
 
-  const canAccessAdmin = user?.roles.some(
-    (role) => role.code === 'dvs_director' || role.code === 'dvs_staff',
-  );
-
-  const description = dashboardData
-    ? `${dashboardData.profile.primaryRoleLabel} · ${dashboardData.profile.scopeLabel}`
-    : 'Compte agent et habilitations.';
-
   return (
-    <AppPage
-      title="Profil"
-      description={description}
-      action={
-        canAccessAdmin ? (
-          <Link href={appRoutes.administration} className="dash-chip-btn">
-            Administration <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        ) : undefined
-      }
-    >
+    <AppPage title="Profil" hideHeading className="acx-page profile-app-page">
       <AppProPageShell>
         {isLoading || !user ? (
           <AppProLoading label="Chargement du profil…" inline />
         ) : (
-          <div className="profile-page">
-            <DashSurface className="profile-sheet">
-              <ProfileHead user={user} profile={dashboardData?.profile} />
-              <div className="profile-split">
-                <ProfileDetails user={user} profile={dashboardData?.profile} />
-                <ProfileAccess user={user} profile={dashboardData?.profile} />
-              </div>
-            </DashSurface>
-          </div>
+          <ProfileDesk
+            user={user}
+            profile={profile}
+            workload={workload}
+            primary={primary}
+            listedTotal={requestsData?.pagination.total ?? requests.length}
+            notifications={notificationsData?.data ?? []}
+            requests={requests}
+            activities={activitiesData?.data ?? []}
+            tab={parsed.tab}
+            settingsSection={parsed.section}
+          />
         )}
       </AppProPageShell>
     </AppPage>

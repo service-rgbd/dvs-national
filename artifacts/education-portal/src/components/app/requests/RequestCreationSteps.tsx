@@ -28,29 +28,29 @@ export function RequestCreationSteps({ hasActivities }: RequestCreationStepsProp
   const steps = [
     {
       id: 'activity',
-      label: 'Activité scolaire',
-      detail: 'Décrire la sortie (titre, type, lieu)',
+      label: 'Activité',
+      detail: 'Titre, type, lieu',
       href: appRoutes.activities,
       cta: hasActivities ? 'Modifier' : 'Créer',
     },
     {
       id: 'draft',
-      label: 'Dossier brouillon',
-      detail: 'Lier l’activité et enregistrer le dossier',
+      label: 'Dossier',
+      detail: 'Lier l’activité',
       href: undefined,
       cta: undefined,
     },
     {
       id: 'submit',
-      label: 'Soumission DREN',
-      detail: 'Checklist Voyage Découverte puis envoi',
+      label: 'DREN',
+      detail: 'Checklist puis envoi',
       href: undefined,
       cta: undefined,
     },
     {
       id: 'circuit',
-      label: 'Décision DVS',
-      detail: 'DREN instruit, DVS valide ou renvoie',
+      label: 'DVS',
+      detail: 'Validation finale',
       href: undefined,
       cta: undefined,
     },
@@ -59,8 +59,7 @@ export function RequestCreationSteps({ hasActivities }: RequestCreationStepsProp
   return (
     <section className="request-steps" aria-labelledby="request-steps-heading">
       <div className="request-steps-head">
-        <h2 id="request-steps-heading">Comment créer une demande</h2>
-        <p>Quatre étapes — vous êtes guidé automatiquement selon votre avancement.</p>
+        <h2 id="request-steps-heading">Parcours</h2>
       </div>
 
       <ol className="request-steps-list">

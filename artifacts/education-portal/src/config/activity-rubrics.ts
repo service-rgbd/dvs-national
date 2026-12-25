@@ -44,7 +44,16 @@ export function isValidActivityRubricSelection(rubrics: readonly string[]): bool
 }
 
 export function activityIncludesRubric(activityType: string, rubric: string): boolean {
-  return parseActivityRubrics(activityType).includes(rubric);
+  const needle = rubric.trim();
+  if (!needle) return false;
+  const parts = parseActivityRubrics(activityType);
+  if (parts.includes(needle)) return true;
+  if (isActivityRubric(needle) && parts.includes(ACTIVITY_RUBRIC_SHORT[needle])) return true;
+  if (primaryActivityRubric(activityType) === needle) return true;
+  return parts.some((part) => {
+    if (!isActivityRubric(part)) return false;
+    return ACTIVITY_RUBRIC_SHORT[part] === needle;
+  });
 }
 
 export const ACTIVITY_RUBRIC_SHORT: Record<ActivityRubric, string> = {
@@ -57,6 +66,31 @@ export const ACTIVITY_RUBRIC_SHORT: Record<ActivityRubric, string> = {
   'Institutions et citoyenneté': 'Citoyenneté',
   'Entreprise et Industries': 'Industrie',
 };
+
+/** Pictogrammes Unicode distincts par rubrique officielle. */
+export const ACTIVITY_RUBRIC_EMOJI: Record<ActivityRubric, string> = {
+  'Nature et Science': '🔬',
+  'Histoire et Culture': '📜',
+  'Économie et métiers': '🏦',
+  'Art et Créativité': '🎭',
+  'Sport et Loisirs': '🏟️',
+  "Parc d'attraction et centre aéré": '🎠',
+  'Institutions et citoyenneté': '⚖️',
+  'Entreprise et Industries': '🏗️',
+};
+
+export function primaryActivityRubric(label: string): ActivityRubric | null {
+  const match = parseActivityRubrics(label).find((item) => isActivityRubric(item));
+  return match ?? null;
+}
+
+export function activityRubricVisual(label: string): { emoji: string; short: string } {
+  const rubric = primaryActivityRubric(label);
+  if (rubric) {
+    return { emoji: ACTIVITY_RUBRIC_EMOJI[rubric], short: ACTIVITY_RUBRIC_SHORT[rubric] };
+  }
+  return { emoji: '🏷️', short: label };
+}
 
 export const ACTIVITY_RUBRIC_HINTS: Record<ActivityRubric, string> = {
   'Nature et Science': 'Découverte du vivant, des milieux et des sciences.',

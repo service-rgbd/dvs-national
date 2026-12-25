@@ -6,6 +6,9 @@ import { db, loginEvents, roles, sessions, userRoles, users } from "@workspace/d
 import { SESSION_TTL_MS } from "../config/auth";
 import { hashSessionToken } from "../lib/session-token";
 
+/** Hash factice pour égaliser le temps de réponse lorsqu'aucun compte n'existe. */
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("pnigvs-dummy-password-not-used", 12);
+
 export type AuthRole = {
   code: string;
   label: string;
@@ -42,6 +45,14 @@ export async function verifyPassword(
   return bcrypt.compare(plainPassword, passwordHash);
 }
 
+export async function verifyPasswordOrDummy(
+  plainPassword: string,
+  passwordHash: string | undefined,
+): Promise<boolean> {
+  const matched = await bcrypt.compare(plainPassword, passwordHash ?? DUMMY_PASSWORD_HASH);
+  return Boolean(passwordHash) && matched;
+}
+
 export async function createSession(
   userId: string,
   meta: SessionMeta = {},
@@ -65,6 +76,31 @@ export async function createSession(
 export async function deleteSessionByToken(token: string): Promise<void> {
   const tokenHash = hashSessionToken(token);
   await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+}
+
+export async function deleteSessionsForUser(userId: string): Promise<void> {
+  await db.delete(sessions).where(eq(sessions.userId, userId));
+}
+
+export async function countRecentFailedLogins(input: {
+  email: string;
+  ipAddress?: string;
+  windowMs: number;
+}): Promise<number> {
+  const since = new Date(Date.now() - input.windowMs);
+  const email = input.email.trim().toLowerCase();
+  const rows = await db
+    .select({ id: loginEvents.id })
+    .from(loginEvents)
+    .where(
+      and(
+        eq(loginEvents.emailAttempted, email),
+        eq(loginEvents.success, false),
+        gt(loginEvents.createdAt, since),
+        ...(input.ipAddress ? [eq(loginEvents.ipAddress, input.ipAddress)] : []),
+      ),
+    );
+  return rows.length;
 }
 
 export async function touchSession(sessionId: string): Promise<void> {

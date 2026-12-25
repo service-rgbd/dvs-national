@@ -12,18 +12,21 @@ import {
   clearSessionCookie,
   getClientIp,
   isLoginRateLimited,
+  loginRateLimitMaxAttempts,
+  loginRateLimitWindowMs,
   resetLoginRateLimit,
   setSessionCookie,
 } from "../lib/auth-cookies";
 import { requireAuth } from "../middleware/auth";
 import {
+  countRecentFailedLogins,
   createSession,
   deleteSessionByToken,
   findUserByEmail,
   getAuthenticatedUser,
   recordLoginEvent,
   updateLastLogin,
-  verifyPassword,
+  verifyPasswordOrDummy,
 } from "../repositories/auth";
 import { registerSchool } from "../repositories/school-registrations";
 import { SESSION_COOKIE_NAME } from "../config/auth";
@@ -37,8 +40,13 @@ router.post("/auth/login", async (req, res, next) => {
     const userAgent =
       typeof req.headers["user-agent"] === "string" ? req.headers["user-agent"] : undefined;
     const rateLimitKey = `${ipAddress ?? "unknown"}:${body.email.trim().toLowerCase()}`;
+    const recentFailures = await countRecentFailedLogins({
+      email: body.email,
+      ipAddress,
+      windowMs: loginRateLimitWindowMs(),
+    });
 
-    if (isLoginRateLimited(rateLimitKey)) {
+    if (recentFailures >= loginRateLimitMaxAttempts() || isLoginRateLimited(rateLimitKey)) {
       res.status(429).json({
         error: {
           code: "RATE_LIMITED",
@@ -61,7 +69,8 @@ router.post("/auth/login", async (req, res, next) => {
       throw unauthorized("Identifiants invalides.");
     };
 
-    if (!user) {
+    const passwordValid = await verifyPasswordOrDummy(body.password, user?.passwordHash);
+    if (!user || !passwordValid) {
       invalidCredentials();
       return;
     }
@@ -73,12 +82,6 @@ router.post("/auth/login", async (req, res, next) => {
     }
 
     if (user.status !== "active") {
-      invalidCredentials();
-      return;
-    }
-
-    const passwordValid = await verifyPassword(body.password, user.passwordHash);
-    if (!passwordValid) {
       invalidCredentials();
       return;
     }

@@ -1,8 +1,9 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db, establishments } from "@workspace/db";
 
 import { badRequest, forbidden, notFound } from "../lib/errors";
+import { establishmentAllowedForScope } from "../lib/scope-policy";
 import { isNationalRole, isSchoolHeadRole, type UserScope } from "./user-scope";
 
 export async function assertEstablishmentInScope(
@@ -14,6 +15,7 @@ export async function assertEstablishmentInScope(
       id: establishments.id,
       name: establishments.name,
       drenaId: establishments.drenaId,
+      ddenaId: establishments.ddenaId,
       regionId: establishments.regionId,
     })
     .from(establishments)
@@ -24,31 +26,8 @@ export async function assertEstablishmentInScope(
     throw notFound("Établissement introuvable.");
   }
 
-  if (isNationalRole(scope.roleCodes)) {
-    return establishment;
-  }
-
-  if (isSchoolHeadRole(scope.roleCodes)) {
-    if (!scope.establishmentId || scope.establishmentId !== establishment.id) {
-      throw forbidden("Cet établissement est hors de votre périmètre.");
-    }
-    return establishment;
-  }
-
-  if (scope.establishmentId && scope.establishmentId !== establishment.id) {
+  if (!establishmentAllowedForScope(scope, establishment)) {
     throw forbidden("Cet établissement est hors de votre périmètre.");
-  }
-
-  if (scope.drenaId && scope.drenaId !== establishment.drenaId) {
-    throw forbidden("Cet établissement est hors de votre périmètre DRENA.");
-  }
-
-  if (scope.regionId && scope.regionId !== establishment.regionId) {
-    throw forbidden("Cet établissement est hors de votre périmètre régional.");
-  }
-
-  if (!scope.establishmentId && !scope.drenaId && !scope.regionId) {
-    throw forbidden("Aucun périmètre géographique n'est associé à votre compte.");
   }
 
   return establishment;
@@ -71,6 +50,10 @@ export function resolveEstablishmentIdForCreate(
 
   if (!requestedEstablishmentId) {
     throw badRequest("L'identifiant de l'établissement est requis.");
+  }
+
+  if (!isNationalRole(scope.roleCodes) && !scope.drenaId && !scope.ddenaId && !scope.regionId) {
+    throw forbidden("Aucun périmètre géographique n'est associé à votre compte.");
   }
 
   return requestedEstablishmentId;

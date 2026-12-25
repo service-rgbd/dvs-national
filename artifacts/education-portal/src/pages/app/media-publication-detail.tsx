@@ -9,7 +9,7 @@ import { MediaPublicationDetailView } from '@/components/app/media-publications/
 import { AppProEmpty } from '@/components/app/pro/AppProEmpty';
 import { AppProLoading } from '@/components/app/pro/AppProLoading';
 import { AppProPageShell } from '@/components/app/pro/AppProPageShell';
-import { canCreateMediaPublication } from '@/config/media-publication-permissions';
+import { DashSurface } from '@/components/dash/DashSurface';
 import { appRoutes } from '@/content/routes';
 import { invalidateMediaPublications } from '@/lib/query-sync';
 import '@/styles/media-publications.css';
@@ -17,23 +17,14 @@ import {
   getGetMediaPublicationByIdQueryKey,
   useGetAppDashboard,
   useGetMediaPublicationById,
-  useReportMediaPublicationIncident,
   useTransitionMediaPublication,
 } from '@workspace/api-client-react';
-
-const INCIDENT_REPORT_STATUSES = new Set([
-  'submitted',
-  'under_review',
-  'approved',
-  'published',
-]);
 
 export default function AppMediaPublicationDetailPage() {
   const [, params] = useRoute('/app/publications-medias/:id');
   const publicationId = params?.id ?? '';
   const queryClient = useQueryClient();
   const [reason, setReason] = useState('');
-  const [incidentDescription, setIncidentDescription] = useState('');
 
   const { data: dashboardData } = useGetAppDashboard();
   const { data, isLoading, isError, refetch } = useGetMediaPublicationById(publicationId);
@@ -46,18 +37,6 @@ export default function AppMediaPublicationDetailPage() {
         });
         await invalidateMediaPublications(queryClient);
         setReason('');
-      },
-    },
-  });
-
-  const reportIncident = useReportMediaPublicationIncident({
-    mutation: {
-      onSuccess: async () => {
-        await queryClient.invalidateQueries({
-          queryKey: getGetMediaPublicationByIdQueryKey(publicationId),
-        });
-        await invalidateMediaPublications(queryClient);
-        setIncidentDescription('');
       },
     },
   });
@@ -77,20 +56,13 @@ export default function AppMediaPublicationDetailPage() {
     runAction('reject');
   }
 
-  function handleIncidentSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    reportIncident.mutate({
-      id: publicationId,
-      data: { description: incidentDescription.trim() },
-    });
-  }
-
   if (!publicationId) {
     return (
       <AppPage
+        className="ref-page"
         title="Publication introuvable"
         breadcrumb={[
-          { label: 'Publications média', href: appRoutes.mediaPublications },
+          { label: 'Médias', href: appRoutes.mediaPublications },
           { label: 'Erreur' },
         ]}
       >
@@ -102,9 +74,10 @@ export default function AppMediaPublicationDetailPage() {
   if (isLoading) {
     return (
       <AppPage
+        className="ref-page"
         title="Dossier média"
         breadcrumb={[
-          { label: 'Publications média', href: appRoutes.mediaPublications },
+          { label: 'Médias', href: appRoutes.mediaPublications },
           { label: 'Chargement' },
         ]}
       >
@@ -116,9 +89,10 @@ export default function AppMediaPublicationDetailPage() {
   if (isError || !data) {
     return (
       <AppPage
+        className="ref-page"
         title="Dossier média"
         breadcrumb={[
-          { label: 'Publications média', href: appRoutes.mediaPublications },
+          { label: 'Médias', href: appRoutes.mediaPublications },
           { label: 'Introuvable' },
         ]}
       >
@@ -136,29 +110,25 @@ export default function AppMediaPublicationDetailPage() {
   }
 
   const profile = dashboardData?.profile;
-  const canReportIncident = Boolean(
-    profile &&
-      canCreateMediaPublication(profile.primaryRoleCode) &&
-      !data.incidentReported &&
-      INCIDENT_REPORT_STATUSES.has(data.status),
-  );
 
   return (
     <AppPage
+      className="ref-page ref-page--media-detail"
       title="Dossier média"
-      description={`${data.establishmentName} — ${data.activityTitle}`}
+      description={`${data.establishmentName} · ${data.activityTitle}`}
       breadcrumb={[
-        { label: 'Publications média', href: appRoutes.mediaPublications },
+        { label: 'Médias', href: appRoutes.mediaPublications },
         { label: data.title },
       ]}
       action={
-        <Link href={appRoutes.mediaPublications} className="dash-panel-link app-pro-header-action">
-          <ArrowLeft size={14} aria-hidden="true" /> Retour aux publications
+        <Link href={appRoutes.mediaPublications} className="dash-chip-btn">
+          <ArrowLeft size={14} aria-hidden="true" /> Médias
         </Link>
       }
     >
       <AppProPageShell>
-        <MediaPublicationDetailView
+        <DashSurface className="erp-card request-detail-card">
+          <MediaPublicationDetailView
           data={data}
           profile={profile}
           isPending={transition.isPending}
@@ -166,12 +136,8 @@ export default function AppMediaPublicationDetailPage() {
           onRejectReasonChange={setReason}
           onAction={runAction}
           onRejectSubmit={handleReject}
-          canReportIncident={canReportIncident}
-          incidentDescription={incidentDescription}
-          onIncidentDescriptionChange={setIncidentDescription}
-          onIncidentSubmit={handleIncidentSubmit}
-          isIncidentPending={reportIncident.isPending}
         />
+        </DashSurface>
       </AppProPageShell>
     </AppPage>
   );
