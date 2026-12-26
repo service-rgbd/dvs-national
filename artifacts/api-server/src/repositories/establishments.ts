@@ -19,19 +19,17 @@ import {
   establishments,
   localities,
   regions,
-  roles,
-  userRoles,
   users,
 } from "@workspace/db";
 
 import { ApiError, badRequest, forbidden, notFound } from "../lib/errors";
+import { canEditOwnEstablishmentFiche } from "../lib/scope-policy";
 import { verifyPassword, type AuthenticatedUser } from "./auth";
 import { assertEstablishmentInScope } from "./establishment-access";
 import {
   establishmentScopeCondition,
   getUserScope,
   isNationalRole,
-  isSchoolHeadRoleCode,
   type UserScope,
 } from "./user-scope";
 
@@ -394,21 +392,9 @@ async function assertSchoolHeadOfEstablishment(
   user: AuthenticatedUser,
   establishmentId: string,
 ): Promise<void> {
-  const rows = await db
-    .select({
-      roleCode: roles.code,
-      establishmentId: userRoles.establishmentId,
-    })
-    .from(userRoles)
-    .innerJoin(roles, eq(userRoles.roleId, roles.id))
-    .where(eq(userRoles.userId, user.id));
-
-  const owns = rows.some(
-    (row) => isSchoolHeadRoleCode(row.roleCode) && row.establishmentId === establishmentId,
-  );
-
-  if (!owns) {
-    throw forbidden("Seul le chef de cet établissement peut modifier la fiche.");
+  const scope = await getUserScope(user);
+  if (!canEditOwnEstablishmentFiche(scope, establishmentId)) {
+    throw forbidden("Seul le chef actif de cet établissement, avec un périmètre valide, peut modifier la fiche.");
   }
 }
 

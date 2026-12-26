@@ -100,6 +100,13 @@ export function schoolHeadEstablishmentId(scope: ScopeIdentity): string | undefi
   return usableId(scope.establishmentId);
 }
 
+/** Écriture de la fiche : décision explicite, compte actif et unique école rattachée. */
+export function canEditOwnEstablishmentFiche(scope: ScopeIdentity, targetId: string): boolean {
+  return scope.scopeDecision === "allow" && scope.accountStatus === "active" &&
+    Boolean(targetId) && schoolHeadEstablishmentId(scope) === targetId;
+}
+
+
 /**
  * Décide le filtre de lecture. `all` n'est renvoyé que pour un rôle national
  * expressément autorisé, compte actif, sans ambiguïté.

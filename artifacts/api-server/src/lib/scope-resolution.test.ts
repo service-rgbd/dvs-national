@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { resolveAssignments, resolveScopeFilter } from "./scope-policy";
+import { canEditOwnEstablishmentFiche, resolveAssignments, resolveScopeFilter } from "./scope-policy";
 
 const EST_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const EST_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -113,5 +113,25 @@ describe("résolution d'affectations", () => {
   it("refuse une affectation territoriale sans identifiant", () => {
     const resolved = resolveAssignments([{ roleCode: "drena_manager" }], "active");
     assert.equal(resolved.scopeDecision, "deny");
+  });
+});
+
+describe("écriture de la fiche établissement", () => {
+  const own = { roleCodes: ["school_head_primary"], establishmentId: EST_A, scopeDecision: "allow" as const, accountStatus: "active" };
+  it("autorise uniquement le propre établissement du chef actif", () => {
+    assert.equal(canEditOwnEstablishmentFiche(own, EST_A), true);
+    assert.equal(canEditOwnEstablishmentFiche({...own, roleCodes:["school_head_secondary"]}, EST_A), true);
+    assert.equal(canEditOwnEstablishmentFiche(own, EST_B), false);
+  });
+  it("refuse les comptes sans périmètre ou avec périmètre ambigu", () => {
+    assert.equal(canEditOwnEstablishmentFiche({...own, establishmentId:undefined}, EST_A), false);
+    assert.equal(canEditOwnEstablishmentFiche({...own, scopeDecision:"ambiguous"}, EST_A), false);
+    assert.equal(canEditOwnEstablishmentFiche({...own, scopeDecision:"deny"}, EST_A), false);
+    assert.equal(canEditOwnEstablishmentFiche({...own, scopeDecision:undefined}, EST_A), false);
+  });
+  it("refuse les comptes suspendus et profils non-chefs", () => {
+    assert.equal(canEditOwnEstablishmentFiche({...own, accountStatus:"inactive"}, EST_A), false);
+    assert.equal(canEditOwnEstablishmentFiche({...own, roleCodes:["dvs_staff"]}, EST_A), false);
+    assert.equal(canEditOwnEstablishmentFiche({...own, roleCodes:["drena_manager"]}, EST_A), false);
   });
 });

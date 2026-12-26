@@ -582,6 +582,12 @@ export interface AppStatisticsResponse {
   requestsByStatus: StatisticsBreakdownItem[];
   activitiesByType: StatisticsBreakdownItem[];
   participation: ActivityParticipation;
+  analytics?: {
+    scopeLabel: string;
+    generatedAt: string;
+    byDrena: { id: string; name: string; regionName: string; establishmentsActive: number; participating: number; activities: number }[];
+    monthlySubmissions: { month: string; count: number }[];
+  };
 }
 
 export type ReportType = typeof ReportType[keyof typeof ReportType];

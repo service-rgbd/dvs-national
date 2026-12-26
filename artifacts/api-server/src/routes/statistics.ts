@@ -32,12 +32,13 @@ router.get("/statistics/public", async (_req, res, next) => {
 
 router.get("/app/statistics", requireAuth, requireRole("dvs_director", "dvs_staff"), async (req, res, next) => {
   try {
-    const stats = await getAppStatistics(req.authUser!);
+    const stats = await getAppStatistics(req.authUser!, true);
     const payload = GetAppStatisticsResponse.parse({
       kpis: stats.kpis,
       participation: stats.participation,
       requestsByStatus: stats.requestsByStatus,
       activitiesByType: stats.activitiesByType,
+      analytics: stats.analytics,
     });
     res.json(payload);
   } catch (error) {

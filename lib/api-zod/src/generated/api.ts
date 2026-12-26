@@ -1389,7 +1389,20 @@ export const GetAppStatisticsResponse = zod.object({
   "establishmentsWithActivity": zod.number().int().min(getAppStatisticsResponseParticipationEstablishmentsWithActivityMin),
   "establishmentsActive": zod.number().int().min(getAppStatisticsResponseParticipationEstablishmentsActiveMin),
   "percentage": zod.number().min(getAppStatisticsResponseParticipationPercentageMin)
-}).describe('Écoles avec au moins une activité \/ établissements actifs du périmètre.')
+ }).describe('Écoles avec au moins une activité \/ établissements actifs du périmètre.'),
+  "analytics": zod.object({
+    "scopeLabel": zod.string(),
+    "generatedAt": zod.string(),
+    "byDrena": zod.array(zod.object({
+      "id": zod.string(), "name": zod.string(), "regionName": zod.string(),
+      "establishmentsActive": zod.number().int().min(0),
+      "participating": zod.number().int().min(0),
+      "activities": zod.number().int().min(0)
+    })),
+    "monthlySubmissions": zod.array(zod.object({
+      "month": zod.string(), "count": zod.number().int().min(0)
+    }))
+  }).optional()
 })
 
 

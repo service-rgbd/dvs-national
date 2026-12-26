@@ -2163,6 +2163,33 @@ components:
             $ref: "#/components/schemas/StatisticsBreakdownItem"
         participation:
           $ref: "#/components/schemas/ActivityParticipation"
+        analytics:
+          description: Agrégats internes du périmètre, facultatifs pour compatibilité avec les versions antérieures.
+          type: object
+          properties:
+            scopeLabel: { type: string }
+            generatedAt: { type: string, format: date-time }
+            byDrena:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  name: { type: string }
+                  regionName: { type: string }
+                  establishmentsActive: { type: integer, minimum: 0 }
+                  participating: { type: integer, minimum: 0 }
+                  activities: { type: integer, minimum: 0 }
+                required: [id, name, regionName, establishmentsActive, participating, activities]
+            monthlySubmissions:
+              type: array
+              items:
+                type: object
+                properties:
+                  month: { type: string }
+                  count: { type: integer, minimum: 0 }
+                required: [month, count]
+          required: [scopeLabel, generatedAt, byDrena, monthlySubmissions]
       required:
         - kpis
         - requestsByStatus

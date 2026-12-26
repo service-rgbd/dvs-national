@@ -1,8 +1,9 @@
-import { and, count, eq, max, or, sql } from "drizzle-orm";
+import { and, count, eq, gte, lt, max, or, sql } from "drizzle-orm";
 
-import { activities, db, drena, establishments, requests, schoolRegistrations } from "@workspace/db";
+import { activities, db, drena, establishments, regions, requests, schoolRegistrations } from "@workspace/db";
 
 import type { AuthenticatedUser } from "./auth";
+import { recentUtcMonths, fillSubmissionMonths } from "../lib/statistics-months";
 import { submittedActivityCondition } from "./activities";
 import { getAppDashboard, type DashboardKpis } from "./dashboard";
 import {
@@ -23,11 +24,19 @@ export type ActivityParticipation = {
   percentage: number;
 };
 
+export type AppStatisticsAnalytics = {
+  scopeLabel: string;
+  generatedAt: string;
+  byDrena: { id: string; name: string; regionName: string; establishmentsActive: number; participating: number; activities: number }[];
+  monthlySubmissions: { month: string; count: number }[];
+};
+
 export type AppStatistics = {
   kpis: DashboardKpis;
   participation: ActivityParticipation;
   requestsByStatus: BreakdownItem[];
   activitiesByType: BreakdownItem[];
+  analytics?: AppStatisticsAnalytics;
 };
 
 export type PublicDrenaStatistic = {
@@ -131,14 +140,57 @@ async function countParticipation(scope: UserScope): Promise<ActivityParticipati
   return { establishmentsWithActivity, establishmentsActive, percentage };
 }
 
-export async function getAppStatistics(user: AuthenticatedUser): Promise<AppStatistics> {
-  const dashboard = await getAppDashboard(user);
-  const scope = await getUserScope(user);
+/** Agrégats sans détail individuel, calculés sur le même périmètre que les KPI. */
+export async function countInternalAnalytics(scope: UserScope): Promise<AppStatisticsAnalytics> {
+  const now = new Date();
+  const range = recentUtcMonths(now);
+  const condition = establishmentScopeCondition(scope);
+  const visibility = submittedActivityCondition(scope);
 
-  const [requestsByStatus, activitiesByType, participation] = await Promise.all([
+  const territorialBase = db.select({
+    id: drena.id,
+    name: drena.name,
+    regionName: regions.name,
+    establishmentsActive: sql<string>`count(distinct ${establishments.id}) filter (where ${establishments.status} = 'active')`,
+    participating: sql<string>`count(distinct ${establishments.id}) filter (where ${establishments.status} = 'active' and ${activities.id} is not null)`,
+    activities: count(activities.id),
+  }).from(establishments)
+    .innerJoin(drena, eq(establishments.drenaId, drena.id))
+    .innerJoin(regions, eq(drena.regionId, regions.id))
+    .leftJoin(activities, and(eq(activities.establishmentId, establishments.id), visibility))
+    .where(condition)
+    .groupBy(drena.id, drena.name, regions.name);
+
+  // Date de soumission effective (pas la date prévue de sortie), en UTC / Côte d’Ivoire.
+  const bucket = sql<string>`to_char(${activities.submittedAt} at time zone 'UTC', 'YYYY-MM')`;
+  const monthlyBase = db.select({ month: bucket, count: count() })
+    .from(activities)
+    .innerJoin(establishments, eq(activities.establishmentId, establishments.id))
+    .where(and(condition, visibility, gte(activities.submittedAt, range.start), lt(activities.submittedAt, range.end)))
+    .groupBy(bucket);
+
+  const [territories, months] = await Promise.all([territorialBase, monthlyBase]);
+  return {
+    scopeLabel: scope.scopeLabel,
+    generatedAt: now.toISOString(),
+    byDrena: territories.map(row => ({
+      id: row.id, name: row.name, regionName: row.regionName,
+      establishmentsActive: Number(row.establishmentsActive),
+      participating: Number(row.participating), activities: Number(row.activities),
+    })),
+    monthlySubmissions: fillSubmissionMonths(range.months, months.map(row=>({month:row.month,count:Number(row.count)}))),
+  };
+}
+
+export async function getAppStatistics(user: AuthenticatedUser, includeAnalytics = false): Promise<AppStatistics> {
+  const dashboard = await getAppDashboard(user);
+  const scope = dashboard.profile;
+
+  const [requestsByStatus, activitiesByType, participation, analytics] = await Promise.all([
     countRequestsByStatus(scope),
     countActivitiesByType(scope),
     countParticipation(scope),
+    includeAnalytics ? countInternalAnalytics(scope) : Promise.resolve(undefined),
   ]);
 
   return {
@@ -146,6 +198,7 @@ export async function getAppStatistics(user: AuthenticatedUser): Promise<AppStat
     participation,
     requestsByStatus,
     activitiesByType,
+    ...(analytics ? { analytics } : {}),
   };
 }
 
