@@ -106,6 +106,20 @@
       "when": 1787113000000,
       "tag": "0015_activity_publication_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1787114000000,
+      "tag": "0016_school_email_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1787115000000,
+      "tag": "0017_web_push_notifications",
+      "breakpoints": true
     }
   ]
 }

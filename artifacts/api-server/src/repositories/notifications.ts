@@ -1,10 +1,11 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 
-import { db, establishments, notifications, roles, userRoles } from "@workspace/db";
+import { db, establishments, notifications, roles, userRoles, users } from "@workspace/db";
 
 import type { RequestStatus, WorkflowAction } from "../lib/workflow";
 import { REQUEST_STATUS_LABELS } from "../lib/workflow";
 import { NATIONAL_ROLE_CODES } from "./user-scope";
+import type { SchoolTx } from "./school-email-challenges";
 
 export async function createNotification(input: {
   userId: string;
@@ -13,8 +14,8 @@ export async function createNotification(input: {
   body?: string;
   resourceType?: string;
   resourceId?: string;
-}): Promise<void> {
-  await db.insert(notifications).values({
+}, writer:typeof db|SchoolTx=db): Promise<void> {
+  await writer.insert(notifications).values({
     userId: input.userId,
     type: input.type,
     title: input.title,
@@ -31,87 +32,31 @@ export async function notifyRequestTransition(input: {
   establishmentId: string;
   creatorId?: string | null;
   reason?: string;
-}): Promise<void> {
-  const inserts: Promise<void>[] = [];
-
-  const [establishment] = await db
-    .select({ name: establishments.name, drenaId: establishments.drenaId })
-    .from(establishments)
-    .where(eq(establishments.id, input.establishmentId))
-    .limit(1);
-
-  const establishmentName = establishment?.name ?? "Établissement";
-  const statusLabel = REQUEST_STATUS_LABELS[input.newStatus];
-
-  if (input.creatorId) {
-    const isCorrection = input.newStatus === "returned_for_correction";
-    inserts.push(
-      createNotification({
-        userId: input.creatorId,
-        type: isCorrection ? "request_returned_for_correction" : "request_status_changed",
-        title: isCorrection
-          ? "Dossier renvoyé pour correction"
-          : `Demande ${statusLabel.toLowerCase()}`,
-        body: isCorrection
-          ? `Votre demande pour ${establishmentName} nécessite des corrections. Contactez le service Voyage Découverte de la DVS.${
-              input.reason ? ` Remarques : ${input.reason}` : ""
-            }`
-          : `Votre demande pour ${establishmentName} est désormais « ${statusLabel} ».${
-              input.reason ? ` Motif : ${input.reason}` : ""
-            }`,
-        resourceType: "request",
-        resourceId: input.requestId,
-      }),
-    );
+}, writer:typeof db|SchoolTx=db): Promise<void> {
+  const records:Array<typeof notifications.$inferInsert>=[];
+  const [establishment]=await writer.select({name:establishments.name,drenaId:establishments.drenaId}).from(establishments).where(eq(establishments.id,input.establishmentId)).limit(1);
+  const name=establishment?.name??"Établissement";
+  const statusLabel=REQUEST_STATUS_LABELS[input.newStatus];
+  if(input.creatorId){
+    const correction=input.newStatus==="returned_for_correction";
+    records.push({userId:input.creatorId,type:correction?"request_returned_for_correction":"request_status_changed",title:correction?"Dossier renvoyé pour correction":`Demande ${statusLabel.toLowerCase()}`,body:`Votre demande pour ${name} est désormais « ${statusLabel} ».${input.reason?" Motif : "+input.reason:""}`,resourceType:"request",resourceId:input.requestId});
   }
-
-  if (input.action === "submit" && establishment?.drenaId) {
-    const drenaManagers = await db
-      .select({ userId: userRoles.userId })
-      .from(userRoles)
-      .innerJoin(roles, eq(userRoles.roleId, roles.id))
-      .where(
-        and(eq(roles.code, "drena_manager"), eq(userRoles.drenaId, establishment.drenaId)),
-      );
-
-    for (const manager of drenaManagers) {
-      inserts.push(
-        createNotification({
-          userId: manager.userId,
-          type: "request_submitted",
-          title: "Nouvelle demande à analyser",
-          body: `${establishmentName} a soumis une demande d'autorisation.`,
-          resourceType: "request",
-          resourceId: input.requestId,
-        }),
-      );
+  const submission=input.action==="submit"||input.action==="resubmit";
+  if(submission||input.action==="forward"){
+    const eligible=writer.select({id:userRoles.userId}).from(userRoles).innerJoin(roles,eq(userRoles.roleId,roles.id)).where(inArray(roles.code,["drena_manager",...NATIONAL_ROLE_CODES]));
+    const assignments=await writer.select({id:users.id,code:roles.code,region:userRoles.regionId,dren:userRoles.drenaId,dden:userRoles.ddenaId,school:userRoles.establishmentId}).from(users).innerJoin(userRoles,eq(users.id,userRoles.userId)).innerJoin(roles,eq(roles.id,userRoles.roleId)).where(and(eq(users.status,"active"),inArray(users.id,eligible)));
+    const group=new Map<string,typeof assignments>();
+    for(const row of assignments){const list=group.get(row.id)??[];list.push(row);group.set(row.id,list);}
+    for(const [userId,rows] of group){
+      if(userId===input.creatorId)continue;
+      const national=rows.every(r=>(r.code==="dvs_director"||r.code==="dvs_staff")&&!r.region&&!r.dren&&!r.dden&&!r.school);
+      const drena=Boolean(establishment?.drenaId)&&rows.every(r=>r.code==="drena_manager"&&r.dren===establishment?.drenaId&&!r.dden&&!r.school);
+      if(submission&&drena)records.push({userId,type:"request_submitted",title:"Nouvelle demande à analyser",body:`${name} a soumis une demande d'autorisation.`,resourceType:"request",resourceId:input.requestId});
+      else if(national)records.push({userId,type:submission?"request_submitted_dvs":"request_forwarded",title:submission?"Nouvelle sortie soumise":"Demande transmise par la DREN",body:submission?`Une demande de ${name} est en attente d’analyse DREN.`:`Demande de ${name} en attente de décision DVS.`,resourceType:"request",resourceId:input.requestId});
     }
   }
+  if(records.length)await writer.insert(notifications).values(records);
 
-  if (input.action === "forward") {
-    const dvsUsers = await db
-      .select({ userId: userRoles.userId })
-      .from(userRoles)
-      .innerJoin(roles, eq(userRoles.roleId, roles.id))
-      .where(inArray(roles.code, [...NATIONAL_ROLE_CODES]));
-
-    for (const dvsUser of dvsUsers) {
-      inserts.push(
-        createNotification({
-          userId: dvsUser.userId,
-          type: "request_forwarded",
-          title: "Demande transmise par la DREN",
-          body: `Demande de ${establishmentName} en attente de décision DVS.`,
-          resourceType: "request",
-          resourceId: input.requestId,
-        }),
-      );
-    }
-  }
-
-  if (inserts.length > 0) {
-    await Promise.all(inserts);
-  }
 }
 
 export async function listNotifications(userId: string, unreadOnly = false) {

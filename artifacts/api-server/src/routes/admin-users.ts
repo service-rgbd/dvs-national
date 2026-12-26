@@ -98,6 +98,7 @@ router.get(
         pageSize: query.pageSize ?? 50,
         drenaId: registrationScope.mode === "drena" ? registrationScope.drenaId : undefined,
         nationalUnfiltered: registrationScope.mode === "all",
+        registrationId:query.registrationId,
       });
       const canReview = await actorCanReviewSchoolRegistrations(req.authUser!);
       res.json(
@@ -105,6 +106,8 @@ router.get(
           data: result.data.map((item) => ({
             ...item,
             createdAt: item.createdAt.toISOString(),
+            emailVerifiedAt:item.emailVerifiedAt?.toISOString()??null,
+            expiresAt:item.expiresAt?.toISOString()??null,
           })),
           pagination: result.pagination,
           canReview,

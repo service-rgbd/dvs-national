@@ -7,10 +7,9 @@ import { badRequest, forbidden, notFound } from "../lib/errors";
 import type { AuthenticatedUser } from "./auth";
 import { deleteSessionsForUser, findUserByEmail, hashPassword } from "./auth";
 import {
-  actorCanReviewSchoolRegistrations,
+  approveSchoolRegistration,
   claimOfficialEstablishment,
-  hasPendingSchoolRegistration,
-  settlePendingSchoolRegistration,
+  getSchoolRegistrationForUser,
 } from "./school-registrations";
 import {
   ADMIN_ROLE_CODES,
@@ -417,36 +416,20 @@ export async function updateAdminUser(
   const existing = await getAdminUserById(userId);
   if (!existing) throw notFound("Compte introuvable.");
 
-  const reviewsRegistration =
-    input.status === "active" &&
-    (existing.status === "pending_verification" || (await hasPendingSchoolRegistration(userId)));
-
-  if (reviewsRegistration && !(await actorCanReviewSchoolRegistrations(actor))) {
-    throw forbidden(
-      "La validation des inscriptions est réservée à l’administrateur, ou au collaborateur DVS qu’il a autorisé.",
-    );
-  }
-
-  if (
-    input.status === "active" &&
-    isSchoolHeadRoleCode(existing.roleCode) &&
-    !existing.establishmentId
-  ) {
-    if (reviewsRegistration) {
-      await settlePendingSchoolRegistration(userId);
-      const refreshed = await getAdminUserById(userId);
-      if (!refreshed?.establishmentId) {
-        throw badRequest(
-          "Rattachez ce compte à un établissement du référentiel avant de l’activer.",
-        );
-      }
-    } else {
-      throw badRequest(
-        "Rattachez ce compte à un établissement du référentiel avant de l’activer.",
-      );
+  if(input.status==="active"){
+    const registration=await getSchoolRegistrationForUser(userId);
+    if(registration&&registration.status!=="active"){
+      await approveSchoolRegistration(actor,userId);
+      const approved=await getAdminUserById(userId);
+      if(!approved)throw notFound("Compte introuvable.");
+      return approved;
     }
-  } else if (input.status === "active") {
-    await settlePendingSchoolRegistration(userId);
+    if(existing.status==="pending_verification"&&isSchoolHeadRoleCode(existing.roleCode)){
+      throw forbidden("Une demande d’inscription vérifiée est requise.");
+    }
+    if(isSchoolHeadRoleCode(existing.roleCode)&&!existing.establishmentId){
+      throw badRequest("Rattachez ce compte à un établissement du référentiel avant de l’activer.");
+    }
   }
 
   await db

@@ -53,7 +53,11 @@ export type RegisterSchoolBody = {
   establishmentName: string;
   drenaId: string;
   cycle: 'primaire' | 'secondaire';
+  verificationCode: string;
 };
+
+export const requestSchoolEmailCode = (email:string):Promise<{expiresInSeconds:number;resendAfterSeconds:number}> =>
+  customFetch('/api/auth/register-school/email-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
 
 export type RegisterSchoolResponse = {
   message: string;
@@ -99,6 +103,8 @@ export type SchoolRegistrationSummary = {
   status: string;
   userStatus: string;
   createdAt: string;
+  emailVerifiedAt: string | null;
+  expiresAt: string | null;
 };
 
 export type ListSchoolRegistrationsResponse = {
@@ -108,12 +114,13 @@ export type ListSchoolRegistrationsResponse = {
 };
 
 export const listSchoolRegistrations = async (
-  params?: { page?: number; pageSize?: number },
+  params?: { page?: number; pageSize?: number; registrationId?: string },
   options?: Parameters<typeof customFetch>[1],
 ): Promise<ListSchoolRegistrationsResponse> => {
   const search = new URLSearchParams();
   if (params?.page !== undefined) search.set('page', String(params.page));
   if (params?.pageSize !== undefined) search.set('pageSize', String(params.pageSize));
+  if(params?.registrationId)search.set('registrationId',params.registrationId);
   const qs = search.toString();
   return customFetch<ListSchoolRegistrationsResponse>(
     qs ? `/api/app/admin/school-registrations?${qs}` : '/api/app/admin/school-registrations',
@@ -121,11 +128,11 @@ export const listSchoolRegistrations = async (
   );
 };
 
-export const getListSchoolRegistrationsQueryKey = (params?: { page?: number; pageSize?: number }) =>
+export const getListSchoolRegistrationsQueryKey = (params?: { page?: number; pageSize?: number; registrationId?: string }) =>
   ['/api/app/admin/school-registrations', ...(params ? [params] : [])] as const;
 
 export function useListSchoolRegistrations<TData = ListSchoolRegistrationsResponse, TError = unknown>(
-  params?: { page?: number; pageSize?: number },
+  params?: { page?: number; pageSize?: number; registrationId?: string },
   options?: {
     query?: Omit<UseQueryOptions<ListSchoolRegistrationsResponse, TError, TData>, 'queryKey' | 'queryFn'>;
   },

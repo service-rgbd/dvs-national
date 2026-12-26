@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { AppPage } from '@/components/app/AppPage';
 import { NotificationCenter } from '@/components/app/notifications/NotificationCenter';
+import { PushNotificationControl } from '@/components/app/notifications/PushNotificationControl';
 import { pageCountOf, pageSlice } from '@/components/app/ListPager';
 import { AppProLoading } from '@/components/app/pro/AppProLoading';
 import { AppProPageShell } from '@/components/app/pro/AppProPageShell';
@@ -138,6 +139,7 @@ export default function AppNotificationsPage() {
               </button>
             </header>
 
+            <PushNotificationControl/>
             <div className="notif-toolbar">
               <form className="notif-search" role="search" onSubmit={(event) => event.preventDefault()}>
                 <Search size={16} aria-hidden="true" />

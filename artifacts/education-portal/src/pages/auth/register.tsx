@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { PasswordInput } from '@/components/auth/PasswordInput';
@@ -7,7 +7,7 @@ import { agentsLoginUrl, publicPortalUrl } from '@/config/agents-portal';
 import { institution } from '@/config/institution';
 import { publicRoutes } from '@/content/routes';
 import { usePageSeo } from '@/hooks/use-page-seo';
-import { ApiError, useListPublicDrena, useRegisterSchool } from '@workspace/api-client-react';
+import { ApiError, requestSchoolEmailCode, useListPublicDrena, useRegisterSchool } from '@workspace/api-client-react';
 
 import './login.css';
 
@@ -16,6 +16,27 @@ const LOGIN_COVER_SRC = '/login/vie-scolaire-classe.png';
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [verificationCode,setVerificationCode]=useState('');
+  const [codeEmail,setCodeEmail]=useState('');
+  const [resendUntil,setResendUntil]=useState(0);
+  const [clock,setClock]=useState(Date.now());
+  const [sendingCode,setSendingCode]=useState(false);
+  const [codeInfo,setCodeInfo]=useState('');
+  useEffect(()=>{if(!resendUntil)return;const timer=window.setInterval(()=>setClock(Date.now()),1000);return()=>window.clearInterval(timer);},[resendUntil]);
+  const cooldown=Math.max(0,Math.ceil((resendUntil-clock)/1000));
+  async function sendCode(){
+    const target=email.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)){setErrorMessage('Renseignez une adresse e-mail valide.');return;}
+    setSendingCode(true);setCodeInfo('');setErrorMessage(null);setVerificationCode('');
+    try{
+      const response=await requestSchoolEmailCode(target);
+      setCodeEmail(target);setClock(Date.now());setResendUntil(Date.now()+response.resendAfterSeconds*1000);
+      setCodeInfo('Code envoyé. Consultez votre boîte e-mail et vos indésirables.');
+    }catch(error){
+      const data=error instanceof ApiError?error.data as {error?:{message?:string}}|null:null;
+      setErrorMessage(data?.error?.message??'Envoi du code impossible.');
+    }finally{setSendingCode(false);}
+  }
   const [password, setPassword] = useState('');
   const [establishmentName, setEstablishmentName] = useState('');
   const [drenaId, setDrenaId] = useState('');
@@ -26,7 +47,7 @@ export default function RegisterPage() {
   usePageSeo({
     title: 'Inscription établissement — PNIGVS',
     description:
-      'L’école rejoint le référentiel de sa DREN. La DVS active ensuite le compte.',
+      'Confirmez votre e-mail. La DVS valide ensuite la demande.',
   });
 
   const drenaQuery = useListPublicDrena();
@@ -42,6 +63,9 @@ export default function RegisterPage() {
         setSuccess({ message: payload.message, drenaName: payload.drenaName });
         setErrorMessage(null);
         setPassword('');
+        setVerificationCode('');
+        setCodeEmail('');
+        setResendUntil(0);
       },
       onError: (error) => {
         if (error instanceof ApiError && error.status === 429) {
@@ -61,6 +85,7 @@ export default function RegisterPage() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
+    if(codeEmail!==email.trim().toLowerCase()||!/^\d{6}$/.test(verificationCode)){setErrorMessage('Confirmez votre e-mail avec le code à 6 chiffres.');return;}
     register.mutate({
       data: {
         fullName: fullName.trim(),
@@ -69,12 +94,13 @@ export default function RegisterPage() {
         establishmentName: establishmentName.trim(),
         drenaId,
         cycle,
+        verificationCode,
       },
     });
   }
 
   return (
-    <div className="login-screen">
+    <div className="login-screen login-screen--register">
       <header className="login-screen-top">
         <a href={publicPortalUrl(publicRoutes.home)} className="login-screen-brand">
           <DvsLogo className="login-screen-mark" />
@@ -101,8 +127,7 @@ export default function RegisterPage() {
             <p className="eyebrow">{institution.platform.name}</p>
             <h1>Inscription des établissements</h1>
             <p>
-              L’école est créée dans le référentiel de sa DREN, avec les établissements déjà
-              recensés. Les inscriptions se font au fur et à mesure.
+              Confirmez votre e-mail, puis transmettez la demande à la DVS. Elle reste valable 48 heures.
             </p>
           </div>
         </aside>
@@ -112,8 +137,7 @@ export default function RegisterPage() {
             <header>
               <h2>Inscrire mon école</h2>
               <p>
-                Demande transmise à la {institution.direction.shortName}. Le compte n’est actif
-                qu’après vérification.
+                Vérifiez votre e-mail. Votre demande sera examinée par la {institution.direction.shortName}.
               </p>
             </header>
 
@@ -245,12 +269,17 @@ export default function RegisterPage() {
                     autoComplete="email"
                     required
                     value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    disabled={register.isPending}
+                    onChange={(event) => {setEmail(event.target.value);setCodeEmail('');setVerificationCode('');setCodeInfo('');setResendUntil(0);}}
+                    disabled={register.isPending||sendingCode}
                     placeholder="directeur@ecole.ci"
                   />
                 </div>
 
+                <div className="login-screen-field registration-email-verify">
+                  <button type="button" className="outline-btn" onClick={()=>void sendCode()} disabled={sendingCode||register.isPending||cooldown>0}>{sendingCode?'Envoi…':cooldown>0?'Renvoyer dans '+cooldown+' s':codeEmail?'Renvoyer le code':'Envoyer le code de vérification'}</button>
+                  {codeInfo&&<p role="status">{codeInfo}</p>}
+                  {codeEmail===email.trim().toLowerCase()&&codeEmail&&<><label htmlFor="register-email-code">Code reçu par e-mail</label><input id="register-email-code" name="verificationCode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" value={verificationCode} onChange={e=>setVerificationCode(e.target.value.replace(/\D/g,'').slice(0,6))} disabled={register.isPending||sendingCode} required/></>}
+                </div>
                 <div className="login-screen-field">
                   <label htmlFor="register-password">Mot de passe</label>
                   <PasswordInput
@@ -291,7 +320,7 @@ export default function RegisterPage() {
                 <button
                   type="submit"
                   className="login-screen-submit"
-                  disabled={register.isPending || !drenaId || establishmentName.trim().length < 3}
+                  disabled={register.isPending || sendingCode || !drenaId || establishmentName.trim().length < 3 || codeEmail!==email.trim().toLowerCase() || verificationCode.length!==6}
                 >
                   {register.isPending ? (
                     <>
@@ -299,7 +328,7 @@ export default function RegisterPage() {
                       Envoi de la demande…
                     </>
                   ) : (
-                    'Transmettre l’inscription'
+                    'Confirmer et transmettre'
                   )}
                 </button>
               </form>

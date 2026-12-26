@@ -20,7 +20,11 @@ export const RegisterSchoolBody = zod.object({
   establishmentName: zod.string().trim().min(3).max(500),
   drenaId: zod.string().uuid(),
   cycle: zod.enum(["primaire", "secondaire"]),
+  verificationCode: zod.string().regex(/^\d{6}$/),
 });
+
+export const SchoolEmailCodeBody = zod.object({email:zod.string().trim().email().max(255)});
+export const SchoolEmailCodeResponse = zod.object({expiresInSeconds:zod.number().int(),resendAfterSeconds:zod.number().int()});
 
 export const RegisterSchoolResponse = zod.object({
   message: zod.string(),
@@ -32,6 +36,7 @@ export const RegisterSchoolResponse = zod.object({
 export const ListSchoolRegistrationsQueryParams = zod.object({
   page: zod.coerce.number().int().min(1).optional(),
   pageSize: zod.coerce.number().int().min(1).max(100).optional(),
+  registrationId:zod.string().uuid().optional(),
 });
 
 export const ListSchoolRegistrationsResponse = zod.object({
@@ -50,6 +55,8 @@ export const ListSchoolRegistrationsResponse = zod.object({
       status: zod.string(),
       userStatus: zod.string(),
       createdAt: zod.string(),
+      emailVerifiedAt: zod.string().nullable(),
+      expiresAt: zod.string().nullable(),
     }),
   ),
   pagination: zod.object({

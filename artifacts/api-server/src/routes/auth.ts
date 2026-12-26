@@ -5,6 +5,8 @@ import {
   AuthLoginResponse,
   RegisterSchoolBody,
   RegisterSchoolResponse,
+  SchoolEmailCodeBody,
+  SchoolEmailCodeResponse,
 } from "@workspace/api-zod";
 
 import { unauthorized } from "../lib/errors";
@@ -28,7 +30,9 @@ import {
   updateLastLogin,
   verifyPasswordOrDummy,
 } from "../repositories/auth";
-import { registerSchool } from "../repositories/school-registrations";
+import { getSchoolRegistrationForUser, registerSchool } from "../repositories/school-registrations";
+import { effectiveRegistrationStatus } from "../lib/school-email-policy";
+import { beginSchoolEmailVerification } from "../repositories/school-email-challenges";
 import { SESSION_COOKIE_NAME } from "../config/auth";
 
 const router: IRouter = Router();
@@ -76,9 +80,11 @@ router.post("/auth/login", async (req, res, next) => {
     }
 
     if (user.status === "pending_verification") {
-      throw unauthorized(
-        "Votre inscription est en cours de vérification par la Direction de la Vie Scolaire.",
-      );
+      const registration=await getSchoolRegistrationForUser(user.id);
+      const status=registration?effectiveRegistrationStatus(registration,new Date()):"pending";
+      if(status==="expired")throw unauthorized("Votre demande a expiré. Reprenez l’inscription avec le même e-mail.");
+      if(status==="email_unverified")throw unauthorized("Confirmez votre e-mail en reprenant l’inscription.");
+      throw unauthorized("Votre inscription est en cours de vérification par la Direction de la Vie Scolaire.");
     }
 
     if (user.status !== "active") {
@@ -111,6 +117,20 @@ router.post("/auth/login", async (req, res, next) => {
   }
 });
 
+router.post("/auth/register-school/email-code", async (req,res,next)=>{
+  try {
+    const body=SchoolEmailCodeBody.parse(req.body);
+    const ip=getClientIp(req)??"unknown";
+    if(isLoginRateLimited("registration-mail:"+ip)) {
+      res.status(429).json({error:{code:"RATE_LIMITED",message:"Trop de demandes. Réessayez plus tard."}});
+      return;
+    }
+    const result=await beginSchoolEmailVerification(body.email);
+    res.setHeader("Cache-Control","no-store");
+    res.status(200).json(SchoolEmailCodeResponse.parse(result));
+  } catch(error){next(error);}
+});
+
 router.post("/auth/register-school", async (req, res, next) => {
   try {
     const body = RegisterSchoolBody.parse(req.body);
@@ -134,6 +154,7 @@ router.post("/auth/register-school", async (req, res, next) => {
       establishmentName: body.establishmentName,
       drenaId: body.drenaId,
       cycle: body.cycle,
+      verificationCode: body.verificationCode,
     });
 
     resetLoginRateLimit(rateLimitKey);
@@ -141,7 +162,7 @@ router.post("/auth/register-school", async (req, res, next) => {
       matched: result.matched,
       drenaName: result.drenaName,
       establishmentName: result.establishmentName,
-      message: `${result.establishmentName} est rattaché à ${result.drenaName} et figure dans l’annuaire. La DVS activera le compte après vérification.`,
+      message: `Courriel confirmé. La demande de ${result.establishmentName} est transmise à la DVS ; elle expire après 48 heures sans validation.`,
     });
     res.status(201).json(payload);
   } catch (error) {

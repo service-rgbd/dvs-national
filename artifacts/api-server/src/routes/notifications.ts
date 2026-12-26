@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { z, ZodError } from "zod";
 import {
   ListNotificationsQueryParams,
   ListNotificationsResponse,
@@ -6,7 +7,8 @@ import {
   MarkNotificationReadResponse,
 } from "@workspace/api-zod";
 
-import { notFound } from "../lib/errors";
+import { ApiError, notFound, unauthorized, serviceUnavailable } from "../lib/errors";
+import { publicPushSettings,savePushSubscription,removePushSubscription,hasPushSubscription } from "../repositories/push-notifications";
 import { serializeNotification } from "../lib/serializers";
 import { requireAuth } from "../middleware/auth";
 import { listNotifications, markNotificationRead } from "../repositories/notifications";
@@ -37,5 +39,12 @@ router.post("/notifications/:id/read", requireAuth, async (req, res, next) => {
     next(error);
   }
 });
+
+const endpointBody=z.object({endpoint:z.string().url().max(2048)});
+const subscriptionBody=endpointBody.extend({keys:z.object({p256dh:z.string().regex(/^[A-Za-z0-9_-]{87}$/),auth:z.string().regex(/^[A-Za-z0-9_-]{22}$/)})});
+router.get("/notifications/push/config",requireAuth,(_req,res)=>{res.setHeader("Cache-Control","no-store");res.json(publicPushSettings());});
+router.post("/notifications/push/status",requireAuth,async(req,res,next)=>{try{if(!req.sessionId)throw unauthorized();const {endpoint}=endpointBody.parse(req.body);res.setHeader("Cache-Control","no-store");res.json({active:await hasPushSubscription(req.authUser!.id,req.sessionId,endpoint)});}catch(error){next(error instanceof ApiError||error instanceof ZodError?error:serviceUnavailable("Service de notifications indisponible."));}});
+router.post("/notifications/push/subscribe",requireAuth,async(req,res,next)=>{try{if(!req.sessionId)throw unauthorized();await savePushSubscription(req.authUser!.id,req.sessionId,subscriptionBody.parse(req.body));res.status(204).send();}catch(error){next(error instanceof ApiError||error instanceof ZodError?error:serviceUnavailable("Service de notifications indisponible."));}});
+router.post("/notifications/push/unsubscribe",requireAuth,async(req,res,next)=>{try{if(!req.sessionId)throw unauthorized();const {endpoint}=endpointBody.parse(req.body);await removePushSubscription(req.authUser!.id,req.sessionId,endpoint);res.status(204).send();}catch(error){next(error instanceof ApiError||error instanceof ZodError?error:serviceUnavailable("Service de notifications indisponible."));}});
 
 export default router;

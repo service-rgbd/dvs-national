@@ -203,6 +203,37 @@
   overflow-y: auto;
 }
 
+/* Le formulaire d’inscription dépasse l’écran : le visuel de gauche
+   reste dans un cadre fixe pour que la photo ne s’allonge pas au scroll. */
+@media (min-width: 901px) {
+  .login-screen--register {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .login-screen--register .login-screen-body {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .login-screen--register .login-screen-visual {
+    min-height: 0;
+    height: 100%;
+    align-self: stretch;
+  }
+
+  .login-screen--register .login-screen-photo {
+    object-fit: cover;
+    object-position: center 35%;
+  }
+
+  .login-screen--register .login-screen-panel--register {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
 .login-screen-form-wrap {
   width: 100%;
   max-width: 26rem;

@@ -100,9 +100,11 @@ export function notificationHref(item: {
 
 /** Lien vers le sujet déjà porté par la notification, sinon rien. */
 export function notificationSubjectHref(item: {
+  type?:string|null;
   resourceType?: string | null;
   resourceId?: string | null;
 }): string | null {
+  if (item.resourceType === 'school_registration' && item.resourceId) return item.type==='school_registration_approved'?null:appRoutes.adminAccounts+'?inscription='+encodeURIComponent(item.resourceId);
   if (item.resourceType === 'request' && item.resourceId) {
     return appRoutes.requestDetail(item.resourceId);
   }
@@ -132,7 +134,7 @@ export function notificationGroupId(
   if (kind === 'drena' && type === 'request_submitted') {
     return 'inbox';
   }
-  if (kind === 'dvs' && type === 'request_forwarded') {
+  if (kind === 'dvs' && (type === 'request_forwarded'||type==='request_submitted_dvs'||type==='school_registration_submitted'||type==='school_registration_expiring')) {
     return 'inbox';
   }
   if (type.startsWith('request_')) return 'circuit';

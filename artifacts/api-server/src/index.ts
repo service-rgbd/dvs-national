@@ -2,6 +2,8 @@ import app from "./app";
 import { dispatchActivityReminders } from "./lib/activity-reminders";
 import { logger } from "./lib/logger";
 import { runRetentionJobs } from "./lib/retention";
+import { dispatchPendingPushNotifications } from "./repositories/push-notifications";
+import { runSchoolRegistrationDeadlines } from "./repositories/school-registrations";
 
 const rawPort = process.env["PORT"];
 
@@ -33,6 +35,12 @@ app.listen(port, host, (err) => {
     logger.warn({ err }, "Activity reminders dispatch failed at startup");
   });
 
+  const runPush=()=>void dispatchPendingPushNotifications().catch(()=>logger.warn("Web Push dispatch unavailable"));
+  runPush();
+  setInterval(runPush, 30_000).unref();
+  const runDeadlines=()=>void runSchoolRegistrationDeadlines().catch(()=>logger.warn("School registration deadline job unavailable"));
+  runDeadlines();
+  setInterval(runDeadlines, 60_000).unref();
   const reminderIntervalMs = 6 * 60 * 60 * 1000;
   setInterval(() => {
     void dispatchActivityReminders().catch((err) => {

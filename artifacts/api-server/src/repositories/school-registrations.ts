@@ -1,10 +1,11 @@
-import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, inArray, lte, notExists } from "drizzle-orm";
 
 import {
   db,
   drena,
   establishments,
   localities,
+  notifications,
   roles,
   schoolRegistrations,
   userRoles,
@@ -12,7 +13,12 @@ import {
 } from "@workspace/db";
 
 import { badRequest, forbidden, notFound } from "../lib/errors";
-import { findUserByEmail, hashPassword, type AuthenticatedUser } from "./auth";
+import { hashPassword, verifyPasswordOrDummy, type AuthenticatedUser } from "./auth";
+import { writeAuditLog } from "../lib/audit";
+import { effectiveRegistrationStatus, normalizedEmail, REGISTRATION_TTL_MS } from "../lib/school-email-policy";
+import { verifySchoolEmailCode, type SchoolTx } from "./school-email-challenges";
+import { getUserScope } from "./user-scope";
+import { registrationListScope } from "../lib/scope-policy";
 
 export type SchoolCycle = "primaire" | "secondaire";
 
@@ -30,6 +36,8 @@ export type SchoolRegistrationSummary = {
   status: string;
   userStatus: string;
   createdAt: Date;
+  emailVerifiedAt: Date | null;
+  expiresAt: Date | null;
 };
 
 function normalizeName(value: string): string {
@@ -48,10 +56,10 @@ export async function enrollSchoolEstablishment(input: {
   regionId: string;
   cycle: SchoolCycle;
   exceptUserId?: string;
-}) {
+}, connection: typeof db | SchoolTx = db) {
   const name = input.name.trim();
   const needle = normalizeName(name);
-  const directory = await db
+  const directory = await connection
     .select({
       id: establishments.id,
       name: establishments.name,
@@ -70,10 +78,10 @@ export async function enrollSchoolEstablishment(input: {
       drenaId: input.drenaId,
       cycle: input.cycle,
       exceptUserId: input.exceptUserId,
-    });
+    }, connection);
   }
 
-  const places = await db
+  const places = await connection
     .select({ id: localities.id, name: localities.name })
     .from(localities)
     .where(eq(localities.drenaId, input.drenaId));
@@ -83,10 +91,9 @@ export async function enrollSchoolEstablishment(input: {
     .filter((item) => item.key.length >= 4 && needle.includes(item.key))
     .sort((left, right) => right.key.length - left.key.length)[0]?.place;
 
-  const fallback = places[0];
-  const chosen = locality ?? fallback;
+  const chosen = locality;
   if (!chosen) {
-    throw badRequest("Aucune localité n’est rattachée à cette DREN.");
+    throw badRequest("Localité non identifiée. Rattachez l’école à un établissement officiel avant activation.");
   }
 
   const usedCodes = new Set(directory.map((row) => row.code));
@@ -104,7 +111,7 @@ export async function enrollSchoolEstablishment(input: {
   }
 
   const cycleValue = input.cycle === "secondaire" ? "2" : "1";
-  const [created] = await db
+  const [created] = await connection
     .insert(establishments)
     .values({
       regionId: input.regionId,
@@ -115,7 +122,7 @@ export async function enrollSchoolEstablishment(input: {
       authorizedCycle: cycleValue,
       recognizedCycle: cycleValue,
       status: "active",
-      portalActivityAuthorized: true,
+      portalActivityAuthorized: false,
       sourceFile: "inscription-ecole",
     })
     .returning({
@@ -144,8 +151,8 @@ export async function claimOfficialEstablishment(input: {
   drenaId: string;
   cycle: SchoolCycle;
   exceptUserId?: string;
-}) {
-  const [establishment] = await db
+}, connection: typeof db | SchoolTx = db) {
+  const [establishment] = await connection
     .select({
       id: establishments.id,
       name: establishments.name,
@@ -175,7 +182,7 @@ export async function claimOfficialEstablishment(input: {
   }
 
   const roleCode = roleCodeForCycle(input.cycle);
-  const [taken] = await db
+  const [taken] = await connection
     .select({ userId: userRoles.userId })
     .from(userRoles)
     .innerJoin(roles, eq(userRoles.roleId, roles.id))
@@ -193,88 +200,66 @@ function roleCodeForCycle(cycle: SchoolCycle): "school_head_primary" | "school_h
   return cycle === "secondaire" ? "school_head_secondary" : "school_head_primary";
 }
 
-export async function registerSchool(input: {
-  email: string;
-  fullName: string;
-  password: string;
-  establishmentName: string;
-  drenaId: string;
-  cycle: SchoolCycle;
-}): Promise<{ matched: boolean; drenaName: string; establishmentName: string }> {
-  if (input.password.length < 12) {
-    throw badRequest("Le mot de passe doit contenir au moins 12 caractères.");
+async function notifyRegistrationReviewers(tx:SchoolTx,registrationId:string,kind:"submitted"|"expiring"="submitted",since?:Date) {
+  // Resolve all assignments for active users; deny mixed/scoped national identities.
+  const candidates=tx.select({id:userRoles.userId}).from(userRoles).innerJoin(roles,eq(userRoles.roleId,roles.id)).where(inArray(roles.code,["dvs_director","dvs_staff"]));
+  const rows=await tx.select({id:users.id,authorized:users.canReviewSchoolRegistrations,role:roles.code,region:userRoles.regionId,dren:userRoles.drenaId,dden:userRoles.ddenaId,school:userRoles.establishmentId})
+    .from(users).innerJoin(userRoles,eq(users.id,userRoles.userId)).innerJoin(roles,eq(userRoles.roleId,roles.id)).where(and(eq(users.status,"active"),inArray(users.id,candidates)));
+  const groups=new Map<string,typeof rows>();
+  for(const row of rows){const list=groups.get(row.id)??[];list.push(row);groups.set(row.id,list);}
+  const ids=new Set<string>();
+  for(const [id,assignments] of groups){
+    if(!assignments.every(item=>["dvs_director","dvs_staff"].includes(item.role)&&!item.region&&!item.dren&&!item.dden&&!item.school))continue;
+    if(assignments.some(row=>row.role==="dvs_director"||(row.role==="dvs_staff"&&row.authorized)))ids.add(id);
   }
-
-  const [directorate] = await db
-    .select({
-      id: drena.id,
-      name: drena.name,
-      regionId: drena.regionId,
-    })
-    .from(drena)
-    .where(eq(drena.id, input.drenaId))
-    .limit(1);
-
-  if (!directorate) {
-    throw badRequest("DREN introuvable.");
+  const type="school_registration_"+kind;
+  if(since&&ids.size){
+    const seen=await tx.select({id:notifications.userId}).from(notifications).where(and(eq(notifications.resourceId,registrationId),eq(notifications.type,type),gte(notifications.createdAt,since),inArray(notifications.userId,[...ids])));
+    for(const item of seen)ids.delete(item.id);
   }
+  if(ids.size)await tx.insert(notifications).values([...ids].map(userId=>({userId,type,title:kind==="submitted"?"Nouvelle inscription scolaire":"Inscription bientôt expirée",body:kind==="submitted"?"Une demande vérifiée attend une décision DVS (48 h).":"Une demande vérifiée expire dans moins de 6 heures.",resourceType:"school_registration",resourceId:registrationId})));
 
-  const existing = await findUserByEmail(input.email);
-  if (existing) {
-    throw badRequest("Un compte existe déjà avec cet e-mail.");
-  }
+}
 
-  const roleCode = roleCodeForCycle(input.cycle);
-  const [role] = await db
-    .select({ id: roles.id })
-    .from(roles)
-    .where(eq(roles.code, roleCode))
-    .limit(1);
-
-  if (!role) {
-    throw badRequest("Rôle établissement introuvable. Contactez la DVS.");
-  }
-
-  const establishment = await enrollSchoolEstablishment({
-    name: input.establishmentName,
-    drenaId: directorate.id,
-    regionId: directorate.regionId,
-    cycle: input.cycle,
+export async function registerSchool(input:{
+  email:string;fullName:string;password:string;establishmentName:string;drenaId:string;cycle:SchoolCycle;verificationCode:string;
+}):Promise<{matched:boolean;drenaName:string;establishmentName:string}> {
+  const email=normalizedEmail(input.email);
+  const result=await db.transaction(async(tx)=>{
+    if(!(await verifySchoolEmailCode(tx,email,input.verificationCode)))return null;
+    const now=new Date();
+    const [directorate]=await tx.select({id:drena.id,name:drena.name,regionId:drena.regionId}).from(drena).where(eq(drena.id,input.drenaId)).limit(1);
+    if(!directorate)throw badRequest("DREN introuvable.");
+    const [existing]=await tx.select().from(users).where(eq(users.email,email)).for("update");
+    const [role]=await tx.select({id:roles.id}).from(roles).where(eq(roles.code,roleCodeForCycle(input.cycle))).limit(1);
+    if(!role)throw badRequest("Rôle établissement introuvable. Contactez la DVS.");
+    let registrationId:string;
+    const expiresAt=new Date(now.getTime()+REGISTRATION_TTL_MS);
+    if(existing){
+      const [previous]=await tx.select().from(schoolRegistrations).where(eq(schoolRegistrations.userId,existing.id)).orderBy(desc(schoolRegistrations.createdAt)).limit(1).for("update");
+      if(!previous||existing.status!=="pending_verification"||!["expired","email_unverified"].includes(effectiveRegistrationStatus(previous,now))
+        ||previous.drenaId!==input.drenaId||previous.cycle!==input.cycle||normalizeName(previous.establishmentName)!==normalizeName(input.establishmentName)
+        ||!(await verifyPasswordOrDummy(input.password,existing.passwordHash))) throw badRequest("Demande déjà enregistrée ou renseignements incompatibles. Contactez la DVS.");
+      const assignments=await tx.select().from(userRoles).where(eq(userRoles.userId,existing.id));
+      if(assignments.length!==1||assignments[0]?.roleId!==role.id)throw badRequest("Rattachement à vérifier par la DVS.");
+      await tx.update(schoolRegistrations).set({status:"pending",emailVerifiedAt:now,expiresAt,updatedAt:now}).where(eq(schoolRegistrations.id,previous.id));
+      registrationId=previous.id;
+      await writeAuditLog({userId:existing.id,action:"school_registration.renew",entityType:"school_registration",entityId:registrationId},tx);
+    }else{
+      const [created]=await tx.insert(users).values({email,fullName:input.fullName.trim(),passwordHash:await hashPassword(input.password),status:"pending_verification"}).returning({id:users.id});
+      if(!created)throw badRequest("Impossible d’enregistrer la demande.");
+      // No public school creation, no assignment to an existing school until approval.
+      await tx.insert(userRoles).values({userId:created.id,roleId:role.id,establishmentId:null,drenaId:directorate.id,regionId:directorate.regionId});
+      const [registration]=await tx.insert(schoolRegistrations).values({userId:created.id,drenaId:directorate.id,establishmentId:null,establishmentName:input.establishmentName.trim(),cycle:input.cycle,status:"pending",emailVerifiedAt:now,expiresAt}).returning({id:schoolRegistrations.id});
+      if(!registration)throw badRequest("Impossible d’enregistrer la demande.");
+      registrationId=registration.id;
+      await writeAuditLog({userId:created.id,action:"school_registration.submit",entityType:"school_registration",entityId:registrationId},tx);
+    }
+    await notifyRegistrationReviewers(tx,registrationId);
+    return {matched:false,drenaName:directorate.name,establishmentName:input.establishmentName.trim()};
   });
-  const passwordHash = await hashPassword(input.password);
-
-  const [created] = await db
-    .insert(users)
-    .values({
-      email: input.email.trim().toLowerCase(),
-      fullName: input.fullName.trim(),
-      passwordHash,
-      status: "pending_verification",
-    })
-    .returning();
-
-  if (!created) {
-    throw badRequest("Impossible d’enregistrer l’inscription.");
-  }
-
-  await db.insert(userRoles).values({
-    userId: created.id,
-    roleId: role.id,
-    establishmentId: establishment.id,
-    drenaId: establishment.drenaId,
-    regionId: establishment.regionId,
-  });
-
-  await db.insert(schoolRegistrations).values({
-    userId: created.id,
-    drenaId: establishment.drenaId,
-    establishmentId: establishment.id,
-    establishmentName: establishment.name,
-    cycle: input.cycle,
-    status: "pending",
-  });
-
-  return { matched: true, drenaName: directorate.name, establishmentName: establishment.name };
+  if(!result)throw badRequest("Code invalide, expiré ou limite atteinte.","EMAIL_CODE_INVALID");
+  return result;
 }
 
 export async function listSchoolRegistrations(input: {
@@ -282,6 +267,7 @@ export async function listSchoolRegistrations(input: {
   pageSize: number;
   drenaId?: string;
   nationalUnfiltered?: boolean;
+  registrationId?: string;
 }): Promise<{
   data: SchoolRegistrationSummary[];
   pagination: { page: number; pageSize: number; total: number; totalPages: number };
@@ -299,6 +285,7 @@ export async function listSchoolRegistrations(input: {
     };
   }
   const filters = input.drenaId ? [eq(schoolRegistrations.drenaId, input.drenaId)] : [];
+  if(input.registrationId)filters.push(eq(schoolRegistrations.id,input.registrationId));
   const where = filters.length > 0 ? and(...filters) : undefined;
 
   const rows = await db
@@ -311,6 +298,8 @@ export async function listSchoolRegistrations(input: {
       cycle: schoolRegistrations.cycle,
       status: schoolRegistrations.status,
       createdAt: schoolRegistrations.createdAt,
+      emailVerifiedAt: schoolRegistrations.emailVerifiedAt,
+      expiresAt: schoolRegistrations.expiresAt,
       email: users.email,
       fullName: users.fullName,
       userStatus: users.status,
@@ -345,9 +334,11 @@ export async function listSchoolRegistrations(input: {
       drenaId: row.drenaId,
       drenaName: row.drenaName,
       cycle: row.cycle,
-      status: row.status,
+      status: effectiveRegistrationStatus(row,new Date()),
       userStatus: row.userStatus,
       createdAt: row.createdAt,
+      emailVerifiedAt: row.emailVerifiedAt,
+      expiresAt: row.expiresAt,
     })),
     pagination: {
       page: input.page,
@@ -360,6 +351,7 @@ export async function listSchoolRegistrations(input: {
 
 /** L’administrateur valide toujours. Un collaborateur DVS seulement si ce compte a reçu le droit. */
 export async function actorCanReviewSchoolRegistrations(actor: AuthenticatedUser): Promise<boolean> {
+  if(actor.status!=="active"||registrationListScope(await getUserScope(actor)).mode!=="all")return false;
   const codes = new Set(actor.roles.map((role) => role.code));
   if (codes.has("dvs_director")) return true;
   if (!codes.has("dvs_staff")) return false;
@@ -373,74 +365,38 @@ export async function actorCanReviewSchoolRegistrations(actor: AuthenticatedUser
   return row?.canReviewSchoolRegistrations === true;
 }
 
-export async function hasPendingSchoolRegistration(userId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ id: schoolRegistrations.id })
-    .from(schoolRegistrations)
-    .where(and(eq(schoolRegistrations.userId, userId), eq(schoolRegistrations.status, "pending")))
-    .limit(1);
-
-  return Boolean(row);
+export async function getSchoolRegistrationForUser(userId:string){
+  const [row]=await db.select().from(schoolRegistrations).where(eq(schoolRegistrations.userId,userId)).orderBy(desc(schoolRegistrations.createdAt)).limit(1);
+  return row??null;
 }
 
-/**
- * Clôt une demande en attente.
- * L’établissement est déjà créé à l’inscription : on ne recrée le rattachement que s’il manque.
- */
-export async function settlePendingSchoolRegistration(userId: string): Promise<void> {
-  const [registration] = await db
-    .select()
-    .from(schoolRegistrations)
-    .where(and(eq(schoolRegistrations.userId, userId), eq(schoolRegistrations.status, "pending")))
-    .limit(1);
-
-  if (!registration) return;
-
-  let establishmentId = registration.establishmentId;
-  let establishmentName = registration.establishmentName;
-
-  if (!establishmentId) {
-    const [directorate] = await db
-      .select({ id: drena.id, regionId: drena.regionId })
-      .from(drena)
-      .where(eq(drena.id, registration.drenaId))
-      .limit(1);
-
-    if (!directorate) {
-      throw badRequest("DREN introuvable.");
-    }
-
-    const cycle: SchoolCycle = registration.cycle === "secondaire" ? "secondaire" : "primaire";
-    const establishment = await enrollSchoolEstablishment({
-      name: registration.establishmentName,
-      drenaId: directorate.id,
-      regionId: directorate.regionId,
-      cycle,
-      exceptUserId: userId,
-    });
-
-    establishmentId = establishment.id;
-    establishmentName = establishment.name;
-
-    await db
-      .update(userRoles)
-      .set({
-        establishmentId: establishment.id,
-        drenaId: establishment.drenaId,
-        regionId: establishment.regionId,
-      })
-      .where(and(eq(userRoles.userId, userId), isNull(userRoles.establishmentId)));
-  }
-
-  await db
-    .update(schoolRegistrations)
-    .set({
-      establishmentId,
-      establishmentName,
-      status: "active",
-      updatedAt: new Date(),
-    })
-    .where(eq(schoolRegistrations.id, registration.id));
+/** Approval locks request and account; creation, assignment, status and audit commit together. */
+export async function approveSchoolRegistration(actor:AuthenticatedUser,userId:string):Promise<void>{
+  if(!(await actorCanReviewSchoolRegistrations(actor)))throw forbidden("Validation réservée aux agents DVS autorisés.");
+  await db.transaction(async(tx)=>{
+    const [reviewer]=await tx.select({status:users.status,authorized:users.canReviewSchoolRegistrations}).from(users).where(eq(users.id,actor.id)).for("update");
+    const reviewerRoles=await tx.select({code:roles.code,region:userRoles.regionId,dren:userRoles.drenaId,dden:userRoles.ddenaId,school:userRoles.establishmentId}).from(userRoles).innerJoin(roles,eq(roles.id,userRoles.roleId)).where(eq(userRoles.userId,actor.id));
+    if(!reviewer||reviewer.status!=="active"||!reviewerRoles.length||!reviewerRoles.every(r=>["dvs_director","dvs_staff"].includes(r.code)&&!r.region&&!r.dren&&!r.dden&&!r.school)||!(reviewerRoles.some(r=>r.code==="dvs_director")||reviewer.authorized))throw forbidden("Autorisation de validation révoquée.");
+    const [account]=await tx.select().from(users).where(eq(users.id,userId)).for("update");
+    const [registration]=await tx.select().from(schoolRegistrations).where(eq(schoolRegistrations.userId,userId)).orderBy(desc(schoolRegistrations.createdAt)).limit(1).for("update");
+    const now=new Date();
+    if(!account||account.status!=="pending_verification"||!registration||effectiveRegistrationStatus(registration,now)!=="pending")throw badRequest("Demande expirée, non vérifiée ou déjà traitée. Une nouvelle vérification est requise.");
+    const [directorate]=await tx.select({id:drena.id,regionId:drena.regionId}).from(drena).where(eq(drena.id,registration.drenaId)).for("update");
+    if(!directorate)throw badRequest("DREN introuvable.");
+    const cycle:SchoolCycle=registration.cycle==="secondaire"?"secondaire":"primaire";
+    const assignments=await tx.select({id:userRoles.id,code:roles.code,school:userRoles.establishmentId,dren:userRoles.drenaId,region:userRoles.regionId}).from(userRoles).innerJoin(roles,eq(userRoles.roleId,roles.id)).where(eq(userRoles.userId,userId));
+    if(assignments.length!==1||assignments[0]?.code!==roleCodeForCycle(cycle)||assignments[0]?.dren!==directorate.id||assignments[0]?.region!==directorate.regionId||assignments[0]?.school!==registration.establishmentId)throw badRequest("Rattachement incohérent. Vérification manuelle requise.");
+    const establishment=registration.establishmentId
+      ? await claimOfficialEstablishment({establishmentId:registration.establishmentId,drenaId:directorate.id,cycle,exceptUserId:userId},tx)
+      : await enrollSchoolEstablishment({name:registration.establishmentName,drenaId:directorate.id,regionId:directorate.regionId,cycle,exceptUserId:userId},tx);
+    const acceptedAt=new Date();
+    if(!registration.expiresAt||registration.expiresAt<=acceptedAt)throw badRequest("Demande expirée.");
+    await tx.update(userRoles).set({establishmentId:establishment.id,drenaId:establishment.drenaId,regionId:establishment.regionId}).where(eq(userRoles.id,assignments[0]!.id));
+    await tx.update(schoolRegistrations).set({establishmentId:establishment.id,establishmentName:establishment.name,status:"active",reviewedAt:acceptedAt,reviewedBy:actor.id,updatedAt:acceptedAt}).where(eq(schoolRegistrations.id,registration.id));
+    await tx.update(users).set({status:"active",updatedAt:acceptedAt}).where(eq(users.id,userId));
+    await writeAuditLog({userId:actor.id,action:"school_registration.approve",entityType:"school_registration",entityId:registration.id,previousValues:{status:"pending"},newValues:{status:"active"}},tx);
+    await tx.insert(notifications).values({userId,type:"school_registration_approved",title:"Inscription validée",body:"Votre compte établissement est actif.",resourceType:"school_registration",resourceId:registration.id});
+  });
 }
 
 export async function setStaffRegistrationReview(
@@ -470,4 +426,18 @@ export async function setStaffRegistrationReview(
     .where(eq(users.id, userId));
 
   return { id: userId, canReviewSchoolRegistrations: authorized };
+}
+
+
+/** Time check is enforced at approval even if this maintenance job is delayed. */
+export async function runSchoolRegistrationDeadlines(){
+  const now=new Date();
+  await db.update(schoolRegistrations).set({status:"expired",updatedAt:now}).where(and(eq(schoolRegistrations.status,"pending"),lte(schoolRegistrations.expiresAt,now)));
+  const soon=await db.select({id:schoolRegistrations.id}).from(schoolRegistrations).where(and(eq(schoolRegistrations.status,"pending"),gt(schoolRegistrations.expiresAt,now),lte(schoolRegistrations.expiresAt,new Date(now.getTime()+6*60*60_000)),notExists(db.select({id:notifications.id}).from(notifications).where(and(eq(notifications.resourceId,schoolRegistrations.id),eq(notifications.type,"school_registration_expiring"),gte(notifications.createdAt,schoolRegistrations.emailVerifiedAt)))))).limit(100);
+  for(const item of soon)await db.transaction(async(tx)=>{
+    const [row]=await tx.select().from(schoolRegistrations).where(eq(schoolRegistrations.id,item.id)).for("update");
+    const at=new Date();
+    if(!row||effectiveRegistrationStatus(row,at)!=="pending"||!row.emailVerifiedAt||!row.expiresAt||row.expiresAt.getTime()-at.getTime()>6*60*60_000)return;
+    await notifyRegistrationReviewers(tx,row.id,"expiring",row.emailVerifiedAt);
+  });
 }

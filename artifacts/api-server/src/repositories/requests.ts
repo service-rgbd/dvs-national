@@ -413,20 +413,14 @@ export async function transitionRequest(
         tx,
       );
 
+      await notifyRequestTransition({
+        action:input.action,requestId,newStatus:rule.to,establishmentId:row.request.establishmentId,creatorId:row.request.createdBy,reason:input.reason,
+      },tx);
       return rowUpdated;
     }),
   );
 
-  void notifyRequestTransition({
-    action: input.action,
-    requestId,
-    newStatus: rule.to,
-    establishmentId: row.request.establishmentId,
-    creatorId: row.request.createdBy,
-    reason: input.reason,
-  }).catch(() => {
-    /* Ne pas bloquer la transition si la notification échoue */
-  });
+
 
   const history = await withDbRetry(() =>
     db

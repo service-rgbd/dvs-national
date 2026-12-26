@@ -29,6 +29,10 @@ const REDACT_PATHS = [
   "err.config.password",
   "body.password",
   "req.body.password",
+  "req.body.verificationCode",
+  "body.verificationCode",
+  "*.verificationCode",
+  "*.digest",
 ];
 
 export const logger = pino({

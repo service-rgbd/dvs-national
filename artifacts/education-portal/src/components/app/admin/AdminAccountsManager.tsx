@@ -1,3 +1,4 @@
+import { useSearch, useLocation } from 'wouter';
 import { FormEvent, useMemo, useState, type MouseEvent } from 'react';
 import {
   Building2,
@@ -102,7 +103,8 @@ function matchesAccount(user: { roleCode: string; status: string }, filter: Acco
 }
 
 function registrationTone(item: { userStatus: string; status: string }): 'on' | 'wait' | 'off' {
-  if (item.userStatus === 'pending_verification' || item.status === 'pending') return 'wait';
+  if (item.status === 'expired' || item.status === 'email_unverified') return 'off';
+  if (item.status === 'pending') return 'wait';
   return accountStatusTone(item.userStatus);
 }
 
@@ -152,8 +154,8 @@ function apiErrorMessage(error: unknown, fallback: string) {
   return fallback;
 }
 
-function registrationIsPending(item: { userStatus: string; status: string }) {
-  return item.userStatus === 'pending_verification' || item.status === 'pending';
+function registrationIsPending(item: { userStatus: string; status: string;expiresAt?:string|null;emailVerifiedAt?:string|null }) {
+  return item.status==='pending'&&item.userStatus==='pending_verification'&&Boolean(item.emailVerifiedAt)&&Boolean(item.expiresAt&&Date.parse(item.expiresAt)>Date.now());
 }
 
 function canManageAccount(user: { status: string }, allowed: boolean, review: boolean) {
@@ -164,6 +166,9 @@ function canManageAccount(user: { status: string }, allowed: boolean, review: bo
 
 export function AdminAccountsManager() {
   const queryClient = useQueryClient();
+  const [,navigate]=useLocation();
+  const selectedRegistration=new URLSearchParams(useSearch()).get('inscription')??'';
+  const registrationId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(selectedRegistration)?selectedRegistration:undefined;
   const { data: auth } = useAuthMe();
   const roleCodes = auth?.user.roles.map((role) => role.code) ?? [];
   const canOpen = canOpenSchoolHeadAccount(roleCodes);
@@ -204,7 +209,7 @@ export function AdminAccountsManager() {
     enabled: canOpen && (composeOpen || isDirector),
   });
   const { data: registrationsData, isLoading: registrationsLoading, isError: registrationsError } =
-    useListSchoolRegistrations({ page: 1, pageSize: 50 }, { query: { enabled: canSeeRegistrations } });
+    useListSchoolRegistrations({ page: 1, pageSize: 50, registrationId }, { query: { enabled: canSeeRegistrations,refetchInterval:20_000 } });
 
   const createUser = useCreateAdminUser({
     mutation: {
@@ -268,7 +273,7 @@ export function AdminAccountsManager() {
   }, [directory?.members]);
   const pendingRegistrations = registrations.filter((item) => registrationIsPending(item));
   const visibleRegistrations =
-    regFilter === 'all' ? registrations : pendingRegistrations;
+    registrationId||regFilter === 'all' ? registrations : pendingRegistrations;
   const { pageCount: userPages, safePage, rows: pagedUsers } = sliceRoster(users, page);
   const establishmentOptions = useMemo(
     () => establishments.map((item) => ({ id: item.id, label: `${item.name} (${item.establishmentCode})` })),
@@ -454,6 +459,7 @@ export function AdminAccountsManager() {
                 {actionError}
               </p>
             ) : null}
+            {registrationId&&<button type="button" className="outline-btn" onClick={()=>navigate('/app/administration/comptes')}>Toutes les inscriptions</button>}
             {registrationsError ? (
               <p className="adb-note" role="alert">
                 Impossible de charger les demandes d’inscription.
@@ -479,10 +485,11 @@ export function AdminAccountsManager() {
                         <UserRound size={13} aria-hidden="true" />
                         {item.fullName} | {item.email}
                       </span>
-                      <span>{item.drenaName}</span>
+                      <span>{item.drenaName}{item.emailVerifiedAt?' · E-mail vérifié':''}</span>
+                      {item.status==='pending'&&item.expiresAt&&<span>Expire le {new Date(item.expiresAt).toLocaleString('fr-CI',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Abidjan'})}</span>}
                     </div>
                     <RosterStatus tone={registrationTone(item)}>
-                      {registrationTone(item) === 'wait' ? 'En attente' : accountStatusLabel(item.userStatus)}
+                      {item.status==='expired'||(item.expiresAt&&item.status==='pending'&&Date.parse(item.expiresAt)<=Date.now())?'Expirée':item.status==='email_unverified'?'E-mail non vérifié':registrationTone(item) === 'wait' ? 'En attente' : accountStatusLabel(item.userStatus)}
                     </RosterStatus>
                     {canReview && registrationIsPending(item) ? (
                       <button
