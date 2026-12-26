@@ -116,6 +116,7 @@ export const SchoolHeadRoleCode = {
   school_head_primary: 'school_head_primary',
   school_head_secondary: 'school_head_secondary',
   drena_manager: 'drena_manager',
+  dvs_staff: 'dvs_staff',
 } as const;
 
 export type AdminUserSummaryStatus = typeof AdminUserSummaryStatus[keyof typeof AdminUserSummaryStatus];

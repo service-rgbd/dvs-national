@@ -36,7 +36,7 @@ export function formatTodayLabel(date = new Date()): string {
 }
 
 export function rosterSummary(count: number, noun: string, page: number): string {
-  return `${count.toLocaleString('fr-FR')} ${noun} au total · page ${page}`;
+  return `${count.toLocaleString('fr-FR')} ${noun} dans la liste · page ${page}`;
 }
 
 export function rosterPages(current: number, count: number): number[] {
@@ -146,7 +146,7 @@ export function RosterCounters({
     <div
       className="adb-counters"
       role="tablist"
-      aria-label={label}
+      aria-label={`${label} — éléments chargés`}
       style={{ '--adb-cols': items.length } as CSSProperties}
     >
       {items.map((item) => {
@@ -161,11 +161,8 @@ export function RosterCounters({
             className={selected ? 'adb-counter is-active' : 'adb-counter'}
             onClick={() => onChange(item.id)}
           >
-            <span className="adb-counter-icon" aria-hidden="true">
-              <Icon size={18} strokeWidth={1.75} />
-              <span className="adb-counter-badge">{item.count.toLocaleString('fr-FR')}</span>
-            </span>
-            <span className="adb-counter-label">{item.label}</span>
+            <span className="adb-counter-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.75} /></span>
+            <span className="adb-counter-copy"><strong className="adb-counter-value">{item.count.toLocaleString('fr-FR')}</strong><span className="adb-counter-label">{item.label}</span></span>
           </button>
         );
       })}

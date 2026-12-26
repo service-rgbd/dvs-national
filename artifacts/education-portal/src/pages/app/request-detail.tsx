@@ -28,6 +28,7 @@ import {
   isDvsValidationComplete,
 } from '@/config/voyage-decouverte-rules';
 import '@/styles/requests.css';
+import '@/styles/request-detail-v2.css';
 import type { WorkflowAction } from '@workspace/api-client-react';
 import {
   getGetRequestByIdQueryKey,
@@ -209,10 +210,11 @@ export default function AppRequestDetailPage() {
     <AppPage
       className="ref-page ref-page--request-detail"
       title={data.activityTitle ?? 'Dossier'}
-      description={`${data.establishmentName} · Circuit Établissement → DREN → DVS`}
+      hideHeading
+      breadcrumb={[{ label: 'Demandes', href: appRoutes.requests }, { label: 'Fiche de sortie' }]}
       action={
         <Link href={appRoutes.requests} className="dash-chip-btn">
-          <ArrowLeft size={14} aria-hidden="true" /> Demandes
+          <ArrowLeft size={16} aria-hidden="true" /> Toutes les demandes
         </Link>
       }
     >

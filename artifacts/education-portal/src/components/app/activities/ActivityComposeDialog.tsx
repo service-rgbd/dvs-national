@@ -108,12 +108,16 @@ export function ActivityComposeDialog({
         onOpenChange(true);
       }}
     >
-      <DialogContent className="activity-compose-dialog" aria-describedby="activity-compose-desc">
+      <DialogContent
+        className="activity-compose-dialog activity-wizard-dialog"
+        aria-labelledby={created ? 'activity-created-title' : 'create-activity-heading'}
+        aria-describedby="activity-compose-desc"
+      >
         {created ? (
           <div className="activity-compose-success">
             <CheckCircle2 size={28} aria-hidden="true" />
             <DialogHeader>
-              <DialogTitle>Activité enregistrée</DialogTitle>
+              <DialogTitle id="activity-created-title">Activité enregistrée</DialogTitle>
               <DialogDescription id="activity-compose-desc">
                 {created.title} est enregistrée. Déposez les photos avant et après depuis Fichiers.
               </DialogDescription>
@@ -136,13 +140,12 @@ export function ActivityComposeDialog({
           </div>
         ) : (
           <>
-            <DialogHeader>
-              <DialogTitle id="create-activity-heading">Nouvelle activité</DialogTitle>
-              <DialogDescription id="activity-compose-desc">
-                {establishmentName
-                  ? `Rattachée à ${establishmentName}. La DREN affichée est celle de l’annuaire.`
-                  : 'Type, description et date — après le feu vert de la DVS.'}
-              </DialogDescription>
+            <DialogHeader className="activity-wizard-dialog-header">
+              <span className="activity-wizard-dialog-icon"><FilePlus2 size={24} strokeWidth={1.8} aria-hidden="true" /></span>
+              <div>
+                <DialogTitle id="create-activity-heading">Nouvelle activité</DialogTitle>
+                <DialogDescription id="activity-compose-desc">Sortie ou activité scolaire · Enregistrement DVS</DialogDescription>
+              </div>
             </DialogHeader>
             <ActivityCreateForm
               needsEstablishment={needsEstablishment}

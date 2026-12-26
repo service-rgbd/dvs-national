@@ -2,12 +2,12 @@ import { publicRoutes } from './routes';
 
 export const documentsPageContent = {
   stripTitle: 'Documents DVS',
-  stripSummary: 'Circulaires · rapports · fichiers scolaires publics · source officielle PNIGVS',
+  stripSummary: 'Circulaires, rapports et documents publics.',
   categorySummary: {
-    '': 'Toutes les catégories — circulaires, rapports DVS et fichiers scolaires rendus publics.',
-    circulaire: 'Notes officielles et consignes DVS / DREN.',
-    rapport: 'Rapports d\'activité et synthèses périodiques.',
-    fichier_scolaire: 'Documents de vie scolaire déposés par les établissements.',
+    '': 'Toutes catégories.',
+    circulaire: 'Notes et consignes officielles.',
+    rapport: 'Rapports et synthèses.',
+    fichier_scolaire: 'Documents publics des établissements.',
     autre: 'Autres ressources documentaires.',
   } as Record<string, string>,
   spots: [
@@ -15,7 +15,7 @@ export const documentsPageContent = {
       id: 'stats',
       tag: 'Pilotage',
       title: 'Statistiques publiques',
-      text: 'Indicateurs nationaux du référentiel établissements.',
+      text: 'Indicateurs des établissements.',
       href: publicRoutes.statistiques,
     },
     {
@@ -29,7 +29,7 @@ export const documentsPageContent = {
       id: 'vie-scolaire',
       tag: 'Vie scolaire',
       title: 'Périmètre DVS',
-      text: 'Workflow et types d\'activités suivies.',
+      text: 'Activités et autorisations.',
       href: publicRoutes.vieScolaire,
     },
   ],

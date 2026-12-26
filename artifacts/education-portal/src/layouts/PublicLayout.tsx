@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import '@/styles/public-mobile-density.css';
+import '@/styles/public-school-directory.css';
 import {
   Check,
   ChevronDown,

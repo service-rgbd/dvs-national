@@ -25,6 +25,8 @@ const TEACHING_ORDER_OPTIONS = [
 type EstablishmentFicheEditorProps = {
   data: EstablishmentDetail;
   onClose: () => void;
+  mode?: "complete" | "contact";
+  onSaved?: () => void;
 };
 
 function apiMessage(error: unknown, fallback: string): string {
@@ -40,7 +42,7 @@ export function useCanEditOwnEstablishment(establishmentId: string): boolean {
   const { data: dashboard } = useGetAppDashboard(liveQueryHookOptions());
   const roles = auth?.user.roles.map((role) => role.code) ?? [];
   const isHead = roles.some((code) => SCHOOL_HEAD_ROLES.has(code));
-  return isHead && dashboard?.profile.establishmentId === establishmentId;
+  return auth?.user.status === "active" && isHead && Boolean(establishmentId) && dashboard?.profile.establishmentId === establishmentId;
 }
 
 export function EstablishmentFicheEditButton({
@@ -60,7 +62,7 @@ export function EstablishmentFicheEditButton({
   );
 }
 
-export function EstablishmentFicheEditor({ data, onClose }: EstablishmentFicheEditorProps) {
+export function EstablishmentFicheEditor({ data, onClose, mode = "complete", onSaved }: EstablishmentFicheEditorProps) {
   const queryClient = useQueryClient();
   const [name, setName] = useState(data.name);
   const [email, setEmail] = useState(data.email ?? '');
@@ -75,6 +77,8 @@ export function EstablishmentFicheEditor({ data, onClose }: EstablishmentFicheEd
 
   const save = usePatchAppEstablishmentFiche({
     mutation: {
+      gcTime: 0,
+      retry: false,
       onSuccess: async (updated) => {
         queryClient.setQueryData(getGetAppEstablishmentByIdQueryKey(data.id), updated);
         await Promise.all([
@@ -86,9 +90,11 @@ export function EstablishmentFicheEditor({ data, onClose }: EstablishmentFicheEd
         ]);
         setPassword('');
         setErrorMessage(null);
+        onSaved?.();
         onClose();
       },
       onError: (error) => {
+        setPassword("");
         setErrorMessage(apiMessage(error, "La fiche n'a pas été enregistrée."));
       },
     },
@@ -109,8 +115,10 @@ export function EstablishmentFicheEditor({ data, onClose }: EstablishmentFicheEd
         name: name.trim(),
         email: email.trim(),
         contacts: contacts.trim(),
-        teachingOrder: teachingOrder.trim() ? teachingOrder.trim() : null,
-        recognizedCycle: recognizedCycle.trim() ? recognizedCycle.trim() : null,
+        ...(mode === "complete" ? {
+          teachingOrder: teachingOrder.trim() || null,
+          recognizedCycle: recognizedCycle.trim() || null,
+        } : {}),
       },
     });
   }
@@ -120,11 +128,12 @@ export function EstablishmentFicheEditor({ data, onClose }: EstablishmentFicheEd
   return (
     <form className="est-app-edit" onSubmit={handleSubmit}>
       <div className="est-app-card-head">
-        <h2 id="est-edit-heading">Modifier la fiche</h2>
+        <h2 id="est-edit-heading">{mode === "contact" ? "Modifier les coordonnées" : "Modifier la fiche"}</h2>
       </div>
       <p className="est-app-edit-note">
-        Le code établissement, la DREN, la région, le cycle autorisé et le feu vert du portail ne se
-        modifient pas ici. L&apos;adresse affichée reprend la localité déjà rattachée.
+        {mode === "contact"
+          ? "Le nom, le courriel et le téléphone de l’école peuvent être mis à jour. Le code et le rattachement restent protégés."
+          : "Le code établissement, la DREN, la région, le cycle autorisé et le feu vert du portail ne se modifient pas ici. L’adresse affichée reprend la localité déjà rattachée."}
       </p>
       <div className="est-app-edit-grid">
         <label>
@@ -153,6 +162,7 @@ export function EstablishmentFicheEditor({ data, onClose }: EstablishmentFicheEd
             onChange={(event) => setContacts(event.target.value)}
           />
         </label>
+        {mode === "complete" && <>
         <label>
           Ordre d&apos;enseignement
           <select value={teachingOrder} onChange={(event) => setTeachingOrder(event.target.value)}>
@@ -173,6 +183,7 @@ export function EstablishmentFicheEditor({ data, onClose }: EstablishmentFicheEd
             onChange={(event) => setRecognizedCycle(event.target.value)}
           />
         </label>
+        </>}
         <label>
           Mot de passe du compte
           <input

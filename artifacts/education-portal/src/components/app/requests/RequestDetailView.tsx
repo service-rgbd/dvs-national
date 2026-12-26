@@ -1,6 +1,12 @@
-import { FormEvent } from 'react';
+import { FormEvent, useState } from 'react';
 import {
   Building2,
+  CalendarDays,
+  ClipboardCheck,
+  FileText,
+  History,
+  ExternalLink,
+  ShieldCheck,
   CheckCircle2,
   Circle,
   Loader2,
@@ -56,7 +62,9 @@ type RequestDetailViewProps = {
 
 function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return '—';
-  return new Date(value).toLocaleString('fr-FR', {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '—';
+  return date.toLocaleString('fr-FR', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -158,8 +166,8 @@ function RequestCorrectionReview({
       aria-labelledby="request-correction-heading"
     >
       <header className="request-detail-section-head">
-        <h3 id="request-correction-heading">Vérifier le dossier avant resoumission</h3>
-        <p>Relisez les remarques, contrôlez l’activité et les précisions, puis confirmez.</p>
+        <h2 id="request-correction-heading"><ClipboardCheck size={19} aria-hidden="true" /> Vérifier avant resoumission</h2>
+        <p>Relisez les remarques avant de confirmer.</p>
       </header>
 
       <blockquote className="request-correction-remarks">
@@ -227,6 +235,8 @@ function RequestDetailActions({
   );
   const reasonActions = REASON_ACTIONS.filter((action) => data.allowedActions.includes(action));
   const idleMessage = getIdleActionMessage(data.status, data.allowedActions.length > 0);
+  const [selectedReasonAction, setSelectedReasonAction] = useState<WorkflowAction | ''>('');
+  const reasonAction = selectedReasonAction && reasonActions.includes(selectedReasonAction) ? selectedReasonAction : '';
 
   function isActionDisabled(action: WorkflowAction): boolean {
     if (isPending) return true;
@@ -250,7 +260,7 @@ function RequestDetailActions({
       aria-labelledby="request-actions-heading"
     >
       <header className="request-detail-section-head">
-        <h3 id="request-actions-heading">Actions disponibles</h3>
+        <h2 id="request-actions-heading"><ShieldCheck size={19} aria-hidden="true" /> Décision et suivi</h2>
         {profile ? <p>{profile.primaryRoleLabel}</p> : null}
       </header>
 
@@ -259,7 +269,6 @@ function RequestDetailActions({
           {primaryActions.map((action) => (
             <li key={action} className={`request-detail-action-item request-detail-action-item--${action}`}>
               <div className="request-detail-action-copy">
-                <strong>{WORKFLOW_ACTION_LABELS[action]}</strong>
                 <p>{WORKFLOW_ACTION_HINTS[action]}</p>
               </div>
               <button
@@ -278,32 +287,43 @@ function RequestDetailActions({
               </button>
               {action === 'resubmit' && canResubmit && !dossierReviewed ? (
                 <p className="request-detail-action-hint">
-                  Vérifiez d&apos;abord le dossier dans la section ci-contre.
+                  Confirmez d’abord la vérification du dossier.
                 </p>
               ) : null}
             </li>
           ))}
         </ul>
-      ) : (
+      ) : reasonActions.length === 0 ? (
         <p className="request-detail-idle">{idleMessage}</p>
-      )}
+      ) : null}
 
       {reasonActions.length > 0 ? (
         <div className="request-detail-reason-actions">
-          {reasonActions.map((action) => (
-            <form
-              key={action}
-              className="request-detail-reject"
-              onSubmit={(event) => onReasonSubmit(action, event)}
+          <div className="request-detail-reason-picker">
+            <label htmlFor="request-reason-action">Autre décision</label>
+            <select
+              id="request-reason-action"
+              value={reasonAction}
+              disabled={isPending}
+              onChange={(event) => {
+                const action = event.target.value as WorkflowAction | '';
+                setSelectedReasonAction(action && reasonActions.includes(action) ? action : '');
+                onReasonChange('');
+              }}
             >
-              <div className="request-detail-reject-head">
-                <strong>{WORKFLOW_ACTION_LABELS[action]}</strong>
-                <p>{WORKFLOW_ACTION_HINTS[action]}</p>
-              </div>
+              <option value="">Choisir une action…</option>
+              {reasonActions.map((action) => (
+                <option key={action} value={action}>{WORKFLOW_ACTION_LABELS[action]}</option>
+              ))}
+            </select>
+          </div>
+          {reasonAction ? (
+            <form className="request-detail-reject" onSubmit={(event) => onReasonSubmit(reasonAction, event)}>
+              <p className="request-detail-action-hint">{WORKFLOW_ACTION_HINTS[reasonAction]}</p>
               <div className="form-field">
-                <label htmlFor={`reason-${action}`}>Motif</label>
+                <label htmlFor={`reason-${reasonAction}`}>Motif de la décision *</label>
                 <textarea
-                  id={`reason-${action}`}
+                  id={`reason-${reasonAction}`}
                   className="app-pro-textarea"
                   value={reason}
                   onChange={(event) => onReasonChange(event.target.value)}
@@ -312,21 +332,11 @@ function RequestDetailActions({
                   placeholder="Expliquez la décision…"
                 />
               </div>
-              <button
-                type="submit"
-                className={`request-detail-action-btn request-detail-action-btn--${action}`}
-                disabled={isPending}
-              >
-                {isPending ? (
-                  <>
-                    <Loader2 className="animate-spin" size={15} aria-hidden="true" /> Traitement…
-                  </>
-                ) : (
-                  WORKFLOW_ACTION_LABELS[action]
-                )}
+              <button type="submit" className={`request-detail-action-btn request-detail-action-btn--${reasonAction}`} disabled={isPending || !reason.trim()}>
+                {isPending ? <><Loader2 className="animate-spin" size={15} aria-hidden="true" /> Traitement…</> : WORKFLOW_ACTION_LABELS[reasonAction]}
               </button>
             </form>
-          ))}
+          ) : null}
         </div>
       ) : null}
     </section>
@@ -352,15 +362,18 @@ export function RequestDetailView({
   const needsCorrectionReview = data.status === 'returned_for_correction';
 
   return (
-    <article className="request-detail-shell">
+    <article className="request-detail-shell request-detail-v2">
       <header className="request-detail-head">
-        <div className="request-detail-head-copy">
-          <p className="request-detail-head-eyebrow">Circuit Établissement → DREN → DVS</p>
-          <h2 className="request-detail-head-title">{data.activityTitle ?? 'Activité'}</h2>
+        <div className="request-detail-head-main">
+          <span className="request-detail-head-icon"><FileText size={25} aria-hidden="true" /></span>
+          <div className="request-detail-head-copy">
+          <p className="request-detail-head-eyebrow">Dossier de sortie scolaire</p>
+          <h1 className="request-detail-head-title">{data.activityTitle ?? 'Activité'}</h1>
           <p className="request-detail-head-meta">
             <Building2 size={14} aria-hidden="true" />
             {data.establishmentName}
           </p>
+          </div>
         </div>
         <span className={`${statusBadgeClass(data.status)} request-detail-status-badge`}>
           {REQUEST_STATUS_LABELS[data.status] ?? data.status}
@@ -384,7 +397,8 @@ export function RequestDetailView({
 
           <section className="request-detail-section" aria-labelledby="request-info-heading">
             <header className="request-detail-section-head">
-              <h3 id="request-info-heading">Informations du dossier</h3>
+              <h2 id="request-info-heading"><CalendarDays size={19} aria-hidden="true" /> Informations du dossier</h2>
+              {data.activityId ? <Link className="request-detail-activity-link" href={appRoutes.activityDetail(data.activityId)}>Voir l’activité <ExternalLink size={14} aria-hidden="true" /></Link> : null}
             </header>
 
             <dl className="request-detail-dates">
@@ -407,7 +421,7 @@ export function RequestDetailView({
             </dl>
 
             <div className="request-detail-content">
-              <h4 className="request-detail-subheading">Motif / précisions</h4>
+              <h3 className="request-detail-subheading">Précisions</h3>
               {data.description ? (
                 <p className="request-detail-text">{data.description}</p>
               ) : (
@@ -418,7 +432,7 @@ export function RequestDetailView({
 
               {data.decisionReason ? (
                 <div className="request-detail-decision">
-                  <h4 className="request-detail-subheading">Motif de décision</h4>
+                  <h3 className="request-detail-subheading">Motif de décision</h3>
                   <p className="request-detail-text">{data.decisionReason}</p>
                 </div>
               ) : null}
@@ -434,9 +448,28 @@ export function RequestDetailView({
             onDvsValidationChange={onDvsValidationChange}
           />
 
-          <section className="request-detail-section" aria-labelledby="request-history-heading">
+
+        </div>
+
+        <aside className="request-detail-aside" aria-label="Actions workflow">
+          <RequestDetailActions
+            key={`${data.id}:${data.status}`}
+            data={data}
+            profile={profile}
+            isPending={isPending}
+            reason={reason}
+            checklistDraft={checklistDraft}
+            dvsValidationDraft={dvsValidationDraft}
+            onReasonChange={onReasonChange}
+            onAction={onAction}
+            onReasonSubmit={onReasonSubmit}
+            canResubmit={canResubmit}
+            dossierReviewed={dossierReviewed}
+          />
+        </aside>
+          <section className="request-detail-section request-detail-history" aria-labelledby="request-history-heading">
             <header className="request-detail-section-head">
-              <h3 id="request-history-heading">Historique du circuit</h3>
+              <h2 id="request-history-heading"><History size={19} aria-hidden="true" /> Historique <span className="request-detail-count">{data.history.length}</span></h2>
             </header>
 
             {data.history.length === 0 ? (
@@ -453,11 +486,11 @@ export function RequestDetailView({
                         <span className={statusBadgeClass(entry.newStatus)}>
                           {REQUEST_STATUS_LABELS[entry.newStatus] ?? entry.newStatus}
                         </span>
-                        <strong>
+                        <span className="request-detail-transition">
                           {entry.previousStatus
                             ? `${REQUEST_STATUS_LABELS[entry.previousStatus]} → ${REQUEST_STATUS_LABELS[entry.newStatus]}`
                             : 'Création du dossier'}
-                        </strong>
+                        </span>
                       </div>
                       {entry.reason ? (
                         <p className="request-detail-timeline-reason">{entry.reason}</p>
@@ -471,23 +504,6 @@ export function RequestDetailView({
               </ol>
             )}
           </section>
-        </div>
-
-        <aside className="request-detail-aside" aria-label="Actions workflow">
-          <RequestDetailActions
-            data={data}
-            profile={profile}
-            isPending={isPending}
-            reason={reason}
-            checklistDraft={checklistDraft}
-            dvsValidationDraft={dvsValidationDraft}
-            onReasonChange={onReasonChange}
-            onAction={onAction}
-            onReasonSubmit={onReasonSubmit}
-            canResubmit={canResubmit}
-            dossierReviewed={dossierReviewed}
-          />
-        </aside>
       </div>
     </article>
   );

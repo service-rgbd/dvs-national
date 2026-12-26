@@ -7,7 +7,7 @@
 @media (min-width: 1024px) {
   .dash-shell.app-pro-shell:not(.is-compact-nav) {
     --desk-line: var(--line, #d9d9d4);
-    --desk-paper: var(--pnigvs-paper, #fbfaf7);
+    --desk-paper: var(--app-content-bg, #f6f7f4);
     --desk-green: var(--primary-color, #008751);
     --desk-green-dark: var(--pnigvs-primary-dark, #006b40);
     background: var(--desk-paper);
@@ -21,10 +21,13 @@
     max-height: 100dvh;
     min-height: 0;
     overflow: hidden;
+    grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
     background: var(--desk-paper);
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-main {
+    grid-column: 2;
+    min-width: 0;
     min-height: 0;
     height: 100%;
     max-height: 100%;
@@ -39,6 +42,7 @@
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-sidebar {
+    grid-column: 1;
     position: sticky;
     top: 0;
     align-self: stretch;
@@ -50,13 +54,9 @@
     max-height: 100dvh;
     min-height: 0;
     overflow: hidden;
-    background-color: #f4faf6;
-    background-image: var(--side-wave-top), var(--side-wave-bottom);
-    background-repeat: no-repeat, no-repeat;
-    background-position: top center, bottom center;
-    background-size: 100% 7.25rem, 100% 8.75rem;
-    color: #173028;
-    border-right: 0;
+    background: var(--side-mint);
+    color: var(--side-ink);
+    border-right: 1px solid #e3e5e0;
     box-shadow: none;
   }
 
@@ -65,6 +65,9 @@
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c8cec8 transparent;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-sidebar-footer {
@@ -78,7 +81,7 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    color: #1a2e28;
+    color: var(--side-ink);
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-sidebar-brand .brand-mark {
@@ -88,12 +91,12 @@
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .institution-brand--sidebar .institution-brand-text {
-    color: #1a2e28;
+    color: var(--side-ink);
     text-transform: none;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .institution-brand--sidebar .institution-brand-text small {
-    color: #7b8f86;
+    color: var(--side-muted);
     text-transform: none;
   }
 
@@ -102,7 +105,7 @@
     padding: 0.62rem 0.7rem;
     border: 0;
     border-radius: 0;
-    background: #e5f6ec;
+    background: var(--side-mint-card);
     color: inherit;
     text-decoration: none;
   }
@@ -124,7 +127,7 @@
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-group-label {
-    color: #8ea399;
+    color: var(--side-muted);
     letter-spacing: 0.12em;
   }
 
@@ -133,53 +136,56 @@
     min-height: 2.7rem;
     border: 0;
     border-radius: 0;
-    color: #173028;
+    color: var(--side-ink);
     font-weight: 650;
-    box-shadow: 0 1px 2px rgba(16, 42, 32, 0.04);
+    background: transparent;
+    box-shadow: none;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-row {
     border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-link:hover,
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-link:focus-visible {
-    background: #f7fcf9;
+    background: #f4f5f2;
     color: var(--desk-green-dark);
     border-color: transparent;
     box-shadow: none;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) li:not(.app-pro-nav-item-has-sub) > .app-pro-nav-link.is-active,
-  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub.is-open > .app-pro-nav-row {
-    background: var(--desk-green);
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub > .app-pro-nav-row:has(> .app-pro-nav-link.is-active) {
+    background: var(--side-mint-active);
     border-color: transparent;
-    color: #fff;
-    box-shadow: 0 8px 16px rgba(0, 135, 81, 0.16);
+    color: var(--desk-green-dark);
+    box-shadow: inset 3px 0 var(--desk-green);
     font-weight: 700;
   }
 
-  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub.is-open > .app-pro-nav-row .app-pro-nav-link,
-  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub.is-open > .app-pro-nav-row .app-pro-nav-link:hover,
-  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub.is-open > .app-pro-nav-row .app-pro-nav-link:focus-visible {
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub > .app-pro-nav-row:has(> .app-pro-nav-link.is-active) .app-pro-nav-link,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub > .app-pro-nav-row:has(> .app-pro-nav-link.is-active) .app-pro-nav-link:hover,
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-item-has-sub > .app-pro-nav-row:has(> .app-pro-nav-link.is-active) .app-pro-nav-link:focus-visible {
     background: transparent;
-    color: #fff;
+    color: var(--desk-green-dark);
     border-color: transparent;
     box-shadow: none;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-sub {
     border-radius: 0;
-    background: #e3f5eb;
+    background: var(--side-mint-panel);
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-sublink {
-    color: #6d7f76;
+    color: var(--side-muted);
     border-radius: 0;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-nav-sublink.is-active {
-    background: #d3f0e2;
+    background: var(--side-mint-active);
     color: var(--desk-green-dark);
     font-weight: 750;
   }
@@ -194,41 +200,60 @@
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) button.app-pro-footer-link {
     min-height: 2.6rem;
     padding: 0 0.8rem;
-    border: 1.5px solid var(--desk-green);
+    border: 0;
     border-radius: 0;
-    background: #fff;
-    color: var(--desk-green);
+    background: transparent;
+    color: var(--side-ink);
     font-weight: 700;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-footer-link:hover,
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-footer-link:focus-visible {
     color: var(--desk-green-dark);
-    border-color: var(--desk-green-dark);
-    background: #f4fbf7;
+    border-color: transparent;
+    background: #f4f5f2;
     box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-footer-link.is-active {
+    background: var(--side-mint-active);
+    color: var(--desk-green-dark);
+    box-shadow: inset 3px 0 var(--desk-green);
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-account {
-    min-height: 46px;
-    border: 1.5px solid var(--desk-green);
-    border-radius: 0;
+    min-height: 44px;
+    max-width: min(17rem, 25vw);
+    border: 0;
+    border-radius: 6px;
     box-shadow: none;
-    background: #fff;
+    background: transparent;
+    padding: 4px 7px 4px 4px;
+    gap: 9px;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-account .dash-avatar {
-    width: 2.55rem;
-    height: 2.55rem;
-    border-radius: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 6px;
+    flex: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-account:is(:hover,.is-open) {
+    background: #edf5ef;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-account:focus-visible {
+    outline: 2px solid var(--pnigvs-accent);
+    outline-offset: 2px;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-dropdown {
-    min-width: 18rem;
+    min-width: 17rem;
     padding: 0;
     border: 1px solid var(--desk-line);
-    border-radius: 0;
-    box-shadow: none;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(24, 45, 34, .12);
     overflow: hidden;
   }
 
@@ -272,29 +297,86 @@
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar {
-    min-height: 64px;
-    padding: 8px 28px;
+    min-height: 60px;
+    padding: 7px 24px;
+    gap: 12px;
     background: #fff;
     border-bottom: 1px solid var(--desk-line);
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .pnigvs-topbar-location {
+    min-width: 0;
+    flex: 0 1 12rem;
+    font-size: .85rem;
+    font-weight: 650;
+    color: #40554a;
+    border-left: 1px solid var(--desk-line);
+    padding-left: 12px;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .pnigvs-topbar-location span {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-search {
-    height: 46px;
-    min-height: 46px;
-    max-width: 22rem;
-    border: 1px solid var(--desk-line);
+    position: relative;
+    flex: 1 1 15rem;
+    min-width: 0;
+    height: 40px;
+    min-height: 40px;
+    max-width: 24rem;
+    margin-left: auto;
+    padding: 0 12px;
+    background: #f6f7f4;
+    border: 1px solid #dee4dc;
     border-radius: 0;
     box-shadow: none;
   }
 
-  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-icon-btn,
-  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar .dash-icon-btn,
-  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar .dash-dren-btn {
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-search input {
+    min-width: 0;
+    width: 100%;
+    font-size: .85rem;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar-actions {
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-profile-menu {
+    min-width: 0;
+    margin-left: 4px;
+    padding-left: 8px;
+    border-left: 1px solid var(--desk-line);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-icon-btn {
     width: 46px;
     height: 46px;
     border: 1.5px solid var(--desk-green);
     border-radius: 0;
     background: #fff;
+    color: var(--desk-green);
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar :is(.app-pro-icon-btn,.dash-icon-btn,.dash-dren-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
     color: var(--desk-green);
     box-shadow: none;
   }
@@ -308,6 +390,19 @@
     border-color: var(--portal-hover-color, #f77f00);
     background: #fff;
     box-shadow: var(--portal-hover-shadow);
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar :is(.app-pro-icon-btn,.dash-icon-btn,.dash-dren-btn):is(:hover,.is-active) {
+    background: #eaf4ed;
+    color: var(--desk-green-dark);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar :is(.app-pro-icon-btn,.dash-icon-btn,.dash-dren-btn):focus-visible {
+    outline: 2px solid var(--pnigvs-accent);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   .dash-shell.app-pro-shell:not(.is-compact-nav) .app-pro-content.dash-main,
@@ -1866,4 +1961,20 @@
   .dash-shell.app-pro-shell.is-compact-nav .acx-page .acx-home .acx-notice {
     display: block;
   }
+}
+
+
+/* Barre supérieure : compacter progressivement au lieu de créer un débordement. */
+.pnigvs-account-chevron { color:var(--pnigvs-muted,#5c5c66);flex:none; }
+.dash-account.is-open .pnigvs-account-chevron { transform:rotate(180deg); }
+@media(min-width:1024px) and (max-width:1250px) {
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .app-pro-topbar { padding-inline:14px;gap:8px; }
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .pnigvs-topbar-location { flex-basis:6.5rem;padding-left:8px; }
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .dash-account { max-width:10.5rem; }
+}
+@media(min-width:1024px) and (max-width:1100px) {
+  .dash-shell.app-pro-shell.erp-shell:not(.is-compact-nav) .pnigvs-topbar-location { display:none; }
+}
+@media(max-width:1023px) {
+  .dash-account .pnigvs-account-chevron { display:none; }
 }

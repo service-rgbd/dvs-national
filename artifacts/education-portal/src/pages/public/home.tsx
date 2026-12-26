@@ -83,7 +83,7 @@ function HomeOutingsScroll({ items }: { items: MediaPublicationSummary[] }) {
     const node = scrollRef.current;
     if (!node) return;
     const firstCard = node.querySelector<HTMLElement>('.home-outings-card');
-    const gap = 14;
+    const gap = 12;
     const step = firstCard ? firstCard.offsetWidth + gap : node.clientWidth * 0.85;
     node.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
@@ -377,7 +377,6 @@ export default function HomePage() {
           <div>
             <p className="home-news-eyebrow">Information institutionnelle</p>
             <h2 id="news-title" className="public-title-with-icon"><PublicRubricMark kind="news"/><span>À la une</span></h2>
-            <p>{newsSection.description}</p>
           </div>
           <Link className="home-news-link" href={newsSection.viewAllHref} data-testid="link-all-news">
             {newsSection.viewAllLabel} <ArrowRight size={17} aria-hidden="true"/>
@@ -400,7 +399,6 @@ export default function HomePage() {
               title="Sorties publiées"
               titleId="outings-title"
               titleTestId="heading-outings"
-              description="Activités, établissements et dates — sélectionnées parmi les médias déjà rendus publics."
               action={
                 <Link className="accent-link" href={publicRoutes.galerieSorties} data-testid="link-all-outings">
                   Voir la galerie des sorties
@@ -460,7 +458,7 @@ export default function HomePage() {
           ) : null}
           {!establishmentsLoading && !establishmentsError && previewEstablishments.length === 0 ? (
             <p className="est-home-empty">
-              L&apos;annuaire national sera affiché ici dès que le référentiel est disponible.
+              Annuaire indisponible pour le moment.
             </p>
           ) : null}
         </div>

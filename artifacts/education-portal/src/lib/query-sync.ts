@@ -103,6 +103,7 @@ export async function invalidateAdminUsers(queryClient: QueryClient): Promise<vo
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['/api/app/admin/users'] }),
     queryClient.invalidateQueries({ queryKey: ['/api/app/admin/directory'] }),
+    queryClient.invalidateQueries({ queryKey: ['/api/app/admin/staff/audit'] }),
     queryClient.invalidateQueries({ queryKey: ['/api/app/admin/school-registrations'] }),
   ]);
 }

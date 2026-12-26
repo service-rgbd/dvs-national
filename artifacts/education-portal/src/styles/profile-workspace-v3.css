@@ -1,0 +1,55 @@
+/* Profil PNIGVS, harmonisé avec l’espace agents. La rubrique Paramètres conserve son système dédié. */
+.dash-shell.app-pro-shell .profile-v3 { --pf-line:#dce3dd;--pf-green:var(--pnigvs-primary,#008751);--pf-dark:var(--pnigvs-primary-dark,#006b40);--pf-ink:var(--pnigvs-ink,#1a1a1f);--pf-muted:var(--pnigvs-muted,#5c5c66);display:grid;gap:.85rem;max-width:1120px;width:100%;margin-inline:auto;min-width:0; }
+.profile-v3 * { box-sizing:border-box; }
+.dash-shell.app-pro-shell .profile-v3:not(.profile-desk--settings) .profile-hero { align-items:center;gap:12px;flex-wrap:wrap;border:0;border-bottom:1px solid var(--pf-line);padding:4px 0 15px;background:transparent;box-shadow:none;border-radius:0; }
+.profile-v3 .profile-identity { align-items:center;flex:1;min-width:0; }
+.dash-shell.app-pro-shell .profile-v3 .profile-avatar { border-radius:0;width:54px;height:54px;flex:none;background:var(--pf-green);font-size:1rem; }
+.profile-v3 .profile-v3-eyebrow,.profile-v3-school-banner>div>p,.profile-v3-school-head>div>p { margin:0 0 4px;color:var(--pf-dark);font-size:.68rem;font-weight:750;letter-spacing:.075em; }
+.dash-shell.app-pro-shell .profile-v3 .profile-name { color:var(--pf-ink);font-size:clamp(1.24rem,2.5vw,1.75rem);line-height:1.24;overflow-wrap:anywhere; }
+.profile-v3 .profile-role { margin:4px 0;font-size:.85rem; }
+.profile-v3 .profile-v3-identity-meta { display:flex;flex-wrap:wrap;column-gap:12px;row-gap:3px;font-size:.76rem;color:var(--pf-muted);overflow-wrap:anywhere; }
+.profile-v3 .profile-v3-identity-meta span { display:inline-flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere; }.profile-v3 .profile-v3-identity-meta svg{flex:none;color:var(--pf-dark);}
+.dash-shell.app-pro-shell .profile-v3 :is(.profile-edit,.profile-v3-primary,.profile-v3-secondary) { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 12px;border:1px solid var(--pf-line);border-radius:0!important;background:#fff;color:var(--pf-dark);font:inherit;font-size:.8rem;font-weight:650;text-decoration:none;cursor:pointer; }
+.dash-shell.app-pro-shell .profile-v3 .profile-v3-primary { background:var(--pf-green);color:#fff;border-color:var(--pf-green); }
+.dash-shell.app-pro-shell .profile-v3 .profile-tabs { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--pf-line);border-radius:0;box-shadow:none;overflow:visible; }
+.dash-shell.app-pro-shell .profile-v3--school .profile-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.dash-shell.app-pro-shell .profile-v3 .profile-tabs button { min-width:0;min-height:44px;border-bottom:2px solid transparent;font-size:.8rem;gap:5px;padding:7px; }
+.dash-shell.app-pro-shell .profile-v3 .profile-tabs button.is-active { color:var(--pf-dark);border-bottom-color:var(--pf-green);background:#edf7ef; }
+.profile-v3 .profile-tabs button svg { flex:none; }
+.dash-shell.app-pro-shell .profile-v3 .profile-v3-school-banner,.dash-shell.app-pro-shell .profile-v3 .profile-v3-school-panel { padding:14px;border:1px solid var(--pf-line);background:#fff;margin:0;min-width:0;border-radius:0;box-shadow:none; }
+.profile-v3-school-banner,.profile-v3-school-head { display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0; }
+.profile-v3-school-mark { width:46px;height:46px;flex:none;display:grid;place-items:center;background:#e8f4ec;color:var(--pf-green);border-bottom:2px solid var(--pf-green); }
+.profile-v3-school-banner>div,.profile-v3-school-head>div { flex:1;min-width:0; }
+.profile-v3-school-banner h2,.profile-v3-school-head h2 { font-size:clamp(1rem,2vw,1.28rem);font-weight:700;line-height:1.25;margin:0;overflow-wrap:anywhere; }
+.profile-v3-school-banner>div>span,.profile-v3-school-head>div>span { display:block;margin-top:4px;color:var(--pf-muted);font-size:.78rem;overflow-wrap:anywhere; }
+.profile-v3-school-head { padding-bottom:12px;border-bottom:1px solid var(--pf-line); }
+.profile-v3-school-fields,.profile-v3-school-admin dl { margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px; }
+.profile-v3-school-fields>div,.profile-v3-school-admin dl>div { min-width:0;padding:12px 0;border-bottom:1px solid #e9ede8; }
+.profile-v3-school-fields>div:first-child { grid-column:1/-1; }
+.profile-v3-school-fields dt,.profile-v3-school-admin dt { display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--pf-muted);font-weight:550; }
+.profile-v3-school-fields dt svg { color:var(--pf-green);flex:none; }
+.profile-v3-school-fields dd,.profile-v3-school-admin dd { margin:4px 0 0;font-size:.86rem;font-weight:650;overflow-wrap:anywhere;display:flex;align-items:center;gap:4px; }
+.profile-v3-school-admin { margin-top:14px;background:#f6f7f4;padding:12px; }
+.profile-v3-school-admin h3 { display:flex;align-items:center;gap:6px;font-size:.83rem;margin:0;color:var(--pf-dark);font-weight:700; }
+.profile-v3-school-admin p { font-size:.74rem;color:var(--pf-muted);line-height:1.45;margin:10px 0 0; }
+.profile-v3 .profile-v3-message,.profile-v3 .profile-v3-success { display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;background:#f5f6f3;color:var(--pf-muted);font-size:.82rem;margin:12px 0 0; }
+.profile-v3 .profile-v3-success { background:#e8f5ed;color:var(--pf-dark);border-left:3px solid var(--pf-green); }
+.profile-v3 .est-app-edit { margin:12px 0 0;border:0;padding:0; }
+.profile-v3 .est-app-edit .est-app-card-head { padding:0;border:0;background:none; }
+.profile-v3 .est-app-edit .est-app-card-head h2 { font-size:.98rem;color:var(--pf-ink);margin:0 0 6px; }
+.profile-v3 .est-app-edit-note { font-size:.78rem;margin:0 0 10px; }
+.profile-v3 .est-app-edit-grid { gap:10px 14px; }
+.profile-v3 .est-app-edit input { min-height:42px;border-radius:0;font-size:.86rem; }
+.profile-v3 .est-app-edit-actions { justify-content:flex-end; }
+.dash-shell.app-pro-shell .profile-v3 .profile-stats { gap:8px;grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); }
+.dash-shell.app-pro-shell .profile-v3 .profile-stats a { padding:10px 12px;min-height:66px;border-radius:0;border:1px solid var(--pf-line);box-shadow:none; }
+.profile-v3 .profile-stats strong { font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums; }
+.profile-v3 .profile-stats em { font-size:.73rem; }
+.dash-shell.app-pro-shell .profile-v3 .profile-overview { display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.dash-shell.app-pro-shell .profile-v3 .profile-overview--single { grid-template-columns:1fr; }
+.dash-shell.app-pro-shell .profile-v3 :is(.profile-overview-main,.profile-overview-aside,.profile-activity-panel) { min-width:0;padding:14px;margin:0;box-shadow:none;border-radius:0;border:1px solid var(--pf-line);background:#fff; }
+.profile-v3 .profile-activity-list li a { min-width:0;overflow-wrap:anywhere;border-radius:0; }
+.profile-v3 .profile-activity-list li a strong { font-size:.84rem; }.profile-v3 .profile-activity-list li a em{font-size:.74rem;}
+@media (hover:hover) and (pointer:fine) { .dash-shell.app-pro-shell .profile-v3 :is(.profile-edit,.profile-v3-primary,.profile-v3-secondary,.profile-stats a):hover:not(:disabled) { box-shadow:var(--portal-hover-shadow,5px 5px 0 #f77f00); } }
+@media(max-width:850px){ .dash-shell.app-pro-shell .profile-v3 .profile-overview { grid-template-columns:1fr; } }
+@media(max-width:540px){ .dash-shell.app-pro-shell .profile-v3 {gap:.65rem;}.dash-shell.app-pro-shell .profile-v3 .profile-avatar{width:44px;height:44px;}.profile-v3 .profile-identity{gap:8px;}.profile-v3 .profile-v3-identity-meta{font-size:.72rem;}.profile-v3 .profile-v3-identity-meta span{flex-basis:100%;}.dash-shell.app-pro-shell .profile-v3 .profile-tabs button{font-size:.67rem;gap:3px;padding:6px 3px;}.profile-v3 .profile-tabs button svg{width:13px;height:13px;}.profile-v3-school-mark{width:36px;height:36px;}.profile-v3-school-banner>div,.profile-v3-school-head>div{flex:1 1 calc(100% - 48px);}.dash-shell.app-pro-shell .profile-v3 .profile-v3-school-banner>button,.dash-shell.app-pro-shell .profile-v3 .profile-v3-school-head>button{width:100%;}.profile-v3-school-fields,.profile-v3-school-admin dl{grid-template-columns:1fr;gap:0;}.profile-v3 .est-app-edit-grid{grid-template-columns:1fr;}.profile-v3 .est-app-edit input{font-size:16px;}.dash-shell.app-pro-shell .profile-v3 .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.profile-v3 .profile-status{max-width:100%;overflow-wrap:anywhere;}.profile-v3 .profile-v3-school-admin{padding:10px;} }

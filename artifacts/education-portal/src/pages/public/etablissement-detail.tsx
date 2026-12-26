@@ -41,7 +41,7 @@ function EstablishmentActivities({ establishmentId }: { establishmentId: string 
     return (
       <section className="ps-section" aria-labelledby="est-activities-heading">
         <SectionHeader title="Activités" titleId="est-activities-heading" />
-        <p className="ps-note">Les activités liées à cet établissement ne sont pas disponibles pour le moment.</p>
+        <p className="ps-note">Activités indisponibles.</p>
         <div className="ps-actions">
           <ActionButton variant="secondary" onClick={() => refetch()}>
             Réessayer
@@ -61,7 +61,7 @@ function EstablishmentActivities({ establishmentId }: { establishmentId: string 
           <li key={activity.id}>
             <p>{activity.type}</p>
             <h3>{activity.title}</h3>
-            {activity.description ? <p>{activity.description}</p> : null}
+            {activity.description ? <details><summary>Détails</summary><p>{activity.description}</p></details> : null}
             {activity.location ? <p>Lieu : {activity.location}</p> : null}
           </li>
         ))}
@@ -100,7 +100,7 @@ export default function EtablissementDetailPage() {
       breadcrumbs={[
         { label: 'Accueil', href: publicRoutes.home },
         { label: content.title, href: publicRoutes.etablissements },
-        { label: data?.name ?? 'Fiche établissement' },
+        { label: 'Fiche établissement' },
       ]}
     >
       <div className="ps-page ps-fiche ps-fiche--establishment">
@@ -140,8 +140,8 @@ export default function EtablissementDetailPage() {
               title={data.name}
             />
             <EstablishmentOutingsGallery establishmentId={data.id} establishmentName={data.name} />
-            <EstablishmentRecord establishment={data} presentation="sheet" />
             <EstablishmentActivities establishmentId={data.id} />
+            <EstablishmentRecord establishment={data} presentation="sheet" />
           </>
         ) : null}
       </div>

@@ -13,6 +13,7 @@ const SECTION_HINTS: Record<AdminSectionId, string> = {
   roles: 'Hiérarchie DVS, staff et DREN',
   audit: 'Activités ↔ dossiers d’autorisation',
   partners: 'Publicités partenaires — site public',
+  settings: 'Règles de référence',
 };
 
 export function AdminNavCards({ exclude = 'overview' }: AdminNavCardsProps) {

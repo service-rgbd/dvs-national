@@ -43,6 +43,7 @@ import AppDocumentsPage from '@/pages/app/documents';
 import AdminModulePage from '@/pages/app/admin/router';
 import AppProfilePage from '@/pages/app/profile';
 import AppNotificationsPage from '@/pages/app/notifications';
+import AppHelpPage from '@/pages/app/help';
 import NotFound from '@/pages/not-found';
 import { appRoutes, publicRoutes } from '@/content/routes';
 import type { AppModuleId } from '@/config/app-modules';
@@ -57,6 +58,7 @@ import {
   portalSurface,
 } from '@/config/agents-portal';
 import { useScrollToTopOnNavigate } from '@/hooks/use-scroll-to-top-on-navigate';
+import { installPublicQueryCache } from '@/lib/public-query-cache';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,6 +69,13 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Cache exclusively public projected data within this tab and API environment.
+// The dashboard/agents surfaces never restore persistent public queries.
+if (portalSurface === 'discover' || portalSurface === 'public' || portalSurface === 'login' || portalSurface === 'full') {
+  const apiScope = import.meta.env.VITE_API_ORIGIN?.trim() || import.meta.env.VITE_API_PROXY_TARGET?.trim() || (import.meta.env.PROD && (portalSurface === 'discover' || portalSurface === 'public') ? 'https://api-dvs.voyagesdecouvertes-menaet.ci' : window.location.origin);
+  installPublicQueryCache(queryClient, portalSurface + ':' + apiScope);
+}
 
 function withAppModule(moduleId: AppModuleId | null, Page: ComponentType) {
   const WrappedPage = moduleId
@@ -143,6 +152,7 @@ function appRouteElements() {
     />,
     <Route key="app-profile" path={appRoutes.profile} component={withAppModule('profile', AppProfilePage)} />,
     <Route key="app-notifications" path={appRoutes.notifications} component={withAppModule(null, AppNotificationsPage)} />,
+    <Route key="app-help" path={appRoutes.help} component={withAppModule(null, AppHelpPage)} />,
     <Route key="app-dashboard" path={appRoutes.app} component={withAppModule(null, AppDashboardPage)} />,
   ];
 }

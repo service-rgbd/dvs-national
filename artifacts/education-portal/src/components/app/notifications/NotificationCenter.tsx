@@ -4,7 +4,8 @@ import {
   BarChart3,
   Bell,
   CalendarDays,
-  CheckCircle2,
+  School,
+  Send,
   ChevronRight,
   Clock,
   Mail,
@@ -40,7 +41,8 @@ type NotificationCenterProps = {
 function rowVisual(notification: NotificationRecord, kind: RequestActorKind): { Icon: LucideIcon; tone: string } {
   const title = notification.title.toLowerCase();
   const type = notification.type ?? '';
-  if (title.includes('soumis') || type === 'request_submitted') return { Icon: CheckCircle2, tone: 'ok' };
+  if (type.startsWith('school_registration_')) return { Icon: School, tone: 'mail' };
+  if (title.includes('soumis') || type === 'request_submitted') return { Icon: Send, tone: 'ok' };
   if (title.includes('analyse')) return { Icon: BarChart3, tone: 'ok' };
   if (notificationGroupId(notification, kind) === 'inbox' || title.includes('par la dren')) {
     return { Icon: Mail, tone: 'mail' };
@@ -53,15 +55,7 @@ function rowVisual(notification: NotificationRecord, kind: RequestActorKind): { 
 function formatRowWhen(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  const time = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  const today = new Date();
-  const sameDay =
-    date.getFullYear() === today.getFullYear() &&
-    date.getMonth() === today.getMonth() &&
-    date.getDate() === today.getDate();
-  if (sameDay) return `Aujourd’hui, ${time}`;
-  const day = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  return `${day}, ${time}`;
+  return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 
 export function NotificationCenter({ items, kind, emptyLabel, onMarkRead }: NotificationCenterProps) {
@@ -70,7 +64,7 @@ export function NotificationCenter({ items, kind, emptyLabel, onMarkRead }: Noti
   if (items.length === 0) {
     return (
       <div className="notif-empty">
-        <p>{emptyLabel}</p>
+        <span className="notif-empty-mark" aria-hidden="true"><Bell size={27} strokeWidth={1.6}/></span><p>{emptyLabel}</p>
       </div>
     );
   }
@@ -123,9 +117,9 @@ function NotificationRow({
         {when}
       </time>
       <span className={notification.isRead ? 'notif-state is-read' : 'notif-state is-unread'}>
-        {notification.isRead ? 'Lu' : 'Non lue'}
+        {notification.isRead ? 'Lue' : 'Non lue'}
       </span>
-      <ChevronRight className="notif-chevron" size={16} aria-hidden="true" />
+      {href && <ChevronRight className="notif-chevron" size={16} aria-hidden="true" />}
     </>
   );
 
@@ -148,7 +142,7 @@ function NotificationRow({
           {copy}
         </AppResourceLink>
       ) : (
-        <button type="button" className="notif-row" aria-label={label} onClick={() => onMarkRead(notification.id)}>
+        <button type="button" className="notif-row" aria-label={label} onClick={() => { if (!notification.isRead) onMarkRead(notification.id); }}>
           {copy}
         </button>
       )}

@@ -1,3 +1,4 @@
+import { ClipboardCheck } from 'lucide-react';
 import type { RequestDetail, WorkflowAction } from '@workspace/api-client-react';
 
 import {
@@ -42,12 +43,11 @@ export function RequestVoyageDecouvertePanel({
   return (
     <section className="request-detail-section" aria-labelledby="request-voyage-heading">
       <header className="request-detail-section-head">
-        <h3 id="request-voyage-heading">Checklist Voyage Découverte</h3>
-        <p>Étapes obligatoires avant soumission et contrôles DVS.</p>
+        <h2 id="request-voyage-heading"><ClipboardCheck size={19} aria-hidden="true" /> Contrôles Voyage Découverte</h2>
       </header>
 
       <div className="request-detail-content">
-        <h4 className="request-detail-subheading">Prérequis établissement</h4>
+        <h3 className="request-detail-subheading">Prérequis établissement <span className="request-detail-count">{ESTABLISHMENT_CHECKLIST.filter((item) => checklistDraft[item.id] === true).length}/{ESTABLISHMENT_CHECKLIST.length}</span></h3>
         <ul className="request-checklist">
           {ESTABLISHMENT_CHECKLIST.map((item) => (
             <li key={item.id} className="request-checklist-item">
@@ -74,7 +74,7 @@ export function RequestVoyageDecouvertePanel({
 
         {canEditDvsValidation || Object.values(data.dvsValidation ?? {}).some(Boolean) ? (
           <>
-            <h4 className="request-detail-subheading">Contrôles DVS (avant validation)</h4>
+            <h3 className="request-detail-subheading">Contrôles DVS <span className="request-detail-count">{DVS_VALIDATION_CHECKLIST.filter((item) => dvsValidationDraft[item.id] === true).length}/{DVS_VALIDATION_CHECKLIST.length}</span></h3>
             <ul className="request-checklist">
               {DVS_VALIDATION_CHECKLIST.map((item) => (
                 <li key={item.id} className="request-checklist-item">

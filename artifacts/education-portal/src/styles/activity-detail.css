@@ -1,0 +1,99 @@
+/* Fiche de sortie : un registre institutionnel, sans modifier les autres écrans. */
+.activity-fiche-page--v2 { --fiche-line:#dde6e0; --fiche-green:var(--pnigvs-primary,#008751); --fiche-ink:#192b23; }
+.activity-fiche-page--v2 .activity-fiche-hero { padding: .5rem 0 1rem; flex-direction:row; border-bottom:1px solid var(--fiche-line); }
+.activity-fiche-page--v2 .activity-fiche-hero-id { flex:1 1 320px; align-items:center; }
+.activity-fiche-page--v2 .activity-fiche-hero-copy { min-width:0; }
+.activity-fiche-page--v2 .activity-fiche-hero-mark { width:3.8rem; height:3.8rem; background:#e7f4eb; color:var(--fiche-green); font-size:1.9rem; border-bottom:2px solid var(--pnigvs-accent,#f77f00); }
+.activity-fiche-page--v2 .activity-fiche-hero h1 { font-size:clamp(1.25rem,2.1vw,1.8rem); overflow-wrap:anywhere; color:var(--fiche-ink); }
+.activity-fiche-page--v2 .activity-fiche-hero .activity-fiche-eyebrow { color:var(--fiche-green); font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin:0 0 .3rem; }
+.activity-fiche-page--v2 .activity-fiche-hero-school { display:flex; align-items:center; gap:.35rem; overflow-wrap:anywhere; }
+.activity-fiche-page--v2 .activity-fiche-hero-school svg { color:var(--fiche-green); flex:none; }
+.activity-fiche-page--v2 .activity-fiche-hero-actions { flex:0 1 auto; }
+.activity-fiche-page--v2 .activity-fiche-hero-actions :is(.activity-fiche-submitted,.activity-fiche-unsubmitted) { display:inline-flex; align-items:center; gap:.35rem; margin:0; padding:.5rem .65rem; line-height:1.3; font-size:.8rem; font-weight:650; color:#265d41; background:#e9f5ed; }
+.activity-fiche-page--v2 .activity-fiche-unsubmitted { color:#775420!important; background:#fff4e3!important; }
+.activity-fiche-page--v2 .activity-fiche-back-btn { background:transparent; border-color:var(--fiche-line); }
+.dash-shell.app-pro-shell .activity-fiche-page--v2 .activity-fiche,
+.activity-fiche-page--v2 .activity-fiche { grid-template-columns:minmax(0,1fr) minmax(16.5rem,19rem); align-items:start; gap:1rem; background:transparent; border:0; overflow:visible; }
+.dash-shell.app-pro-shell .activity-fiche-page--v2 .activity-fiche-rail,
+.activity-fiche-page--v2 .activity-fiche-rail { background:transparent; border:0; gap:.9rem; }
+.activity-fiche-page--v2 .activity-fiche-main { border:1px solid var(--fiche-line); box-shadow:none; background:#fff; gap:0; min-width:0; }
+.activity-fiche-page--v2 :is(.activity-fiche-identity,.activity-fiche-copy,.activity-fiche-albums) { padding:1.15rem 1.3rem; min-width:0; }
+.activity-fiche-page--v2 .activity-fiche-identity { display:block; }
+.activity-fiche-page--v2 .activity-fiche-info-heading,
+.activity-fiche-page--v2 .activity-fiche-rail h2 { display:flex; align-items:center; gap:.5rem; margin:0; color:var(--fiche-ink); font-size:1rem; font-weight:700; line-height:1.3; }
+.activity-fiche-page--v2 .activity-fiche-info-heading svg,
+.activity-fiche-page--v2 .activity-fiche-rail h2 > svg { color:var(--fiche-green); flex:none; }
+.activity-fiche-page--v2 .activity-fiche-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:1rem 0 0; gap:0; }
+.activity-fiche-page--v2 .activity-fiche-facts > div { display:grid; min-width:0; align-content:start; gap:.25rem; padding:.65rem .5rem .65rem 0; border-bottom:1px solid var(--fiche-line); }
+.activity-fiche-page--v2 .activity-fiche-facts dt svg { color:var(--fiche-green); flex:none; }
+.activity-fiche-page--v2 .activity-fiche-facts dt { display:flex; align-items:center; gap:.5rem; color:#5c6b62; font-size:.75rem; margin:0; }
+.activity-fiche-page--v2 .activity-fiche-facts dd { margin:0 0 0 1.75rem; color:var(--fiche-ink); font-size:.92rem; font-weight:600; line-height:1.35; overflow-wrap:anywhere; }
+.activity-fiche-page--v2 .activity-fiche-rubric-line { display:grid; gap:.45rem; margin-top:.9rem; }
+.activity-fiche-page--v2 .activity-fiche-rubric-line > span { color:#5c6b62; font-size:.75rem; }
+.activity-fiche-page--v2 .activity-fiche-rubric-line ul { display:flex; flex-wrap:wrap; gap:.4rem; list-style:none; padding:0; margin:0; }
+.activity-fiche-page--v2 .activity-fiche-rubric-line li { display:inline-flex; align-items:center; gap:.35rem; padding:.38rem .55rem; font-size:.78rem; color:#0f6240; background:#edf7f0; overflow-wrap:anywhere; min-width:0; }
+.activity-fiche-page--v2 .activity-fiche-rubric-line li svg { flex:none; }
+.activity-fiche-page--v2 .activity-fiche-copy p { white-space:pre-wrap; margin:.7rem 0 0; overflow-wrap:anywhere; }
+.activity-fiche-page--v2 .activity-fiche-mark { width:1.8rem; height:1.8rem; background:transparent; color:var(--fiche-green); }
+.activity-fiche-page--v2 .activity-fiche-mark--alert { color:#b46608; }
+.activity-fiche-page--v2 .activity-fiche-section-head { align-items:center; flex-wrap:wrap; flex-direction:row; }
+.activity-fiche-page--v2 .activity-fiche-section-head p { font-size:.76rem; }
+.activity-fiche-page--v2 .activity-fiche-album-list { gap:0; margin:.75rem 0 0; }
+.activity-fiche-page--v2 .activity-fiche-album { border:0; border-bottom:1px solid var(--fiche-line); grid-template-columns:5.75rem minmax(0,1fr); padding:.85rem 0; gap:.85rem; }
+.activity-fiche-page--v2 .activity-fiche-album-cover { height:4.4rem; background:#eef4ef; color:var(--fiche-green); }
+.activity-fiche-page--v2 .activity-fiche-album-copy strong { overflow-wrap:anywhere; font-size:.88rem; }
+.activity-fiche-page--v2 .activity-fiche-album-copy .status-badge { justify-self:start; }
+.activity-fiche-page--v2 .activity-fiche-album-actions { margin-top:.25rem; }
+.activity-fiche-page--v2 .activity-fiche-album-actions a { color:#006d43; padding:.3rem 0; }
+.activity-fiche-page--v2 .activity-fiche-album-empty { display:flex; gap:.65rem; align-items:center; color:#67786d; padding:.9rem 0; }
+.activity-fiche-page--v2 .activity-fiche-album-empty p { margin:0; font-size:.85rem; }
+.activity-fiche-page--v2 .activity-fiche-drop { min-height:0; padding:.95rem; align-content:center; background:#fbfdfb; }
+.activity-fiche-page--v2 .activity-fiche-drop-art { width:3.2rem; height:2.6rem; margin:0; }
+.activity-fiche-page--v2 .activity-fiche-drop-card { width:2.6rem; height:2.15rem; background:#e7f6ee; color:var(--fiche-green); }
+.activity-fiche-page--v2 .activity-fiche-drop strong { font-size:.95rem; }
+.activity-fiche-page--v2 .activity-fiche-drop > span:not(.activity-fiche-drop-art) { font-size:.8rem; }
+.activity-fiche-page--v2 .activity-fiche-rule { margin-top:.65rem; }
+.activity-fiche-page--v2 :is(.activity-fiche-followup,.activity-fiche-publication,.activity-fiche-incident,.activity-fiche-auth) { padding:1rem; background:#fff; border:1px solid var(--fiche-line); box-shadow:none; min-width:0; }
+.activity-fiche-page--v2 .activity-fiche-timeline { list-style:none; padding:0; margin:.8rem 0 0; }
+.activity-fiche-page--v2 .activity-fiche-timeline li { display:flex; gap:.65rem; position:relative; min-width:0; align-items:flex-start; padding:.15rem 0 .8rem; }
+.activity-fiche-page--v2 .activity-fiche-timeline li:last-child { padding-bottom:0; }
+.activity-fiche-page--v2 .activity-fiche-timeline li:not(:last-child)::after { content:''; position:absolute; left:8px; top:1.3rem; bottom:.1rem; width:1px; background:var(--fiche-line); }
+.activity-fiche-page--v2 .activity-fiche-timeline li > span { color:#89948e; flex:none; }
+.activity-fiche-page--v2 .activity-fiche-timeline li.is-done > span { color:var(--fiche-green); }
+.activity-fiche-page--v2 .activity-fiche-timeline li div { display:grid; gap:.15rem; min-width:0; overflow-wrap:anywhere; }
+.activity-fiche-page--v2 .activity-fiche-timeline strong { font-size:.84rem; font-weight:650; color:var(--fiche-ink); }
+.activity-fiche-page--v2 .activity-fiche-timeline small { font-size:.75rem; color:#5c6b62; }
+.activity-fiche-page--v2 .activity-fiche-publication > p { font-size:.8rem; line-height:1.4; color:#56655c; margin:.6rem 0; overflow-wrap:anywhere; }
+.activity-fiche-page--v2 .activity-fiche-publication .activity-fiche-publication-status { display:flex; align-items:center; gap:.4rem; padding:.55rem .65rem; background:#f3f5f3; font-weight:650; color:#58645d; }
+.activity-fiche-page--v2 .activity-fiche-publication .activity-fiche-publication-status.is-published { color:#0c6a3d; background:#e6f4eb; }
+.activity-fiche-page--v2 .activity-fiche-publication button { max-width:100%; white-space:normal; width:100%; min-height:40px; padding:.5rem .6rem; }
+.activity-fiche-page--v2 .activity-fiche-incident-form { gap:.45rem; margin-top:.6rem; }
+.activity-fiche-page--v2 .activity-fiche-incident-form textarea { min-height:5.5rem; }
+.activity-fiche-page--v2 .activity-fiche-auth-card { margin-top:.6rem; border:0; padding:.5rem 0 0; }
+.activity-fiche-page--v2 :is(.activity-fiche-submit-error,[role=alert]) { overflow-wrap:anywhere; }
+@media(max-width:1050px) {
+  .dash-shell.app-pro-shell .activity-fiche-page--v2 .activity-fiche,
+  .activity-fiche-page--v2 .activity-fiche { grid-template-columns:minmax(0,1fr); }
+  .activity-fiche-page--v2 .activity-fiche-rail { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:640px) {
+  .activity-fiche-page--v2 .activity-fiche-hero { gap:.8rem; flex-direction:row; align-items:flex-start; }
+  .activity-fiche-page--v2 .activity-fiche-hero-id { flex-basis:100%; }
+  .activity-fiche-page--v2 .activity-fiche-hero-mark { width:3rem; height:3rem; font-size:1.55rem; }
+  .activity-fiche-page--v2 .activity-fiche-hero-actions { width:100%; flex-wrap:wrap; }
+  .activity-fiche-page--v2 :is(.activity-fiche-identity,.activity-fiche-copy,.activity-fiche-albums) { padding:.9rem; }
+  .activity-fiche-page--v2 .activity-fiche-facts { column-gap:.65rem; margin-top:.65rem; }
+  .activity-fiche-page--v2 .activity-fiche-facts > div { gap:.35rem; padding:.6rem 0; }
+  .activity-fiche-page--v2 .activity-fiche-facts dt svg { width:16px; height:16px; }
+  .activity-fiche-page--v2 .activity-fiche-facts dd { margin-left:1.5rem; font-size:.84rem; }
+  .activity-fiche-page--v2 .activity-fiche-rail { grid-template-columns:minmax(0,1fr); }
+  .activity-fiche-page--v2 .activity-fiche-album { grid-template-columns:3.8rem minmax(0,1fr); gap:.65rem; }
+  .activity-fiche-page--v2 .activity-fiche-album-cover { height:3.6rem; }
+}
+
+/* Le shell compact remet par défaut les paddings de toutes les sections à zéro.
+   Restaurer exclusivement la respiration de cette fiche institutionnelle. */
+@media(max-width:640px) {
+  .dash-shell.app-pro-shell.is-compact-nav .activity-fiche-page--v2 .activity-fiche-main > :is(.activity-fiche-identity,.activity-fiche-copy,.activity-fiche-albums),
+  .dash-shell.app-pro-shell.is-compact-nav .activity-fiche-page--v2 .activity-fiche-rail > :is(.activity-fiche-followup,.activity-fiche-publication,.activity-fiche-incident,.activity-fiche-auth) { padding:.85rem; }
+}

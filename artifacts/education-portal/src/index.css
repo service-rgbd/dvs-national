@@ -1566,7 +1566,13 @@ section { padding: 68px 0; }
   padding-inline: 4px;
 }
 .outings-section .home-outings-scroll {
-  container-type: inline-size;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   margin-inline: 0;
   padding-inline: 0;
 }
@@ -1584,12 +1590,17 @@ section { padding: 68px 0; }
   min-width: 0;
 }
 .outings-section .home-outings-track {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   gap: 12px;
 }
 .outings-section .home-outings-card {
-  flex: 0 0 calc((100cqi - 24px) / 3);
-  width: calc((100cqi - 24px) / 3);
-  max-width: none;
+  flex: 0 0 calc((100% - 24px) / 3);
+  width: calc((100% - 24px) / 3);
+  min-width: 0;
+  max-width: 100%;
   align-self: flex-start;
 }
 .outings-section .galerie-card--home {
@@ -1618,11 +1629,34 @@ section { padding: 68px 0; }
   position: relative;
   inset: auto;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
+  overflow: hidden;
   border: 0;
   border-radius: 0;
   background: #e7efe9;
+}
+.outings-section .galerie-home-card-media > :is(img,video,.galerie-card-placeholder) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: none;
+}
+.outings-section .galerie-home-card-media > .galerie-card-placeholder {
+  display: grid;
+  place-items: center;
+}
+.outings-section .galerie-card--home:hover .galerie-home-card-media :is(img,video),
+.outings-section .galerie-card--home:focus-visible .galerie-home-card-media :is(img,video) {
+  transform: none;
 }
 .outings-section .galerie-home-card-count {
   top: 0.65rem;
@@ -1862,19 +1896,6 @@ section { padding: 68px 0; }
     padding-bottom: 8px;
   }
 
-  .outings-section .home-outings-track {
-    display: flex;
-    grid-template-columns: none;
-    width: max-content;
-    max-width: none;
-    gap: 12px;
-  }
-
-  .outings-section .home-outings-card {
-    flex: 0 0 calc((100cqi - 24px) / 3);
-    width: calc((100cqi - 24px) / 3);
-    max-width: none;
-  }
 
   .outings-section .home-outings-nav {
     display: grid !important;
@@ -1885,17 +1906,27 @@ section { padding: 68px 0; }
   }
 }
 
-@container (max-width: 860px) {
+@media (max-width: 960px) {
   .outings-section .home-outings-card {
-    flex-basis: calc((100cqi - 12px) / 2);
-    width: calc((100cqi - 12px) / 2);
+    flex-basis: calc((100% - 12px) / 2);
+    width: calc((100% - 12px) / 2);
   }
 }
 
-@container (max-width: 520px) {
+@media (max-width: 639px) {
   .outings-section .home-outings-card {
-    flex-basis: calc(100cqi - 36px);
-    width: calc(100cqi - 36px);
+    flex-basis: 88%;
+    width: 88%;
+  }
+  .outings-section .home-outings-card:only-child {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .outings-section .home-outings-fade {
+    display: none;
+  }
+  .outings-section .galerie-home-card-media {
+    max-height: 240px;
   }
 }
 .outings-section {
@@ -3343,6 +3374,7 @@ section { padding: 68px 0; }
   .content-grid { grid-template-columns: 1fr; }
 }
 
+/* Rafraîchissement de la charte des commandes : les angles carrés sont définis dans control-states.css. */
 /*
  * Survol orange du portail — source unique.
  * Reprend l'accent déjà utilisé sur l'accueil : --pnigvs-accent / --accent-color = #f77f00

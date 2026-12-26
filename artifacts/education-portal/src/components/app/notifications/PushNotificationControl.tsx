@@ -9,16 +9,17 @@ export function PushNotificationControl(){
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const [available,setAvailable]=useState(false);
+  const [checking,setChecking]=useState(true);
   useEffect(()=>{
     let cancelled=false;
-    if(!supported()){setMessage('Sur iPhone, installez le PWA sur l’écran d’accueil.');return;}
+    if(!supported()){setMessage('Sur iPhone, installez le PWA sur l’écran d’accueil.');setChecking(false);return;}
     void(async()=>{try{
       const cfg=await getPushConfig();if(cancelled)return;setAvailable(cfg.available);
       if(!cfg.available){setMessage('Notifications push non configurées.');return;}
       const worker=await navigator.serviceWorker.getRegistration('/app/notifications');
       const subscription=await worker?.pushManager.getSubscription();
       if(subscription){const state=await getPushStatus(subscription.endpoint);if(!cancelled)setActive(state.active);}
-    }catch{if(!cancelled)setMessage('Service de notifications indisponible.');}})();
+    }catch{if(!cancelled)setMessage('Service de notifications indisponible.');}finally{if(!cancelled)setChecking(false);}})();
     return()=>{cancelled=true;};
   },[]);
   async function toggle(){
@@ -45,5 +46,11 @@ export function PushNotificationControl(){
       }
     }catch{setMessage('Impossible de modifier les notifications. Réessayez.');}finally{setBusy(false);}
   }
-  return <div className="notif-push-control"><button type="button" className="outline-btn" disabled={!available||busy} onClick={()=>void toggle()}>{active?<BellOff size={17}/>:<BellRing size={17}/>} {active?'Désactiver les alertes':'Activer les alertes PWA'}</button>{message&&<p role="status">{message}</p>}</div>;
+  return <div className="notif-push-control">
+    <span className="notif-push-icon" aria-hidden="true"><BellRing size={19}/></span>
+    <div className="notif-push-copy"><strong>Alertes sur cet appareil</strong>
+      <span role="status">{message || (checking ? 'Vérification…' : !available ? 'Indisponibles' : active ? 'Activées' : 'Désactivées')}</span>
+    </div>
+    <button type="button" className="outline-btn" disabled={checking||!available||busy} onClick={()=>void toggle()}>{active?<BellOff size={16} aria-hidden="true"/>:<BellRing size={16} aria-hidden="true"/>}{busy?'Patientez…':active?'Désactiver':'Activer les alertes'}</button>
+  </div>;
 }

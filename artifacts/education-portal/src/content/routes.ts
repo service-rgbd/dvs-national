@@ -39,6 +39,7 @@ export const appRoutes = {
   adminPartners: '/app/administration/partenaires',
   profile: '/app/profil',
   notifications: '/app/notifications',
+  help: '/app/aide',
   activityDetail: (id: string) => `/app/activites/${id}`,
   requestDetail: (id: string) => `/app/demandes/${id}`,
   mediaPublicationDetail: (id: string) => `/app/publications-medias/${id}`,

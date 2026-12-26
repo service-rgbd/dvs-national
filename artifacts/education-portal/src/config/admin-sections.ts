@@ -3,13 +3,14 @@ import {
   LayoutDashboard,
   Megaphone,
   Shield,
+  Settings,
   Users,
   type LucideIcon,
 } from 'lucide-react';
 
 import { appRoutes } from '@/content/routes';
 
-export type AdminSectionId = 'overview' | 'accounts' | 'roles' | 'audit' | 'partners';
+export type AdminSectionId = 'overview' | 'accounts' | 'roles' | 'audit' | 'partners' | 'settings';
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -33,7 +34,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     id: 'accounts',
     label: 'Comptes',
     shortLabel: 'Comptes',
-    description: 'Ouverture des comptes directeurs, fondateurs et responsables de DREN.',
+    description: 'Comptes staff DVS, établissements et responsables DREN.',
     href: appRoutes.adminAccounts,
     icon: Users,
   },
@@ -63,8 +64,21 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
 ];
 
+/** Le référentiel existe déjà ; visible dans l'administration sans ajouter de rubrique au menu global. */
+export const ADMIN_PAGE_SECTIONS: AdminSection[] = [
+  ...ADMIN_SECTIONS,
+  {
+    id: 'settings',
+    label: 'Paramètres',
+    shortLabel: 'Paramètres',
+    description: 'Règles de référence et sujets à analyser.',
+    href: appRoutes.adminSettings,
+    icon: Settings,
+  },
+];
+
 export function getAdminSection(id: AdminSectionId): AdminSection {
-  const section = ADMIN_SECTIONS.find((item) => item.id === id);
+  const section = ADMIN_PAGE_SECTIONS.find((item) => item.id === id);
   if (!section) throw new Error(`Section admin inconnue: ${id}`);
   return section;
 }

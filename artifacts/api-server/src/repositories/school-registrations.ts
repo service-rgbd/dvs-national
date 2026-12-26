@@ -19,6 +19,7 @@ import { effectiveRegistrationStatus, normalizedEmail, REGISTRATION_TTL_MS } fro
 import { verifySchoolEmailCode, type SchoolTx } from "./school-email-challenges";
 import { getUserScope } from "./user-scope";
 import { registrationListScope } from "../lib/scope-policy";
+import { assertDvsAccountAuthority, lockExclusiveStaff } from "./dvs-account-access";
 
 export type SchoolCycle = "primaire" | "secondaire";
 
@@ -404,28 +405,17 @@ export async function setStaffRegistrationReview(
   userId: string,
   authorized: boolean,
 ): Promise<{ id: string; canReviewSchoolRegistrations: boolean }> {
-  if (!actor.roles.some((role) => role.code === "dvs_director")) {
-    throw forbidden("Seul l’administrateur peut autoriser un collaborateur à valider les inscriptions.");
-  }
-
-  const [staff] = await db
-    .select({ id: users.id })
-    .from(users)
-    .innerJoin(userRoles, eq(userRoles.userId, users.id))
-    .innerJoin(roles, eq(userRoles.roleId, roles.id))
-    .where(and(eq(users.id, userId), eq(roles.code, "dvs_staff")))
-    .limit(1);
-
-  if (!staff) {
-    throw notFound("Collaborateur DVS introuvable.");
-  }
-
-  await db
-    .update(users)
-    .set({ canReviewSchoolRegistrations: authorized, updatedAt: new Date() })
-    .where(eq(users.id, userId));
-
-  return { id: userId, canReviewSchoolRegistrations: authorized };
+  return db.transaction(async tx=>{
+    await assertDvsAccountAuthority(tx,actor.id,"director",true);
+    if(actor.id===userId)throw forbidden("Impossible de modifier vos propres autorisations.");
+    const staff=await lockExclusiveStaff(tx,userId);
+    if(authorized&&staff.status!=="active")throw badRequest("Activez le collaborateur avant de lui attribuer ce droit.");
+    if(staff.authorized!==authorized){
+      await tx.update(users).set({canReviewSchoolRegistrations:authorized,updatedAt:new Date()}).where(eq(users.id,userId));
+      await writeAuditLog({userId:actor.id,action:"account.staff.registration_review",entityType:"user",entityId:userId,previousValues:{canReviewSchoolRegistrations:staff.authorized},newValues:{canReviewSchoolRegistrations:authorized}},tx);
+    }
+    return {id:userId,canReviewSchoolRegistrations:authorized};
+  });
 }
 
 

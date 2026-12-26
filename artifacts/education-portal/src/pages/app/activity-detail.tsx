@@ -1,4 +1,5 @@
 import { FormEvent, useMemo, useState } from 'react';
+import { Globe2, EyeOff, ShieldCheck } from 'lucide-react';
 import { useRoute } from 'wouter';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -151,22 +152,25 @@ export default function AppActivityDetailPage() {
       ]}
     >
       <AppProPageShell>
-        {canManagePublication && (
-          <section aria-labelledby="activity-visibility-title" className="app-pro-panel" style={{padding:'16px',marginBottom:'16px'}}>
-            <h2 id="activity-visibility-title">Diffusion sur le portail public</h2>
-            <p>La validation administrative ne publie pas cette fiche. La direction ou le staff DVS décide séparément de sa diffusion.</p>
-            {visibility.isPending ? <p role="status">Vérification du statut…</p> : visibility.isError || !visibility.data ? <p role="status">Le contrôle de publication n’est pas disponible sur ce serveur.</p> : <>
-              <p><strong>{visibility.data.published?'Visible sur le portail public':'Non publiée'}</strong></p>
-              <button type="button" className="btn-secondary" disabled={publicationPending || (!visibility.data.published&&!visibility.data.eligible)} onClick={()=>void changePublication(!visibility.data!.published)}>
-                {publicationPending?'Enregistrement…':visibility.data.published?'Retirer du portail public':'Autoriser la publication'}
-              </button>
-              {!visibility.data.eligible&&!visibility.data.published&&<p>Une demande validée et un établissement actif sont requis.</p>}
-            </>}
-            {publicationError&&<p role="alert">{publicationError}</p>}
-          </section>
-        )}
         <ActivityDetailView
           activity={data}
+          publicationPanel={canManagePublication ? (
+            <section className="activity-fiche-publication" aria-labelledby="activity-visibility-title">
+              <h2 id="activity-visibility-title"><Globe2 size={19} aria-hidden="true" /> Diffusion publique</h2>
+              <p>Publication distincte de la validation administrative.</p>
+              {visibility.isPending ? <p role="status">Vérification du statut…</p> : visibility.isError || !visibility.data ? <p role="status">Contrôle de publication indisponible.</p> : <>
+                <p className={visibility.data.published?'activity-fiche-publication-status is-published':'activity-fiche-publication-status'}>
+                  {visibility.data.published?<ShieldCheck size={17} aria-hidden="true" />:<EyeOff size={17} aria-hidden="true" />}
+                  {visibility.data.published?'Visible sur le portail public':'Non publiée'}
+                </p>
+                <button type="button" className="btn-secondary" disabled={publicationPending || (!visibility.data.published&&!visibility.data.eligible)} onClick={()=>void changePublication(!visibility.data!.published)}>
+                  {publicationPending?'Enregistrement…':visibility.data.published?'Retirer du portail public':'Autoriser la publication'}
+                </button>
+                {!visibility.data.eligible&&!visibility.data.published&&<p>Demande validée et établissement actif requis.</p>}
+              </>}
+              {publicationError&&<p role="alert">{publicationError}</p>}
+            </section>
+          ) : null}
           requests={requests}
           publications={publications}
           profile={profile}

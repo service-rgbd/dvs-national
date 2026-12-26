@@ -5,6 +5,7 @@ import { ProfileDesk, type ProfileSettingsSection, type ProfileTab } from '@/com
 import { AppProLoading } from '@/components/app/pro/AppProLoading';
 import { AppProPageShell } from '@/components/app/pro/AppProPageShell';
 import { getRequestActorKind } from '@/config/request-permissions';
+import { getAccessibleModules } from '@/config/app-modules';
 import { appRoutes } from '@/content/routes';
 import { actionWorkload, countByStatus, primaryActionRequest } from '@/lib/pilotage';
 import { liveQueryHookOptions, notificationQueryHookOptions } from '@/lib/query-sync';
@@ -28,6 +29,10 @@ function parseProfileSearch(search: string): {
 
   if (tab === 'notifications') {
     return { tab: 'overview', section: 'account', redirectNotifications: true };
+  }
+
+  if (tab === 'school') {
+    return { tab: 'school', section: 'account', redirectNotifications: false };
   }
 
   if (tab === 'activity') {
@@ -58,8 +63,12 @@ export default function AppProfilePage() {
   const parsed = parseProfileSearch(search);
   const { data, isLoading } = useAuthMe();
   const { data: dashboardData } = useGetAppDashboard(liveQueryHookOptions());
-  const { data: requestsData } = useListRequests({ page: 1, pageSize: 50 }, liveQueryHookOptions());
-  const { data: activitiesData } = useListActivities({ page: 1, pageSize: 20 }, liveQueryHookOptions());
+  const modules = getAccessibleModules(data?.user.roles.map(role=>role.code) ?? []);
+  const canRequests = modules.some(module=>module.id === 'requests');
+  const canActivities = modules.some(module=>module.id === 'activities');
+  const live = liveQueryHookOptions();
+  const { data: requestsData } = useListRequests({ page: 1, pageSize: 50 }, {query:{...live.query,enabled:canRequests}});
+  const { data: activitiesData } = useListActivities({ page: 1, pageSize: 20 }, {query:{...live.query,enabled:canActivities}});
   const { data: notificationsData } = useListNotifications(
     { unreadOnly: false },
     notificationQueryHookOptions(),
@@ -84,9 +93,9 @@ export default function AppProfilePage() {
           <ProfileDesk
             user={user}
             profile={profile}
-            workload={workload}
+            workload={canRequests && requestsData ? workload : undefined}
             primary={primary}
-            listedTotal={requestsData?.pagination.total ?? requests.length}
+            listedTotal={requestsData?.pagination.total}
             notifications={notificationsData?.data ?? []}
             requests={requests}
             activities={activitiesData?.data ?? []}

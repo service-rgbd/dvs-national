@@ -2,23 +2,34 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import {
   Activity,
+  School,
+  Mail,
+  MapPin,
+  UserRoundCheck,
   Bell,
   Check,
+  ChevronDown,
+  ChevronRight,
+  LockKeyhole,
+  Fingerprint,
+  BellRing,
   Landmark,
   LayoutGrid,
   Minus,
   Palette,
-  Pencil,
   Settings,
   Shield,
   UserRound,
 } from 'lucide-react';
 
 import { DrenContactButton } from '@/components/app/layout/DrenContactButton';
-import { getPrimaryRoleCode } from '@/config/app-modules';
+import { getAccessibleModules, getPrimaryRoleCode } from '@/config/app-modules';
 import { getRequestActorConfig, getRequestActorKind } from '@/config/request-permissions';
 import { REQUEST_STATUS_LABELS } from '@/config/workflow-labels';
 import { appRoutes } from '@/content/routes';
+import '@/styles/settings-v2.css';
+import '@/styles/profile-workspace-v3.css';
+import { SchoolProfilePanel } from './SchoolProfilePanel';
 import type { NotificationRecord } from '@/lib/notifications';
 import {
   formatShortDate,
@@ -39,7 +50,7 @@ const STATUS_LABELS: Record<string, string> = {
   pending_verification: 'En attente de validation',
 };
 
-export type ProfileTab = 'overview' | 'activity' | 'settings';
+export type ProfileTab = 'overview' | 'school' | 'activity' | 'settings';
 export type ProfileSettingsSection =
   | 'account'
   | 'rights'
@@ -126,7 +137,7 @@ export function ProfileDesk({
   profile,
   workload,
   primary,
-  listedTotal = 0,
+  listedTotal,
   notifications = [],
   requests = [],
   activities = [],
@@ -134,7 +145,10 @@ export function ProfileDesk({
   settingsSection: sectionFromUrl,
 }: ProfileDeskProps) {
   const [, setLocation] = useLocation();
-  const [tab, setTab] = useState<ProfileTab>(tabFromUrl);
+  const schoolHead = user.status === 'active' && user.roles.some(role=>role.code === 'school_head_primary' || role.code === 'school_head_secondary');
+  const canRequests = getAccessibleModules(user.roles.map(role=>role.code)).some(module=>module.id === 'requests');
+  const [requestedTab, setTab] = useState<ProfileTab>(tabFromUrl);
+  const tab = requestedTab === 'school' && !schoolHead ? 'overview' : requestedTab;
   const [section, setSection] = useState<ProfileSettingsSection>(sectionFromUrl);
   const feed = useMemo(
     () => buildAccountFeed(notifications, requests, activities),
@@ -170,13 +184,25 @@ export function ProfileDesk({
   }
 
   return (
-    <div className="profile-desk">
+    <div className={`profile-desk profile-v3${tab === 'settings' ? ' profile-desk--settings' : ''}${schoolHead ? ' profile-v3--school' : ''}`}>
+      {tab === 'settings' ? (
+        <header className="settings-profile-heading">
+          <div className="settings-heading-mark" aria-hidden="true"><Settings size={26} strokeWidth={1.7}/></div>
+          <div>
+            <p className="settings-eyebrow">Espace personnel</p>
+            <h1>Paramètres</h1>
+            <p className="settings-heading-user"><span>{user.fullName}</span><span className="settings-heading-role">{roleLabel}</span></p>
+          </div>
+          <span className={`profile-status profile-status--${statusTone(user.status)}`}>{STATUS_LABELS[user.status] ?? user.status}</span>
+        </header>
+      ) : <>
       <header className="profile-hero">
         <div className="profile-identity">
           <span className="profile-avatar" aria-hidden="true">
             {userInitials(user.fullName)}
           </span>
           <div className="profile-hero-copy">
+            <p className="profile-v3-eyebrow">MON ESPACE · COMPTE AGENT</p>
             <div className="profile-name-row">
               <h1 className="profile-name">{user.fullName}</h1>
               <span className={`profile-status profile-status--${statusTone(user.status)}`}>
@@ -184,42 +210,17 @@ export function ProfileDesk({
               </span>
             </div>
             <p className="profile-role">{roleLabel}</p>
-            <p className="profile-scope">{scopeLabel}</p>
-            <p className="profile-mail">{user.email}</p>
+            <div className="profile-v3-identity-meta"><span><MapPin size={15} aria-hidden="true"/>{scopeLabel}</span><span><Mail size={15} aria-hidden="true"/>{user.email}</span></div>
           </div>
         </div>
         <button type="button" className="profile-edit" onClick={() => openSection('account')}>
-          <Pencil size={14} aria-hidden="true" />
-          Compte
+          <UserRoundCheck size={16} aria-hidden="true" />
+          Mon compte
         </button>
       </header>
 
-      <ul className="profile-stats">
-        <li>
-          <Link href={workload?.todayHref ?? appRoutes.requests}>
-            <strong>{workload?.today ?? 0}</strong>
-            <em>À traiter</em>
-          </Link>
-        </li>
-        <li>
-          <Link href={workload?.overdueHref ?? appRoutes.requests}>
-            <strong>{workload?.overdue ?? 0}</strong>
-            <em>En retard</em>
-          </Link>
-        </li>
-        <li>
-          <Link href={appRoutes.requests}>
-            <strong>{listedTotal}</strong>
-            <em>Dossiers</em>
-          </Link>
-        </li>
-        <li>
-          <Link href={appRoutes.notifications}>
-            <strong>{unread}</strong>
-            <em>Non lues</em>
-          </Link>
-        </li>
-      </ul>
+
+      </>}
 
       <div className="profile-tabs" role="tablist" aria-label="Sections du profil">
         <button
@@ -232,6 +233,9 @@ export function ProfileDesk({
           <LayoutGrid size={15} aria-hidden="true" />
           Vue d’ensemble
         </button>
+        {schoolHead && <button type="button" className={tab === 'school' ? 'is-active' : undefined} role="tab" aria-selected={tab === 'school'} onClick={()=>openTab('school')}>
+          <School size={15} aria-hidden="true"/> <span>Établissement</span>
+        </button>}
         <button
           type="button"
           className={tab === 'activity' ? 'is-active' : undefined}
@@ -255,15 +259,32 @@ export function ProfileDesk({
       </div>
 
       {tab === 'overview' ? (
+        <>
+          {schoolHead && <section className="profile-v3-school-banner" aria-label="Mon établissement">
+            <span className="profile-v3-school-mark"><School size={25} aria-hidden="true"/></span>
+            <div><p>MON ÉTABLISSEMENT</p><h2>{profile?.establishmentId ? scopeLabel : 'Rattachement à vérifier'}</h2><span>{profile?.drenaName ?? 'Coordonnées et fiche école'}</span></div>
+            <button type="button" className="profile-v3-primary" onClick={()=>openTab('school')}><School size={16} aria-hidden="true"/> Fiche école <ChevronRight size={15} aria-hidden="true"/></button>
+          </section>}
+          <ul className="profile-stats">
+            {canRequests && <>
+              <li><Link href={workload?.todayHref ?? appRoutes.requests}><strong>{workload?.today ?? '—'}</strong><em>À traiter</em></Link></li>
+              <li><Link href={workload?.overdueHref ?? appRoutes.requests}><strong>{workload?.overdue ?? '—'}</strong><em>En retard</em></Link></li>
+              <li><Link href={appRoutes.requests}><strong>{listedTotal ?? '—'}</strong><em>Dossiers</em></Link></li>
+            </>}
+            <li><Link href={appRoutes.notifications}><strong>{unread}</strong><em>{notifications.length >= 50 ? 'Non lues · 50 dernières' : 'Non lues'}</em></Link></li>
+          </ul>
         <ProfileOverview
           workload={workload}
           primary={primary}
           actionCopy={actionCopy}
           feed={feed}
           onOpenActivity={() => openTab('activity')}
+          canRequests={canRequests}
         />
+        </>
       ) : null}
-      {tab === 'activity' ? <ProfileActivity feed={feed} /> : null}
+      {tab === 'school' && schoolHead ? <SchoolProfilePanel key={profile?.establishmentId ?? 'unassigned'} establishmentId={profile?.establishmentId ?? null} /> : null}
+      {tab === 'activity' ? <ProfileActivity feed={feed} canRequests={canRequests} /> : null}
       {tab === 'settings' ? (
         <ProfileSettings
           user={user}
@@ -282,19 +303,21 @@ function ProfileOverview({
   actionCopy,
   feed,
   onOpenActivity,
+  canRequests,
 }: {
   workload?: ActionWorkload;
   primary?: RequestSummary | null;
   actionCopy: ReturnType<typeof primaryActionCopy> | null;
   feed: FeedItem[];
   onOpenActivity: () => void;
+  canRequests: boolean;
 }) {
   const [, setLocation] = useLocation();
   const recent = feed.slice(0, 5);
 
   return (
-    <div className="profile-overview">
-      <section className="acx-card profile-overview-main" aria-labelledby="profile-today-title">
+    <div className={`profile-overview${canRequests ? "" : " profile-overview--single"}`}>
+      {canRequests && <section className="acx-card profile-overview-main" aria-labelledby="profile-today-title">
         <h2 id="profile-today-title">À traiter aujourd’hui</h2>
         {workload && workload.overdue > 0 ? (
           <p className="profile-priority-kicker">
@@ -312,14 +335,14 @@ function ProfileOverview({
             </button>
           </article>
         ) : (
-          <p className="profile-empty">Aucun dossier n’attend votre action.</p>
+          <p className="profile-empty">{workload ? "Aucun dossier n’attend votre action." : "Dossiers momentanément indisponibles."}</p>
         )}
         <p className="profile-overview-foot">
           {workload?.today
             ? `${workload.today.toLocaleString('fr-FR')} dossier${workload.today > 1 ? 's' : ''} à traiter aujourd’hui.`
-            : 'Aucune échéance critique · Circuit à jour.'}
+            : workload ? 'Aucune échéance critique · Circuit à jour.' : 'Indicateurs indisponibles.'}
         </p>
-      </section>
+      </section>}
 
       <aside className="acx-card profile-overview-aside" aria-labelledby="profile-activity-title">
         <header>
@@ -338,7 +361,7 @@ function ProfileOverview({
   );
 }
 
-function ProfileActivity({ feed }: { feed: FeedItem[] }) {
+function ProfileActivity({ feed,canRequests }: { feed: FeedItem[];canRequests:boolean }) {
   return (
     <section className="acx-card profile-activity-panel" aria-labelledby="profile-activity-heading">
       <header className="acx-card-head">
@@ -353,9 +376,7 @@ function ProfileActivity({ feed }: { feed: FeedItem[] }) {
         <Link href={appRoutes.notifications} className="dash-chip-btn">
           Centre de notifications
         </Link>
-        <Link href={appRoutes.requests} className="dash-chip-btn">
-          Dossiers
-        </Link>
+        {canRequests && <Link href={appRoutes.requests} className="dash-chip-btn">Dossiers</Link>}
       </p>
     </section>
   );
@@ -386,14 +407,15 @@ const SETTINGS_ITEMS: {
   id: ProfileSettingsSection;
   group: string;
   label: string;
+  hint: string;
   icon: typeof UserRound;
 }[] = [
-  { id: 'account', group: 'Général', label: 'Compte & profil', icon: UserRound },
-  { id: 'appearance', group: 'Général', label: 'Apparence', icon: Palette },
-  { id: 'notifications', group: 'Général', label: 'Notifications', icon: Bell },
-  { id: 'perimeter', group: 'Périmètre', label: 'Périmètre en cours', icon: Landmark },
-  { id: 'rights', group: 'Périmètre', label: 'Droits & rôles', icon: Shield },
-  { id: 'system', group: 'Périmètre', label: 'Identifiant système', icon: Settings },
+  { id: 'account', group: 'Général', label: 'Compte et profil', hint: 'Identité, e-mail, statut', icon: UserRound },
+  { id: 'appearance', group: 'Général', label: 'Apparence', hint: 'Charte et typographie', icon: Palette },
+  { id: 'notifications', group: 'Général', label: 'Notifications', hint: 'Alertes et centre de suivi', icon: Bell },
+  { id: 'perimeter', group: 'Accès', label: 'Périmètre', hint: 'Rattachement administratif', icon: Landmark },
+  { id: 'rights', group: 'Accès', label: 'Droits et rôles', hint: 'Rubriques accessibles', icon: Shield },
+  { id: 'system', group: 'Accès', label: 'Identifiant système', hint: 'Référence de compte', icon: Fingerprint },
 ];
 
 function ProfileSettings({
@@ -411,31 +433,38 @@ function ProfileSettings({
   const active = SETTINGS_ITEMS.some((item) => item.id === section) ? section : 'account';
 
   return (
-    <div className="profile-settings">
-      <nav className="profile-settings-nav" aria-label="Réglages du profil">
+    <div className="profile-settings settings-v2">
+      <nav className="profile-settings-nav settings-nav" aria-label="Catégories des paramètres">
         {groups.map((group) => (
           <div key={group}>
             <p className="profile-settings-group">{group}</p>
             <ul>
               {SETTINGS_ITEMS.filter((item) => item.group === group).map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        className={active === item.id ? 'is-active' : undefined}
-                        onClick={() => onSection(item.id)}
-                      >
-                        <Icon size={16} aria-hidden="true" />
-                        {item.label}
-                      </button>
-                    </li>
-                  );
-                })}
+                const Icon = item.icon;
+                return <li key={item.id}>
+                  <button type="button" className={active === item.id ? 'is-active' : undefined}
+                    aria-current={active === item.id ? 'page' : undefined} onClick={() => onSection(item.id)}>
+                    <span className="settings-nav-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true"/></span>
+                    <span className="settings-nav-copy"><strong>{item.label}</strong><small>{item.hint}</small></span>
+                    <ChevronRight size={16} className="settings-nav-arrow" aria-hidden="true"/>
+                  </button>
+                </li>;
+              })}
             </ul>
           </div>
         ))}
       </nav>
+      <div className="settings-mobile-picker">
+        <label htmlFor="profile-settings-category">Catégorie</label>
+        <div>
+          <select id="profile-settings-category" value={active} onChange={event => onSection(event.target.value as ProfileSettingsSection)}>
+            {groups.map(group => <optgroup key={group} label={group}>
+              {SETTINGS_ITEMS.filter(item => item.group === group).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+            </optgroup>)}
+          </select>
+          <ChevronDown size={18} aria-hidden="true"/>
+        </div>
+      </div>
 
       <div className="profile-settings-main">
         {active === 'account' ? <ProfileDetails user={user} profile={profile} /> : null}
@@ -446,10 +475,7 @@ function ProfileSettings({
         {active === 'rights' ? <ProfileAccess user={user} profile={profile} /> : null}
         {active === 'perimeter' ? (
           <section className="profile-panel" aria-labelledby="profile-perimeter-heading">
-            <h2 id="profile-perimeter-heading">Périmètre en cours</h2>
-            <p className="profile-block-lead">
-              Les dossiers et indicateurs affichés dans l’espace agents sont limités à ce périmètre.
-            </p>
+            <SettingsPanelHeading id="profile-perimeter-heading" title="Périmètre" Icon={Landmark} description="Rattachement qui détermine les données accessibles." />
             <dl className="profile-rows">
               <div>
                 <dt>Périmètre</dt>
@@ -471,17 +497,24 @@ function ProfileSettings({
   );
 }
 
+function SettingsPanelHeading({ id, title, Icon, description }: { id: string; title: string; Icon: typeof UserRound; description: string }) {
+  return (
+    <header className="settings-panel-heading">
+      <span aria-hidden="true" className="settings-panel-icon"><Icon size={24} strokeWidth={1.75} /></span>
+      <div><h2 id={id}>{title}</h2><p>{description}</p></div>
+      <span className="settings-readonly"><LockKeyhole size={13} aria-hidden="true"/>Lecture seule</span>
+    </header>
+  );
+}
+
 function ProfileAppearance() {
   return (
     <section className="profile-panel" aria-labelledby="profile-appearance-heading">
-      <h2 id="profile-appearance-heading">Apparence</h2>
-      <p className="profile-block-lead">
-        L’interface suit la charte PNIGVS, en Poppins, sur mobile comme sur grand écran.
-      </p>
+      <SettingsPanelHeading id="profile-appearance-heading" title="Apparence" Icon={Palette} description="Charte institutionnelle commune au web et au mobile." />
       <dl className="profile-rows">
         <div>
           <dt>Thème</dt>
-          <dd>Charte ministérielle, vert et orange</dd>
+          <dd className="settings-color-value"><span>Charte ministérielle</span><span className="settings-color"><i className="is-green" aria-hidden="true"/>Vert</span><span className="settings-color"><i className="is-orange" aria-hidden="true"/>Orange</span></dd>
         </div>
         <div>
           <dt>Police</dt>
@@ -495,10 +528,7 @@ function ProfileAppearance() {
 function ProfileNotificationSettings() {
   return (
     <section className="profile-panel" aria-labelledby="profile-notif-heading">
-      <h2 id="profile-notif-heading">Notifications</h2>
-      <p className="profile-block-lead">
-        Les alertes du circuit d’autorisation et des activités scolaires arrivent dans le centre de notifications.
-      </p>
+      <SettingsPanelHeading id="profile-notif-heading" title="Notifications" Icon={Bell} description="Alertes liées à votre espace agents." />
       <dl className="profile-rows">
         <div>
           <dt>Canal</dt>
@@ -506,12 +536,12 @@ function ProfileNotificationSettings() {
         </div>
         <div>
           <dt>Diffusion</dt>
-          <dd>Alertes métier dans l’espace agents, hors messagerie personnelle</dd>
+          <dd>Alertes métier, hors messagerie personnelle</dd>
         </div>
       </dl>
       <p className="profile-panel-foot">
-        <Link href={appRoutes.notifications} className="dash-chip-btn">
-          Ouvrir les notifications
+        <Link href={appRoutes.notifications} className="settings-action-link">
+          <BellRing size={18} aria-hidden="true"/><span><strong>Ouvrir le centre de notifications</strong><small>Consulter les alertes et gérer les alertes PWA</small></span><ChevronRight size={17} aria-hidden="true"/>
         </Link>
       </p>
     </section>
@@ -524,8 +554,7 @@ export function ProfileDetails({ user, profile }: { user: AuthUser; profile?: Ap
 
   return (
     <section className="profile-panel" id="profile-identity" aria-labelledby="profile-details-heading">
-      <h2 id="profile-details-heading">Compte & profil</h2>
-      <p className="profile-block-lead">Informations nominatives liées à votre compte agent.</p>
+      <SettingsPanelHeading id="profile-details-heading" title="Compte et profil" Icon={UserRound} description="Informations rattachées à votre compte agent." />
       <dl className="profile-rows">
         <div>
           <dt>Nom</dt>
@@ -546,7 +575,7 @@ export function ProfileDetails({ user, profile }: { user: AuthUser; profile?: Ap
         </div>
         <div>
           <dt>Statut</dt>
-          <dd>{STATUS_LABELS[user.status] ?? user.status}</dd>
+          <dd><span className={`profile-status profile-status--${statusTone(user.status)}`}>{STATUS_LABELS[user.status] ?? user.status}</span></dd>
         </div>
       </dl>
     </section>
@@ -567,11 +596,20 @@ export function ProfileAccess({ user, profile }: { user: AuthUser; profile?: App
         })
       : null;
 
+  const modules = getAccessibleModules(user.roles.map(role => role.code));
+  const canViewLegacyRequests = modules.some(module => module.id === 'requests');
+
   return (
     <section className="profile-panel" id="profile-rights" aria-labelledby="profile-access-heading">
-      <h2 id="profile-access-heading">Droits & rôles</h2>
-      <p className="profile-block-lead">Droits appliqués aux dossiers d’autorisation dans votre périmètre.</p>
+      <SettingsPanelHeading id="profile-access-heading" title="Droits et rôles" Icon={Shield} description="Accès associés à vos fonctions, sans modification ici." />
+      <h3 className="settings-subheading">Rubriques accessibles</h3>
+      <ul className="settings-module-list">
+        {modules.map(module => <li key={module.id}><Check size={15} aria-hidden="true"/><Link href={module.href}>{module.shortLabel ?? module.label}</Link></li>)}
+      </ul>
       {actor ? (
+        <details className="settings-rights-detail">
+          <summary>{canViewLegacyRequests ? 'Droits du circuit d’autorisation' : 'Référence du circuit historique'}<ChevronDown size={16} aria-hidden="true"/></summary>
+          {!canViewLegacyRequests && <p className="settings-note">Ce référentiel ne donne pas accès au module Dossiers.</p>}
         <ul className="profile-rights">
           {actor.capabilities.map((capability) => (
             <li key={capability.id} className={capability.allowed ? 'is-allowed' : 'is-denied'}>
@@ -582,9 +620,9 @@ export function ProfileAccess({ user, profile }: { user: AuthUser; profile?: App
               </em>
             </li>
           ))}
-        </ul>
+        </ul></details>
       ) : (
-        <p className="profile-empty">Aucun droit métier pour ce compte.</p>
+        <p className="profile-empty">Aucun droit du circuit d’autorisation renseigné pour ce compte.</p>
       )}
     </section>
   );
@@ -593,8 +631,7 @@ export function ProfileAccess({ user, profile }: { user: AuthUser; profile?: App
 export function ProfileSystem({ userId }: { userId: string }) {
   return (
     <section className="profile-panel" id="profile-system" aria-labelledby="profile-system-heading">
-      <h2 id="profile-system-heading">Identifiant système</h2>
-      <p className="profile-block-lead">Référence technique du compte, utile au support DVS.</p>
+      <SettingsPanelHeading id="profile-system-heading" title="Identifiant système" Icon={Fingerprint} description="Référence technique à communiquer au support DVS si nécessaire." />
       <dl className="profile-rows">
         <div>
           <dt>Identifiant</dt>

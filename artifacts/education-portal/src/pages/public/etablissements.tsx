@@ -1,7 +1,8 @@
 import { PublicRubricMark } from '@/components/public/PublicRubricMark';
-import { Building2, Loader2, Search } from 'lucide-react';
+import '@/styles/public-photo-gallery.css';
+import { Building2, Loader2, Search, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'wouter';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   getListEstablishmentsQueryOptions,
@@ -14,9 +15,7 @@ import { PublicPage } from '@/components/portal/PublicPage';
 import { exposesAgentsAccess, usesDiscoverPublicNavigation } from '@/config/agents-portal';
 import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
-import { EstablishmentAvatar } from '@/components/public/EstablishmentAvatar';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { establishmentAvatarSource } from '@/lib/establishment-avatar';
 import { useEstablishmentFilters } from '@/hooks/use-establishment-filters';
 
 const TEACHING_ORDERS = [
@@ -79,6 +78,15 @@ export default function EtablissementsPage() {
   const content = publicPageContent.etablissements;
   const { filters, updateFilters } = useEstablishmentFilters(publicRoutes.etablissements);
 
+  const [advancedFilters, setAdvancedFilters] = useState(Boolean(filters.region || filters.drena || filters.locality || filters.type || filters.status));
+  const initialPageSize = useRef(false);
+  const resultAnchor = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (initialPageSize.current) return;
+    initialPageSize.current = true;
+    if (window.matchMedia('(max-width:767px)').matches && !new URLSearchParams(window.location.search).has('pageSize') && filters.page === 1) updateFilters({pageSize:10}, true);
+  }, [filters.page, updateFilters]);
+  function goToPage(page:number) { updateFilters({page}); resultAnchor.current?.scrollIntoView({block:'start'}); }
   const [searchDraft, setSearchDraft] = useState(filters.search);
   const [regionDraft, setRegionDraft] = useState(filters.region);
   const [drenaDraft, setDrenaDraft] = useState(filters.drena);
@@ -181,7 +189,6 @@ export default function EtablissementsPage() {
       <header className="public-directory-intro">
         <p>Référentiel national · PNIGVS</p>
         <h1 className="public-title-with-icon"><PublicRubricMark kind="directory"/><span>{DIRECTORY_TITLE}</span></h1>
-        <p>Rechercher un établissement par nom, code, direction régionale ou localité.</p>
       </header>
       <section className="ps-section public-directory" aria-label="Recherche et filtres">
         <div className="public-directory-filters-panel">
@@ -207,6 +214,8 @@ export default function EtablissementsPage() {
                 />
               </div>
             </form>
+            <button type="button" className="public-directory-filter-toggle" aria-controls="public-directory-advanced" aria-expanded={advancedFilters} onClick={()=>setAdvancedFilters(v=>!v)}><SlidersHorizontal size={17} aria-hidden="true"/> Filtres{filters.region || filters.drena || filters.locality || filters.type || filters.status ? ' actifs' : ''}</button>
+            <div className="public-directory-advanced" id="public-directory-advanced" data-open={advancedFilters}>
             <div className="public-directory-field">
               <label htmlFor="filter-region">Région</label>
               <div className="public-directory-field-control">
@@ -277,6 +286,7 @@ export default function EtablissementsPage() {
                 ))}
               </select>
             </div>
+            </div>
             {filtersActive ? (
               <button type="button" className="outline-btn public-directory-reset" onClick={resetFilters}>
                 Réinitialiser
@@ -314,8 +324,8 @@ export default function EtablissementsPage() {
           title={filtersActive ? 'Aucun établissement trouvé' : 'Référentiel vide'}
           description={
             filtersActive
-              ? 'Affinez votre recherche textuelle ou essayez des termes partiels (ex. « Cocody », « Abidjan »). Les filtres géographiques acceptent le nom ou le code.'
-              : "Aucun établissement n'est disponible dans le référentiel. Importez les données ou vérifiez la connexion à l'API."
+              ? 'Essayez un nom, un code ou une localité.'
+              : 'Aucun établissement disponible.'
           }
           action={
             filtersActive ? (
@@ -333,13 +343,18 @@ export default function EtablissementsPage() {
 
       {!isLoading && !isError && establishments.length > 0 ? (
         <>
+          <div className="public-directory-summary-bar" ref={resultAnchor}>
           <p className="public-directory-summary" role="status">
             <strong>{(pagination?.total ?? establishments.length).toLocaleString('fr-FR')}</strong>{' '}
             établissement{(pagination?.total ?? 0) > 1 ? 's' : ''} trouvé
             {(pagination?.total ?? 0) > 1 ? 's' : ''}
             {isFetching ? ' — mise à jour…' : ''}
           </p>
+          <button type="button" className="outline-btn" disabled={isFetching} onClick={()=>void refetch()}>{isFetching?'Actualisation…':'Actualiser'}</button>
 
+          <label>Par page <select aria-label="Établissements par page" value={filters.pageSize} onChange={e=>updateFilters({pageSize:Number(e.target.value)},true)}>{[10,20,50,100].includes(filters.pageSize)?null:<option value={filters.pageSize}>{filters.pageSize}</option>}<option value={10}>10</option><option value={20}>20</option><option value={50}>50</option><option value={100}>100</option></select></label>
+          </div>
+          {pagination && pagination.totalPages > 1 && <nav className="public-directory-pagination public-directory-pagination--top" aria-label="Pagination rapide"><button type="button" className="outline-btn" disabled={pagination.page <= 1} onClick={()=>goToPage(pagination.page-1)}>Précédent</button><span>{pagination.page} / {pagination.totalPages}</span><button type="button" className="outline-btn" disabled={pagination.page >= pagination.totalPages} onClick={()=>goToPage(pagination.page+1)}>Suivant</button></nav>}
           <ul className="public-directory-cards" aria-label="Résultats de l'annuaire">
             {establishments.map((item) => (
               <li key={item.id}>
@@ -348,57 +363,13 @@ export default function EtablissementsPage() {
             ))}
           </ul>
 
-          <div className="public-directory-table-wrap">
-            <table className="public-directory-table">
-              <caption className="visually-hidden">
-                Résultats de l&apos;annuaire national des établissements
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Code</th>
-                  <th scope="col">Établissement</th>
-                  <th scope="col">Localité</th>
-                  <th scope="col">DRENA</th>
-                  <th scope="col">Ordre</th>
-                  <th scope="col">Cycle</th>
-                </tr>
-              </thead>
-              <tbody>
-                {establishments.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <code>{item.establishmentCode}</code>
-                    </td>
-                    <td>
-                      <Link
-                        href={publicRoutes.establishmentDetail(item.id)}
-                        className="public-directory-link public-directory-establishment"
-                      >
-                        <EstablishmentAvatar
-                          {...establishmentAvatarSource(item)}
-                          className="public-directory-establishment-avatar"
-                          variant="square"
-                        />
-                        <span>{item.name}</span>
-                      </Link>
-                    </td>
-                    <td>{item.locality.name}</td>
-                    <td>{item.drena.name}</td>
-                    <td>{item.teachingOrder ?? '—'}</td>
-                    <td>{item.authorizedCycle ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
           {pagination && pagination.totalPages > 1 ? (
             <nav className="public-directory-pagination" aria-label="Pagination des résultats">
               <button
                 type="button"
                 className="outline-btn"
                 disabled={pagination.page <= 1}
-                onClick={() => updateFilters({ page: pagination.page - 1 })}
+                onClick={() => goToPage(pagination.page - 1)}
               >
                 Page précédente
               </button>
@@ -409,7 +380,7 @@ export default function EtablissementsPage() {
                 type="button"
                 className="outline-btn"
                 disabled={pagination.page >= pagination.totalPages}
-                onClick={() => updateFilters({ page: pagination.page + 1 })}
+                onClick={() => goToPage(pagination.page + 1)}
               >
                 Page suivante
               </button>

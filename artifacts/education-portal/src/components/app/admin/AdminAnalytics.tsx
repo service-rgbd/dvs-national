@@ -1,189 +1,118 @@
 import { useMemo, useState } from 'react';
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import {
-  useGetAppDashboard,
-  useListAppEstablishments,
-  useListRequests,
-} from '@workspace/api-client-react';
-
+import { BarChart3, ChartNoAxesCombined, MapPin, Search, X } from 'lucide-react';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useGetAppDashboard, useListAppEstablishments, useListRequests } from '@workspace/api-client-react';
 import { AdminKpiTile } from '@/components/app/admin/AdminKpiTile';
+import { AppProLoading } from '@/components/app/pro/AppProLoading';
 import { CHART_COLORS, buildMonthlyRequestSeries } from '@/components/app/dashboard/dashboard-chart-utils';
 import { groupEstablishmentsByDren, uniqueRegions } from '@/lib/admin-analytics';
 import { liveQueryHookOptions } from '@/lib/query-sync';
-
 import { portalIcons } from '@/config/portal-icons';
 
-function ChartTip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: { name?: string; value?: number }[];
-  label?: string;
+function ChartTip({ active, payload, label }: {
+  active?: boolean; payload?: { name?: string; value?: number }[]; label?: string;
 }) {
   if (!active || !payload?.length) return null;
-  return (
-    <div className="adx-tip">
-      {label ? <span>{label}</span> : null}
-      {payload.map((item) => (
-        <strong key={item.name}>
-          {item.name} · {(item.value ?? 0).toLocaleString('fr-FR')}
-        </strong>
-      ))}
-    </div>
-  );
+  return <div className="adx-tip">{label && <span>{label}</span>}{payload.map(item => <strong key={item.name}>{item.name} · {(item.value ?? 0).toLocaleString('fr-FR')}</strong>)}</div>;
 }
 
+const fold = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR');
+const num = (value: number) => value.toLocaleString('fr-FR');
+
 export function AdminAnalytics() {
-  const { data: dashboard, isLoading } = useGetAppDashboard(liveQueryHookOptions());
-  const { data: pageOne } = useListAppEstablishments({ page: 1, pageSize: 100 }, liveQueryHookOptions());
-  const listedTotal = pageOne?.pagination.total ?? 0;
-  const { data: pageTwo } = useListAppEstablishments(
-    { page: 2, pageSize: 100 },
-    { query: { ...liveQueryHookOptions().query, enabled: listedTotal > 100 } },
+  const dashboardQuery = useGetAppDashboard(liveQueryHookOptions());
+  const firstQuery = useListAppEstablishments({ page: 1, pageSize: 100 }, liveQueryHookOptions());
+  const listedTotal = firstQuery.data?.pagination.total;
+  const secondQuery = useListAppEstablishments(
+    { page: 2, pageSize: 100 }, { query: { ...liveQueryHookOptions().query, enabled: (listedTotal ?? 0) > 100 } },
   );
-  const { data: requestsData } = useListRequests({ page: 1, pageSize: 100 }, liveQueryHookOptions());
+  const requestsQuery = useListRequests({ page: 1, pageSize: 100 }, liveQueryHookOptions());
   const [zone, setZone] = useState('all');
+  const [search, setSearch] = useState('');
 
-  const establishments = useMemo(
-    () => [...(pageOne?.data ?? []), ...(pageTwo?.data ?? [])],
-    [pageOne?.data, pageTwo?.data],
-  );
-  const drenRows = useMemo(() => groupEstablishmentsByDren(establishments), [establishments]);
+  const establishments = useMemo(() => {
+    const records = [...(firstQuery.data?.data ?? []), ...(listedTotal !== undefined && listedTotal > 100 ? secondQuery.data?.data ?? [] : [])];
+    return [...new Map(records.map(record => [record.id,record])).values()];
+  }, [firstQuery.data?.data, secondQuery.data?.data, listedTotal]);
+  const drenRows = useMemo(() => groupEstablishmentsByDren(establishments),[establishments]);
   const regions = useMemo(() => uniqueRegions(drenRows), [drenRows]);
-  const visibleRows = zone === 'all' ? drenRows : drenRows.filter((row) => row.region === zone);
-  const monthly = useMemo(
-    () => buildMonthlyRequestSeries(requestsData?.data ?? [], 6),
-    [requestsData?.data],
-  );
+  const scopeZone = regions.includes(zone) ? zone : 'all';
+  const needle = fold(search.trim());
+  const visibleRows = drenRows.filter(row => (scopeZone === 'all' || row.region === scopeZone) && (!needle || fold(`${row.drena} ${row.region}`).includes(needle)));
+  const requests = requestsQuery.data?.data ?? [];
+  // Un brouillon n'est pas une soumission : neutralise le fallback historique createdAt.
+  const monthly = useMemo(() => buildMonthlyRequestSeries(requests.map(request => ({
+    createdAt: request.submittedAt ?? '', submittedAt:request.submittedAt, decidedAt:request.decidedAt,
+  })), 6),[requests]);
+  const colleges = drenRows.reduce((sum,row)=>sum+row.college,0);
+  const primaires = drenRows.reduce((sum,row)=>sum+row.primaire,0);
+  const otherCycles = Math.max(0, establishments.length-colleges-primaires);
+  const partial = listedTotal !== undefined && establishments.length < listedTotal;
+  const requestsPartial = requestsQuery.data !== undefined && requestsQuery.data.pagination.total > requests.length;
+  const cycleValue = (count:number) => !firstQuery.data ? '—' : partial ? `≥ ${num(count)}` : count;
+  const kpis = dashboardQuery.data?.kpis;
+  const loadingDirectory = firstQuery.isPending || ((listedTotal??0)>100 && secondQuery.isPending);
+  const directoryError = firstQuery.isError || ((listedTotal??0)>100 && secondQuery.isError);
 
-  const colleges = drenRows.reduce((sum, row) => sum + row.college, 0);
-  const primaires = drenRows.reduce((sum, row) => sum + row.primaire, 0);
-  const kpis = dashboard?.kpis;
+  if (dashboardQuery.isLoading && !dashboardQuery.data) return <AppProLoading label="Chargement de l’administration…" inline />;
 
-  if (isLoading && !dashboard) {
-    return <p className="adx-empty">Chargement…</p>;
-  }
+  return <div className="admin-overview-v2">
+    <section className="admin-overview-kpis" aria-labelledby="admin-kpi-heading">
+      <header className="admin-section-heading"><h2 id="admin-kpi-heading"><BarChart3 size={20} aria-hidden="true"/> Vue du périmètre DVS</h2></header>
+      {dashboardQuery.isError&&!dashboardQuery.data&&<p className="admin-overview-note" role="alert">Indicateurs DVS indisponibles. <button type="button" onClick={()=>void dashboardQuery.refetch()}>Réessayer</button></p>}
+      <div className="admin-kpi-grid">
+        <AdminKpiTile label="Établissements" value={kpis?.establishments ?? listedTotal ?? '—'} hint="Périmètre DVS" artwork={portalIcons.establishment}/>
+        <AdminKpiTile label="Secondaire" value={cycleValue(colleges)} hint="Collèges et lycées" glyph="graduation"/>
+        <AdminKpiTile label="Primaire" value={cycleValue(primaires)} hint="Écoles primaires" glyph="school"/>
+        <AdminKpiTile label="Dossiers en cours" value={kpis ? kpis.requestsPending+kpis.requestsUnderReview : '—'} hint="Circuit administratif" artwork={portalIcons.dossierAInstruire}/>
+        <AdminKpiTile label="Activités suivies" value={kpis?.activities??'—'} hint="Périmètre DVS" artwork={portalIcons.registeredActivity}/>
+      </div>
+      {directoryError&&<p className="admin-overview-note" role="status">Le référentiel territorial n’a pas pu être chargé entièrement.</p>}
+      {partial&&<p className="admin-overview-note">≥ : minimum recensé. {num(establishments.length)} établissements chargés sur {num(listedTotal!)}.</p>}
+      {otherCycles>0&&<p className="admin-overview-note">{num(otherCycles)} établissement{otherCycles===1?'':'s'} d’un autre cycle ou non classé{otherCycles===1?'':'s'} parmi les données chargées.</p>}
+    </section>
 
-  return (
-    <>
-      <section className="adx-block adx-block--national-kpis">
-        <h2>Vue nationale</h2>
-        <p>Chiffres du périmètre DVS.</p>
-        <div className="adx-kpis adx-kpis--tiles">
-          <AdminKpiTile
-            label="Établissements"
-            value={kpis?.establishments ?? listedTotal}
-            hint={`${drenRows.length.toLocaleString('fr-FR')} DREN`}
-            artwork={portalIcons.establishment}
-          />
-          <AdminKpiTile label="Collèges" value={colleges} hint="Cycle 2" glyph="school" />
-          <AdminKpiTile label="Primaire" value={primaires} hint="Cycle 1" glyph="school" />
-          <AdminKpiTile
-            label="Dossiers"
-            value={(kpis?.requestsPending ?? 0) + (kpis?.requestsUnderReview ?? 0)}
-            hint="En cours"
-            artwork={portalIcons.dossierAInstruire}
-          />
-          <AdminKpiTile
-            label="Activités"
-            value={kpis?.activities ?? 0}
-            hint="Sorties"
-            artwork={portalIcons.registeredActivity}
-          />
-        </div>
-      </section>
-
-      <section className="adx-block">
-        <h2>Demandes — 6 mois</h2>
-        <p>Soumis et tranchés.</p>
-        <div className="adx-chart">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={monthly} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid stroke="#eef1f4" vertical={false} />
-              <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} width={28} />
-              <Tooltip content={<ChartTip />} />
-              <Line type="monotone" dataKey="soumis" name="Soumis" stroke={CHART_COLORS.primary} strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="tranchés" name="Tranchés" stroke={CHART_COLORS.warning} strokeWidth={2} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </section>
-
-      <section className="adx-block">
-        <div className="adx-toolbar">
-          <div>
-            <h2>DREN</h2>
-            <p>
-              {visibleRows.length.toLocaleString('fr-FR')} direction
-              {visibleRows.length > 1 ? 's' : ''}
-            </p>
+    <div className="admin-analysis-grid">
+      <section className="admin-overview-panel admin-request-trend" aria-labelledby="admin-trend-heading">
+        <header className="admin-section-heading"><div><h2 id="admin-trend-heading"><ChartNoAxesCombined size={20} aria-hidden="true"/> Évolution des dossiers</h2><p>{requestsPartial?`Échantillon : ${num(requests.length)} dossiers sur ${num(requestsQuery.data!.pagination.total)}.`:'6 derniers mois'}</p></div></header>
+        {requestsQuery.isError&&!requestsQuery.data ? <p className="admin-overview-empty">Historique indisponible.</p> : requestsQuery.isPending ? <p className="admin-overview-empty">Chargement de l’historique…</p> : <>
+          <div className="admin-chart-legend"><span><i/>Soumis</span><span><i/>Décisions</span></div>
+          <div className="admin-trend-chart" aria-label="Courbes des soumissions et décisions">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+              <LineChart data={monthly} margin={{top:12,right:10,left:0,bottom:0}}>
+                <CartesianGrid stroke="#e8efeb" vertical={false}/>
+                <XAxis dataKey="label" tick={{fill:'#63756b',fontSize:11}} axisLine={false} tickLine={false}/>
+                <YAxis allowDecimals={false} tick={{fill:'#63756b',fontSize:11}} axisLine={false} tickLine={false} width={28}/>
+                <Tooltip content={<ChartTip/>}/>
+                <Line type="monotone" dataKey="soumis" name="Soumis" stroke={CHART_COLORS.primary} strokeWidth={2.5} dot={{r:3}} isAnimationActive={false}/>
+                <Line type="monotone" dataKey="tranchés" name="Décisions" stroke={CHART_COLORS.warning} strokeWidth={2.5} dot={{r:3}} isAnimationActive={false}/>
+              </LineChart>
+            </ResponsiveContainer>
           </div>
-          <label className="adx-field">
-            <span className="sr-only">Zone</span>
-            <select value={zone} onChange={(event) => setZone(event.target.value)}>
-              <option value="all">Toutes les zones</option>
-              {regions.map((region) => (
-                <option key={region} value={region}>
-                  {region}
-                </option>
-              ))}
-            </select>
-          </label>
+          <span className="sr-only">{monthly.map(row=>`${row.label} : ${row.soumis} soumis, ${row.tranchés} décisions`).join(' ; ')}</span>
+        </>}
+      </section>
+
+      <section className="admin-overview-panel admin-dren-section" aria-labelledby="admin-dren-heading">
+        <header className="admin-section-heading"><div><h2 id="admin-dren-heading"><MapPin size={20} aria-hidden="true"/> Répartition DREN</h2><p>{num(visibleRows.length)} direction{visibleRows.length===1?'':'s'} recensée{visibleRows.length===1?'':'s'}{partial?' · données partielles':''}</p></div></header>
+        <div className="admin-dren-filters">
+          <label className="admin-dren-search"><Search size={17} aria-hidden="true"/><span className="sr-only">Rechercher une DREN</span><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Rechercher une DREN…" /></label>
+          <label className="admin-dren-zone"><span className="sr-only">Zone administrative</span><select value={scopeZone} onChange={event=>setZone(event.target.value)}><option value="all">Toutes les zones</option>{regions.map(region=><option key={region} value={region}>{region}</option>)}</select></label>
+          {(needle||scopeZone!=='all')&&<button className="admin-dren-clear" type="button" onClick={()=>{setSearch('');setZone('all')}} aria-label="Effacer les filtres"><X size={17} aria-hidden="true"/></button>}
         </div>
-        {visibleRows.length === 0 ? (
-          <p className="adx-empty">Aucune DREN à afficher.</p>
-        ) : (
-          <>
-          <div className="adx-table-wrap adx-desktop">
-            <table className="adx-table">
-              <thead>
-                <tr>
-                  <th scope="col">Zone</th>
-                  <th scope="col">DREN</th>
-                  <th scope="col">Établ.</th>
-                  <th scope="col">Collèges</th>
-                  <th scope="col">Primaire</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map((row) => (
-                  <tr key={row.key}>
-                    <td>{row.region}</td>
-                    <td>{row.drena}</td>
-                    <td>{row.total.toLocaleString('fr-FR')}</td>
-                    <td>{row.college.toLocaleString('fr-FR')}</td>
-                    <td>{row.primaire.toLocaleString('fr-FR')}</td>
-                  </tr>
-                ))}
-              </tbody>
+        {visibleRows.length===0 ? <p className="admin-overview-empty">{loadingDirectory?'Chargement des DREN…':directoryError?'Référentiel indisponible.':needle||scopeZone!=='all'?'Aucune direction correspondant aux filtres.':'Aucune direction recensée.'}</p> :
+          <div className="admin-dren-table-wrap">
+            <table className="admin-dren-table">
+              <caption className="sr-only">Établissements chargés par direction et zone administratives</caption>
+              <thead><tr><th scope="col">Direction / zone</th><th scope="col">Établ.</th><th scope="col">Secondaire</th><th scope="col">Primaire</th></tr></thead>
+              <tbody>{visibleRows.map(row=><tr key={row.key}>
+                <th scope="row"><strong>{row.drena}</strong><small>{row.region}</small></th>
+                <td data-label="Établ.">{num(row.total)}</td><td data-label="Secondaire">{num(row.college)}</td><td data-label="Primaire">{num(row.primaire)}</td>
+              </tr>)}</tbody>
             </table>
-          </div>
-          <ul className="adx-mobile-list" aria-label="DREN par zone">
-            {visibleRows.map((row) => (
-              <li key={row.key}>
-                <strong>{row.drena}</strong>
-                <p className="adx-muted">{row.region}</p>
-                <p>
-                  {row.total.toLocaleString('fr-FR')} établ. · {row.college.toLocaleString('fr-FR')} collèges ·{' '}
-                  {row.primaire.toLocaleString('fr-FR')} primaire
-                </p>
-              </li>
-            ))}
-          </ul>
-          </>
-        )}
+          </div>}
+        {partial&&<p className="admin-overview-note">Les nombres représentent les établissements chargés, non des totaux exhaustifs par DREN.</p>}
       </section>
-    </>
-  );
+    </div>
+  </div>;
 }

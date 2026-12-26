@@ -16,10 +16,9 @@ import { ModuleNavIcon } from '@/config/app-module-icons';
 import { canAccessModule, getAccessibleModules, type AppModule } from '@/config/app-modules';
 import { appModules } from '@/config/app-modules';
 import { appNavSubMenus } from '@/config/app-nav-submenus';
-import { publicPortalUrl } from '@/config/agents-portal';
 import { institution } from '@/config/institution';
 import { useIsCompactNav } from '@/hooks/use-mobile';
-import { appRoutes, publicRoutes } from '@/content/routes';
+import { appRoutes } from '@/content/routes';
 import { useAuthLogout, useAuthMe } from '@workspace/api-client-react';
 import { redirectToLoginAfterLogout } from '@/lib/end-session';
 import { useQueryClient } from '@tanstack/react-query';
@@ -91,8 +90,10 @@ export function AppLayout({ children }: AppLayoutProps) {
   const roleLabel = user?.roles[0]?.label ?? '';
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(SIDEBAR_KEY);
-    setCollapsed(stored !== 'expanded');
+    try {
+      const stored = window.localStorage.getItem(SIDEBAR_KEY);
+      setCollapsed(stored !== 'expanded');
+    } catch { /* Le menu reste fonctionnel sans stockage navigateur. */ }
   }, []);
 
   useEffect(() => {
@@ -138,7 +139,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   function toggleCollapsed() {
     setCollapsed((current) => {
       const next = !current;
-      window.localStorage.setItem(SIDEBAR_KEY, next ? 'collapsed' : 'expanded');
+      try { window.localStorage.setItem(SIDEBAR_KEY, next ? 'collapsed' : 'expanded'); } catch { /* Préférence facultative. */ }
       return next;
     });
   }
@@ -161,7 +162,9 @@ export function AppLayout({ children }: AppLayoutProps) {
           : currentModule.shortLabel ?? currentModule.label
     : location.startsWith(appRoutes.notifications)
       ? 'Notifications'
-      : 'Espace agents';
+      : isPathActive(location, appRoutes.help, false)
+        ? 'Aide'
+        : 'Espace agents';
 
   const shellClass = [
     'dash-shell',
@@ -207,6 +210,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             href={module.href}
             className={isActive ? 'app-pro-nav-link is-active' : 'app-pro-nav-link'}
             aria-current={isActive ? 'page' : undefined}
+            aria-label={module.shortLabel ?? module.label}
             title={collapsed ? module.shortLabel ?? module.label : module.description}
           >
             <span className="app-pro-nav-icon" aria-hidden="true">
@@ -298,14 +302,16 @@ export function AppLayout({ children }: AppLayoutProps) {
         </nav>
 
         <div className="app-pro-sidebar-footer">
-          <a href={publicPortalUrl(publicRoutes.contact)} className="app-pro-footer-link">
+          <Link href={appRoutes.help} className={`app-pro-footer-link${isPathActive(location, appRoutes.help, false) ? ' is-active' : ''}`} aria-current={isPathActive(location, appRoutes.help, false) ? 'page' : undefined} aria-label="Centre d’aide" title="Centre d’aide">
             <CircleHelp size={16} aria-hidden="true" />
             <span>Aide</span>
             <ChevronRight className="app-pro-nav-trail" size={16} aria-hidden="true" />
-          </a>
+          </Link>
           <button
             type="button"
             className="app-pro-footer-link"
+            aria-label="Déconnexion"
+            title="Déconnexion"
             onClick={() => logout.mutate()}
             disabled={logout.isPending}
           >
@@ -342,7 +348,9 @@ export function AppLayout({ children }: AppLayoutProps) {
               type="button"
               className={`app-pro-icon-btn app-pro-menu-btn app-pro-menu-btn--${collapsed ? 'expand' : 'collapse'}`}
               aria-label={collapsed ? 'Déplier le menu latéral' : 'Replier le menu latéral'}
-              aria-pressed={collapsed}
+              aria-expanded={!collapsed}
+              aria-controls="gov-sidenav"
+              title={collapsed ? 'Déplier le menu latéral' : 'Replier le menu latéral'}
               onClick={toggleCollapsed}
             >
               {collapsed ? (
@@ -366,6 +374,10 @@ export function AppLayout({ children }: AppLayoutProps) {
               <p className="pwa-appbar-title">{pageTitle}</p>
             </div>
           ) : null}
+
+          {!isCompactNav && <div className="pnigvs-topbar-location" aria-label={`Rubrique actuelle : ${pageTitle}`}>
+            <span>{pageTitle}</span>
+          </div>}
 
           {!isCompactNav || searchOpen ? <AppGlobalSearch modules={modules} /> : null}
 

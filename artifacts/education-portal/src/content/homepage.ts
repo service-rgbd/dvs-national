@@ -44,7 +44,7 @@ export const heroContent = {
   eyebrow: 'PNIGVS',
   title: 'Sorties scolaires et établissements',
   description:
-    'Portail public de la Direction de la Vie Scolaire. Consultez les sorties déjà publiées, l\'annuaire des établissements et le programme Voyage Découverte, au service de la culture de la paix.',
+    'Albums des sorties, annuaire scolaire et programme Voyage Découverte.',
   ctaLabel: 'Voir les sorties publiées',
   ctaHref: publicRoutes.galerieSorties,
   visualCaption: 'SORTIES · ÉTABLISSEMENTS · PAIX',
@@ -60,7 +60,7 @@ export const heroContent = {
 
 export const newsSection = {
   title: 'À la une',
-  description: 'Les dernières nouvelles de l\'Éducation nationale et de la vie scolaire.',
+  description: 'Actualités de la vie scolaire.',
   viewAllLabel: 'Toutes les actualités',
   viewAllHref: publicRoutes.actualites,
   emptyMessage: 'Aucun document public publié pour le moment.',
@@ -69,7 +69,7 @@ export const newsSection = {
   lead: {
     kicker: 'À la une',
     title: 'L\'Éducation nationale, tutelle de la vie scolaire',
-    legend: `${institution.ministry.fullName}. Politique éducative et alphabétisation sur tout le territoire. Devise : ${institution.motto}.`,
+    legend: `Politique éducative et alphabétisation. ${institution.motto}.`,
     href: publicRoutes.ministere,
     image: {
       src: '/home/a-la-une-remise-kits.jpg',
@@ -80,7 +80,7 @@ export const newsSection = {
     {
       kicker: 'Vie scolaire',
       title: 'La Direction de la Vie Scolaire, au Plateau',
-      legend: `${institution.contact.dvs.address}, ${institution.contact.dvs.poBox}. Directeur : ${institution.contact.dvs.director}.`,
+      legend: `${institution.contact.dvs.address} · Directeur : ${institution.contact.dvs.director}.`,
       href: publicRoutes.contact,
       image: {
         src: '/home/programme-national.jpg',
@@ -90,7 +90,7 @@ export const newsSection = {
     {
       kicker: 'Programme',
       title: 'Voyage Découverte dans les établissements',
-      legend: 'Sorties pédagogiques, visites et rencontres, publiées après validation de la Direction de la Vie Scolaire.',
+      legend: 'Sorties et rencontres validées par la DVS.',
       href: publicRoutes.galerieSorties,
       image: {
         src: '/home/voyage-decouverte.jpg',
@@ -100,7 +100,7 @@ export const newsSection = {
     {
       kicker: 'Éducation',
       title: 'La culture de la paix à l\'école',
-      legend: 'Vivre-ensemble, découverte du pays et respect mutuel dans les activités des établissements.',
+      legend: 'Vivre ensemble, découvrir le pays, respecter autrui.',
       href: publicRoutes.activites,
       image: {
         src: '/home/culture-de-la-paix.jpg',
@@ -110,7 +110,7 @@ export const newsSection = {
     {
       kicker: 'Établissements',
       title: 'L\'annuaire national est consultable',
-      legend: 'Code, commune et direction régionale de rattachement pour chaque établissement.',
+      legend: 'Code, commune et DREN de chaque école.',
       href: publicRoutes.etablissements,
       image: {
         src: '/home/a-la-une-rapport.jpg',
@@ -123,13 +123,13 @@ export const newsSection = {
 /** Bandeau défilant au-dessus du bloc « À la une » (accueil public). */
 export const editorialMessageTicker = {
   label: 'Message',
-  text: 'Chers partenaires de l’école, la transparence n’est pas un slogan : c’est une méthode. Sur PNIGVS, chaque document publié traduit un travail collectif — établissements, DRENA et Direction centrale — au bénéfice des élèves. Établissement par établissement, territoire par territoire, pour une vie scolaire lisible, équitable et performante.',
+  text: 'Établissements, DREN et DVS : ensemble au service des élèves.',
 } as const;
 
 export const servicesSection = {
   title: 'La vie scolaire et vous',
   description:
-    'Accès directs aux informations publiques : sorties, établissements, activités, documents et indicateurs du référentiel.',
+    'Accès rapides aux services publics.',
   items: [
     { title: 'Sorties publiées', icon: Camera, href: publicRoutes.galerieSorties },
     { title: 'Annuaire des établissements', icon: Building2, href: publicRoutes.etablissements },
@@ -152,7 +152,7 @@ export const programmeSection = {
   id: 'activites-publiees',
   title: 'Activités publiées',
   description:
-    'Fiches rendues publiques : type d\'activité, établissement, direction régionale de rattachement et date.',
+    'Activités autorisées à la publication.',
   viewAllLabel: 'Voir toutes les activités',
   viewAllHref: publicRoutes.activites,
   emptyMessage: 'Aucune activité publiée pour le moment.',
@@ -186,10 +186,10 @@ export function programmeActivityIllustration(index: number) {
 export const staffSection = {
   title: 'Espace agents PNIGVS',
   description:
-    'Accès réservé aux agents autorisés. Le public consulte ici les sorties, les établissements et le programme.',
+    'Accès réservé aux agents autorisés.',
   feature: {
     title: 'Connexion des agents autorisés',
-    text: 'Les chefs d\'établissement renseignent la fiche d\'activité et déposent les photos avant et après. La Direction de la Vie Scolaire ouvre l\'accès de l\'établissement et publie les visuels retenus.',
+    text: 'L’établissement dépose ses fiches et photos ; la DVS autorise l’accès et sélectionne les publications.',
     ctaLabel: 'Accéder à l\'espace agents PNIGVS',
     ctaHref: publicRoutes.espaceAgents,
     visualCaption: 'DVS · ÉTABLISSEMENTS',
@@ -199,12 +199,12 @@ export const staffSection = {
     {
       id: 'etablissement',
       title: 'Établissement',
-      text: 'La direction régionale de rattachement est affichée en lecture seule, depuis l\'annuaire. La fiche indique le type, la description et la date.',
+      text: 'Rattachement DREN en lecture seule. Fiche : type, description et date.',
     },
     {
       id: 'dvs',
       title: 'Direction de la Vie Scolaire',
-      text: 'La DVS donne le feu vert à l\'établissement, puis décide des photos publiées sur ce portail.',
+      text: 'La DVS autorise et choisit les photos publiées.',
     },
   ],
 } as const;
@@ -249,11 +249,11 @@ export const experiencesSection = {
   eyebrow: 'Programme national',
   title: 'Voyage Découverte et culture de la paix',
   description:
-    'Le programme accompagne les sorties scolaires des établissements, dans une visée éducative et de culture de la paix. Seules les activités et les photos déjà publiées apparaissent sur ce portail.',
+    'Sorties éducatives et culture de la paix. Seuls les contenus publiés sont visibles.',
   items: [
     {
       title: 'Programme national',
-      text: 'Temps scolaire, encadrement et valorisation des activités sur le territoire.',
+      text: 'Encadrement des activités scolaires.',
       href: publicRoutes.vieScolaire,
       action: 'Découvrir la vie scolaire',
       image: {
@@ -263,7 +263,7 @@ export const experiencesSection = {
     },
     {
       title: 'Voyage Découverte',
-      text: 'Sorties pédagogiques, visites et rencontres hors de l\'établissement, une fois publiées.',
+      text: 'Visites, sorties et rencontres pédagogiques.',
       href: publicRoutes.galerieSorties,
       action: 'Voir la galerie',
       image: {
@@ -273,7 +273,7 @@ export const experiencesSection = {
     },
     {
       title: 'Culture de la paix',
-      text: 'Vivre ensemble, découverte du territoire et respect mutuel au cœur des activités.',
+      text: 'Vivre ensemble et découvrir le territoire.',
       href: publicRoutes.activites,
       action: 'Voir les activités',
       image: {
@@ -287,7 +287,7 @@ export const experiencesSection = {
 export const contactSection = {
   title: 'Nous contacter',
   description:
-    'Coordonnées de la Direction de la Vie Scolaire, au Ministère de l\'Éducation Nationale et de l\'Alphabétisation.',
+    'Direction de la Vie Scolaire (DVS).',
   pageLabel: 'Fiche de contact complète',
   directoryLabel: 'Annuaire des établissements',
   ministryLabel: 'Site du ministère',

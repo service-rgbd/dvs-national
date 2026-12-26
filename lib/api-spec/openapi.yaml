@@ -1393,7 +1393,7 @@ components:
     SchoolHeadRoleCode:
       type: string
       description: Rôles qu'un administrateur DVS peut ouvrir depuis Comptes.
-      enum: [school_head_primary, school_head_secondary, drena_manager]
+      enum: [school_head_primary, school_head_secondary, drena_manager, dvs_staff]
     AdminUserSummary:
       type: object
       properties:

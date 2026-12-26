@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { EstablishmentDetail } from '@workspace/api-client-react';
-import { Building2, ClipboardList, GraduationCap, Map, MapPin, Phone } from 'lucide-react';
+import { Building2, ChevronDown, ClipboardList, GraduationCap, Map, MapPin, Phone } from 'lucide-react';
 
 import { ActionButton } from '@/components/public/ActionButton';
 import { EstablishmentKpiStrip } from '@/components/public/EstablishmentKpiStrip';
@@ -392,17 +392,19 @@ function ClassicRecord({
 
 function SheetGroup({ title, rows }: { title: string; rows: FactRow[] }) {
   return (
-    <>
-      <div className="est-sheet-group">{title}</div>
-      {rows.map((row) => (
-        <div className="est-sheet-row" key={row.id}>
-          <dt>{row.label}</dt>
-          <dd className={row.empty ? 'is-empty' : undefined}>
-            {row.href && !row.empty ? <a href={row.href}>{row.value}</a> : row.value}
-          </dd>
-        </div>
-      ))}
-    </>
+    <details className="est-sheet-group-panel">
+      <summary className="est-sheet-group"><span>{title==='Rattachement'?<MapPin size={19} aria-hidden="true"/>:title==='Enseignement'?<GraduationCap size={19} aria-hidden="true"/>:<Phone size={18} aria-hidden="true"/>}{title}</span><ChevronDown size={18} aria-hidden="true"/></summary>
+      <dl>
+        {rows.map((row) => (
+          <div className="est-sheet-row" key={row.id}>
+            <dt>{row.label}</dt>
+            <dd className={row.empty ? 'is-empty' : undefined}>
+              {row.href && !row.empty ? <a href={row.href}>{row.value}</a> : row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 
@@ -501,12 +503,12 @@ function SheetRecord({
 
   return (
     <section className="est-sheet" aria-labelledby="est-sheet-heading">
-      <h2 id="est-sheet-heading">Identification</h2>
-      <dl className="est-sheet-rows">
+      <h2 id="est-sheet-heading">Informations</h2>
+      <div className="est-sheet-rows">
         <SheetGroup title="Rattachement" rows={placeRows} />
         <SheetGroup title="Enseignement" rows={teachingRows} />
         <SheetGroup title="Coordonnées" rows={contactRows} />
-      </dl>
+      </div>
       {afterIdentification}
       {children}
     </section>

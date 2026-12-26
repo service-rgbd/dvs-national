@@ -13,6 +13,9 @@ import {
   UserPlus,
   UserRound,
   Users,
+  KeyRound,
+  History,
+  ShieldCheck,
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -70,10 +73,21 @@ const PROFILES = [
     title: 'Responsable DREN',
     hint: 'Une direction régionale',
   },
+  {id:'dvs_staff' as const,title:'Collaborateur DVS',hint:'Staff national · accès attribués'},
 ];
 
+type StaffAuditEvent={id:string;action:string;at:string;actor:string;target:string;authorized?:boolean};
+const STAFF_AUDIT_LABELS:Record<string,string>={"account.staff.create":"Création","account.staff.activate":"Activation","account.staff.suspend":"Suspension","account.staff.registration_review":"Droit de validation"};
+async function fetchStaffAudit():Promise<{events:StaffAuditEvent[];limit:number}>{
+  const response=await fetch('/api/app/admin/staff/audit',{credentials:'include',cache:'no-store'});
+  if(!response.ok)throw new Error('Journal staff indisponible.');
+  const data=await response.json();
+  if(!Array.isArray(data.events))throw new Error('Journal staff indisponible.');
+  return data;
+}
 type CreatableRole = (typeof PROFILES)[number]['id'];
 type AccountFilter = 'all' | CreatableRole | 'pending';
+type AccountListRow={id:string;email:string;fullName:string;status:string;roleCode:string;roleLabel:string;establishmentId?:string|null;establishmentName?:string|null;drenaId?:string|null;drenaName?:string|null};
 
 const REGISTRATION_ROLES = new Set(['dvs_director', 'dvs_staff', 'drena_manager']);
 
@@ -92,7 +106,7 @@ function accountStatusTone(status: string): 'on' | 'wait' | 'off' {
 function profileTone(roleCode: string) {
   if (roleCode === 'school_head_primary') return 'primary';
   if (roleCode === 'school_head_secondary') return 'college';
-  if (roleCode === 'drena_manager') return 'dren';
+  if (roleCode === 'drena_manager' || roleCode === 'dvs_staff') return 'dren';
   return 'neutral';
 }
 
@@ -142,6 +156,7 @@ function accountScopeLabel(user: {
   establishmentName?: string | null;
   drenaName?: string | null;
 }) {
+  if (user.roleCode === 'dvs_staff') return 'National · DVS';
   if (user.roleCode === 'drena_manager') return user.drenaName ?? '—';
   return user.establishmentName ?? '—';
 }
@@ -158,8 +173,10 @@ function registrationIsPending(item: { userStatus: string; status: string;expire
   return item.status==='pending'&&item.userStatus==='pending_verification'&&Boolean(item.emailVerifiedAt)&&Boolean(item.expiresAt&&Date.parse(item.expiresAt)>Date.now());
 }
 
-function canManageAccount(user: { status: string }, allowed: boolean, review: boolean) {
+function canManageAccount(user: { status: string; roleCode: string }, allowed: boolean, director: boolean, review: boolean) {
   if (!allowed) return false;
+  if(user.roleCode==='dvs_staff')return director;
+  if(user.roleCode==='school_head_primary'||user.roleCode==='school_head_secondary')return director||review;
   if (user.status === 'pending_verification' && !review) return false;
   return true;
 }
@@ -178,6 +195,7 @@ export function AdminAccountsManager() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [accountFilter, setAccountFilter] = useState<AccountFilter>('all');
+  const staffAudit=useQuery({queryKey:['/api/app/admin/staff/audit'],queryFn:fetchStaffAudit,enabled:isDirector&&accountFilter==='dvs_staff',retry:false});
   const [regFilter, setRegFilter] = useState<'pending' | 'all'>('pending');
   const { menu, toggle, close } = useRosterMenu();
   const [composeOpen, setComposeOpen] = useState(false);
@@ -189,9 +207,12 @@ export function AdminAccountsManager() {
   const [drenaId, setDrenaId] = useState(EMPTY_FORM.drenaId);
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [successNotice,setSuccessNotice]=useState<string|null>(null);
+  const [staffStatusTarget,setStaffStatusTarget]=useState<{id:string;name:string;status:string}|null>(null);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [grantingId, setGrantingId] = useState<string | null>(null);
   const isDrenaManager = roleCode === 'drena_manager';
+  const isStaff=roleCode==='dvs_staff';
 
   const { data: usersData, isLoading: usersLoading } = useListAdminUsers({
     page: 1,
@@ -213,8 +234,10 @@ export function AdminAccountsManager() {
 
   const createUser = useCreateAdminUser({
     mutation: {
-      onSuccess: async () => {
+      onSuccess: async (created) => {
         await invalidateAdminUsers(queryClient);
+        setSuccessNotice(created.roleCode==='dvs_staff'?'Collaborateur créé inactif. Activez-le après remise sécurisée de ses identifiants.':'Compte créé.');
+        if(created.roleCode==='dvs_staff'){setAccountFilter('dvs_staff');setSearch('');setPage(1);}
         resetForm();
         setComposeOpen(false);
       },
@@ -233,7 +256,7 @@ export function AdminAccountsManager() {
   const grantReview = useSetStaffRegistrationReview({
     mutation: {
       onSuccess: async () => {
-        await queryClient.invalidateQueries({ queryKey: ['/api/app/admin/directory'] });
+        await Promise.all([queryClient.invalidateQueries({ queryKey: ['/api/app/admin/directory'] }),queryClient.invalidateQueries({queryKey:['/api/app/admin/staff/audit']})]);
       },
       onError: (error) =>
         setActionError(apiErrorMessage(error, 'Impossible de modifier cette autorisation.')),
@@ -242,27 +265,6 @@ export function AdminAccountsManager() {
   });
 
   const establishments = establishmentsData?.data ?? [];
-  const users = useMemo(() => {
-    const rows = [...(usersData?.data ?? [])];
-    rows.sort((left, right) => {
-      const leftRank = left.status === 'pending_verification' ? 0 : 1;
-      const rightRank = right.status === 'pending_verification' ? 0 : 1;
-      return leftRank - rightRank;
-    });
-    return rows.filter((user) => matchesAccount(user, accountFilter));
-  }, [accountFilter, usersData?.data]);
-  const accountKpis = useMemo(() => {
-    const rows = usersData?.data ?? [];
-    return {
-      total: rows.length,
-      primaire: rows.filter((user) => user.roleCode === 'school_head_primary').length,
-      college: rows.filter((user) => user.roleCode === 'school_head_secondary').length,
-      dren: rows.filter((user) => user.roleCode === 'drena_manager').length,
-      pending: rows.filter((user) => user.status === 'pending_verification').length,
-    };
-  }, [usersData?.data]);
-  const registrations = registrationsData?.data ?? [];
-  const canReview = registrationsData?.canReview === true;
   const reviewStaff = useMemo(() => {
     const seen = new Set<string>();
     return (directory?.members ?? []).filter((member) => {
@@ -271,6 +273,36 @@ export function AdminAccountsManager() {
       return true;
     });
   }, [directory?.members]);
+
+  const users = useMemo<AccountListRow[]>(() => {
+    // Staff comes from the complete national directory, not the first page of school accounts.
+    if(accountFilter==='dvs_staff'&&isDirector){
+      const normalize=(value:string)=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+      const term=normalize(search.trim());
+      return reviewStaff.filter(member=>!term||normalize(member.fullName+' '+member.email+' '+member.roleLabel).includes(term)).map(member=>({...member,establishmentId:null,establishmentName:null}));
+    }
+    const rows = [...(usersData?.data ?? [])];
+    rows.sort((left, right) => {
+      const leftRank = left.status === 'pending_verification' ? 0 : 1;
+      const rightRank = right.status === 'pending_verification' ? 0 : 1;
+      return leftRank - rightRank;
+    });
+    return rows.filter((user) => matchesAccount(user, accountFilter));
+  }, [accountFilter, usersData?.data, isDirector, reviewStaff, search]);
+  const accountKpis = useMemo(() => {
+    const rows = usersData?.data ?? [];
+    return {
+      total: rows.length,
+      primaire: rows.filter((user) => user.roleCode === 'school_head_primary').length,
+      college: rows.filter((user) => user.roleCode === 'school_head_secondary').length,
+      dren: rows.filter((user) => user.roleCode === 'drena_manager').length,
+      staff: reviewStaff.length,
+      pending: rows.filter((user) => user.status === 'pending_verification').length,
+    };
+  }, [usersData?.data, reviewStaff.length]);
+  const registrations = registrationsData?.data ?? [];
+  const canReview = registrationsData?.canReview === true;
+  const availableProfiles=PROFILES.filter(profile=>profile.id==='dvs_staff'?isDirector:profile.id==='drena_manager'||isDirector||canReview);
   const pendingRegistrations = registrations.filter((item) => registrationIsPending(item));
   const visibleRegistrations =
     registrationId||regFilter === 'all' ? registrations : pendingRegistrations;
@@ -296,17 +328,28 @@ export function AdminAccountsManager() {
   function handleComposeChange(open: boolean) {
     setComposeOpen(open);
     if (!open) resetForm();
+    else {setRoleCode(availableProfiles[0]?.id??'drena_manager');setSuccessNotice(null);}
+  }
+  function generateStaffPassword() {
+    try{
+      const bytes=crypto.getRandomValues(new Uint8Array(20));
+      setPassword('Aa9!'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''));
+      setFormError(null);
+    }catch{setFormError('Impossible de générer un secret sûr dans ce navigateur.');}
   }
 
   function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canOpen) return;
+    if (!canOpen || !availableProfiles.some(profile=>profile.id===roleCode)) return;
     setFormError(null);
+    if(isStaff&&(password.length<16||new TextEncoder().encode(password).length>72||password.trim()!==password||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password))){
+      setFormError('Le mot de passe staff exige 16 caractères minimum, une majuscule, une minuscule et un chiffre (72 octets maximum).');return;
+    }
     if (isDrenaManager && !drenaId) {
       setFormError('Sélectionnez la DREN de ce responsable.');
       return;
     }
-    if (!isDrenaManager && !establishmentId) {
+    if (!isStaff && !isDrenaManager && !establishmentId) {
       setFormError("Sélectionnez l'établissement rattaché.");
       return;
     }
@@ -316,19 +359,21 @@ export function AdminAccountsManager() {
         fullName: fullName.trim(),
         password,
         roleCode,
-        ...(isDrenaManager ? { drenaId } : { establishmentId }),
+        ...(isStaff ? {} : isDrenaManager ? { drenaId } : { establishmentId }),
       },
     });
   }
 
   function toggleStatus(userId: string, currentStatus: string) {
     setActionError(null);
+    setSuccessNotice(null);
     updateUser.mutate(
       {
         id: userId,
         data: { status: currentStatus === 'active' ? 'inactive' : 'active' },
       },
       {
+        onSuccess:()=>setSuccessNotice(currentStatus==='active'?'Compte désactivé. Sessions révoquées.':'Compte activé.'),
         onError: (error) =>
           setActionError(apiErrorMessage(error, 'Impossible de modifier ce compte.')),
       },
@@ -382,6 +427,7 @@ export function AdminAccountsManager() {
             { id: 'school_head_primary', label: 'Primaire', count: accountKpis.primaire, icon: School },
             { id: 'school_head_secondary', label: 'Collège', count: accountKpis.college, icon: GraduationCap },
             { id: 'drena_manager', label: 'DREN', count: accountKpis.dren, icon: Shield },
+            ...(isDirector?[{id:'dvs_staff',label:'Staff DVS',count:accountKpis.staff,icon:ShieldCheck}]:[]),
             { id: 'pending', label: 'En attente', count: accountKpis.pending, icon: Mail },
           ]}
         />
@@ -394,8 +440,7 @@ export function AdminAccountsManager() {
               <div className="adb-queue-copy">
                 <h2 id="adb-registrations-title">Demandes d’inscription</h2>
                 <p>
-                  Chaque école inscrite est ajoutée au référentiel de sa DREN. Activez le compte après
-                  vérification.
+                  Le référentiel est mis à jour après validation administrative.
                 </p>
               </div>
               <button
@@ -432,7 +477,7 @@ export function AdminAccountsManager() {
                       <li key={member.id}>
                         <span>
                           <strong>{member.fullName}</strong>
-                          <em>{member.email}</em>
+                          <em>{member.email} · {accountStatusLabel(member.status)}</em>
                         </span>
                         <button
                           type="button"
@@ -441,7 +486,7 @@ export function AdminAccountsManager() {
                               ? 'adb-queue-action is-quiet'
                               : 'adb-queue-action'
                           }
-                          disabled={grantReview.isPending && grantingId === member.id}
+                          disabled={(grantReview.isPending && grantingId === member.id)||(member.status!=='active'&&!member.canReviewSchoolRegistrations)}
                           onClick={() =>
                             toggleStaffReview(member.id, !member.canReviewSchoolRegistrations)
                           }
@@ -526,21 +571,23 @@ export function AdminAccountsManager() {
                 onClick={(event) => openMenu(event, 'registrations', 240, 108)}
               />
             ) : null}
-            {canOpen ? <RosterPrimary onClick={() => setComposeOpen(true)}>Créer un profil</RosterPrimary> : null}
+            {canOpen ? <RosterPrimary onClick={() => handleComposeChange(true)}>Créer un profil</RosterPrimary> : null}
           </RosterToolbar>
 
-          {usersLoading ? (
+          {successNotice&&<p className="adb-staff-notice" role="status"><CheckCircle2 size={17} aria-hidden="true"/>{successNotice}</p>}
+          {actionError&&!canSeeRegistrations&&<p className="adb-note" role="alert">{actionError}</p>}
+          {accountFilter==='dvs_staff'&&directoryError ? <p className="adb-note" role="alert">Annuaire du staff indisponible.</p> : (accountFilter==='dvs_staff'?directoryLoading:usersLoading) ? (
             <p className="adb-note">Chargement…</p>
           ) : users.length === 0 ? (
             <p className="adb-note">
               {canOpen
-                ? 'Aucun compte. Créez un profil pour un directeur, un fondateur ou un responsable de DREN.'
+                ? 'Aucun compte dans cette liste.'
                 : 'Aucun compte.'}
             </p>
           ) : (
             <div className="adb-table-wrap">
               <table className="adb-table">
-                <caption className="sr-only">Comptes des directeurs, fondateurs et responsables de DREN</caption>
+                <caption className="sr-only">Comptes administrés par la DVS</caption>
                 <thead>
                   <tr>
                     <th scope="col">Nom</th>
@@ -553,7 +600,7 @@ export function AdminAccountsManager() {
                 </thead>
                 <tbody>
                   {pagedUsers.map((user) => {
-                    const manageable = canManageAccount(user, canOpen, canReview);
+                    const manageable = canManageAccount(user, canOpen, isDirector, canReview);
                     return (
                     <tr
                       key={user.id}
@@ -603,7 +650,7 @@ export function AdminAccountsManager() {
                       <td data-label="Profil">
                         <span className={`adb-pill adb-pill--${profileTone(user.roleCode)}`}>{user.roleLabel}</span>
                       </td>
-                      <td data-label="Périmètre">{accountScopeLabel(user)}</td>
+                      <td data-label="Périmètre">{accountScopeLabel(user)}{user.roleCode==="dvs_staff"&&isDirector&&<small className="adb-staff-right">{reviewStaff.find(member=>member.id===user.id)?.canReviewSchoolRegistrations?"Validation inscriptions autorisée":"Validation inscriptions non autorisée"}</small>}</td>
                       <td data-label="Statut">
                         <RosterStatus tone={accountStatusTone(user.status)}>
                           {accountStatusLabel(user.status)}
@@ -635,6 +682,10 @@ export function AdminAccountsManager() {
             label="Pagination des comptes"
           />
         </section>
+        {isDirector&&accountFilter==='dvs_staff'&&<section className="adb-card adb-staff-audit" aria-labelledby="staff-audit-heading">
+          <header><History size={19} aria-hidden="true"/><h2 id="staff-audit-heading">Journal du staff</h2><span>30 derniers événements</span></header>
+          {staffAudit.isError?<p className="adb-note" role="alert">Journal indisponible.</p>:staffAudit.isLoading?<p className="adb-note">Chargement…</p>:staffAudit.data?.events.length?<ul>{staffAudit.data.events.map(event=><li key={event.id}><div><strong>{event.target}</strong><small>{event.actor}</small></div><span>{STAFF_AUDIT_LABELS[event.action]??'Action'}{event.action==='account.staff.registration_review'?(event.authorized?' accordé':' retiré'):''}</span><time dateTime={event.at}>{new Date(event.at).toLocaleString('fr-CI',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Abidjan'})}</time></li>)}</ul>:<p className="adb-note">Aucune action enregistrée.</p>}
+        </section>}
       </RosterBoard>
 
       {menu?.id === 'registrations' ? (
@@ -673,7 +724,7 @@ export function AdminAccountsManager() {
               type="button"
               role="menuitem"
               disabled={updateUser.isPending}
-              onClick={() => toggleStatus(menuUser.id, menuUser.status)}
+              onClick={() => {if(menuUser.roleCode==='dvs_staff'){close();setStaffStatusTarget({id:menuUser.id,name:menuUser.fullName,status:menuUser.status});}else toggleStatus(menuUser.id,menuUser.status);}}
             >
               {menuUser.status === 'active' ? 'Désactiver' : 'Activer'}
             </button>
@@ -685,15 +736,22 @@ export function AdminAccountsManager() {
         </RosterPop>
       ) : null}
 
+      <Dialog open={Boolean(staffStatusTarget)} onOpenChange={open=>{if(!open)setStaffStatusTarget(null);}}>
+        <DialogContent className="adx-compose-dialog adx-staff-confirm">
+          <DialogHeader><DialogTitle>{staffStatusTarget?.status==='active'?'Suspendre le collaborateur':'Activer le collaborateur'}</DialogTitle><DialogDescription>{staffStatusTarget?.name} · Staff DVS</DialogDescription></DialogHeader>
+          <p>{staffStatusTarget?.status==='active'?'Les accès et sessions sont révoqués, ainsi que le droit de valider les inscriptions.':'Confirmez que les identifiants ont été remis par un canal sécurisé. Le droit de valider les inscriptions reste indépendant.'}</p>
+          <footer className="adx-create-foot"><button type="button" className="adx-ghost" onClick={()=>setStaffStatusTarget(null)}>Annuler</button><button type="button" className="adx-submit" disabled={updateUser.isPending} onClick={()=>{if(!staffStatusTarget)return;toggleStatus(staffStatusTarget.id,staffStatusTarget.status);setStaffStatusTarget(null);}}>{staffStatusTarget?.status==='active'?'Suspendre':'Activer'}</button></footer>
+        </DialogContent>
+      </Dialog>
       <Dialog open={composeOpen} onOpenChange={handleComposeChange}>
-        <DialogContent className="adx-compose-dialog" aria-describedby="adx-compose-desc">
+        <DialogContent className="adx-compose-dialog adx-account-compose" aria-describedby="adx-compose-desc">
           <DialogHeader className="adx-compose-head">
             <span className="adx-compose-icon" aria-hidden="true">
               <UserPlus size={20} />
             </span>
             <div>
               <DialogTitle>Créer un profil</DialogTitle>
-              <DialogDescription id="adx-compose-desc">{ACCOUNT_CREATION_RULE.holder}</DialogDescription>
+              <DialogDescription id="adx-compose-desc">Sélectionnez le profil et renseignez son identité.</DialogDescription>
             </div>
           </DialogHeader>
 
@@ -701,7 +759,7 @@ export function AdminAccountsManager() {
             <fieldset className="adx-create-profiles">
               <legend>Profil du titulaire</legend>
               <div className="adx-profile-grid">
-                {PROFILES.map((profile) => (
+                {availableProfiles.map((profile) => (
                   <label
                     key={profile.id}
                     className={`adx-profile${roleCode === profile.id ? ' is-selected' : ''}`}
@@ -713,6 +771,9 @@ export function AdminAccountsManager() {
                       checked={roleCode === profile.id}
                       onChange={() => {
                         setRoleCode(profile.id);
+                        setPassword('');
+                        setEstablishmentId('');
+                        setDrenaId('');
                         setFormError(null);
                       }}
                     />
@@ -743,7 +804,7 @@ export function AdminAccountsManager() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   autoComplete="email"
-                  placeholder="directeur@ecole.ci"
+                  placeholder={isStaff?"agent@organisation.ci":"directeur@ecole.ci"}
                   required
                 />
               </div>
@@ -753,15 +814,15 @@ export function AdminAccountsManager() {
                   id="admin-user-password"
                   variant="form"
                   autoComplete="new-password"
-                  minLength={12}
+                  minLength={isStaff?16:12}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Mot de passe temporaire"
+                  placeholder="Mot de passe initial"
                   required
                 />
-                <span className="adx-field-hint">12 caractères minimum — à remettre au titulaire.</span>
+                {isStaff?<><button type="button" className="adx-staff-generate" onClick={generateStaffPassword}><KeyRound size={15} aria-hidden="true"/> Générer un mot de passe fort</button><span className="adx-field-hint">16 caractères minimum. Conservez-le dans un gestionnaire sécurisé avant de créer le compte.</span></>:<span className="adx-field-hint">12 caractères minimum — à remettre au titulaire.</span>}
               </div>
-              {isDrenaManager ? (
+              {isStaff ? <div className="adx-staff-scope"><ShieldCheck size={20} aria-hidden="true"/><div><strong>Collaborateur DVS · National</strong><p>Compte créé inactif. L’administrateur décide de l’activer et d’autoriser la validation des inscriptions.</p></div></div> : isDrenaManager ? (
                 <div className="adx-field">
                   <label htmlFor="admin-user-drena">DREN</label>
                   <select

@@ -1,0 +1,210 @@
+/* Public gallery and album. Scoped to PNIGVS public surfaces. */
+.education-page :is(.photo-gallery-page,.photo-album-page){--gallery-line:#dce5df;--gallery-ink:#182923;--gallery-muted:#50635a;display:grid;gap:22px;min-width:0;color:var(--gallery-ink);}
+.education-page .page-shell-editorial:has(:is(.photo-gallery-page,.photo-album-page)){background:#fff;}
+.education-page :is(.photo-gallery-page,.photo-album-page) :is(h1,h2,h3,p,ul,figure,dl){margin:0;}
+.education-page :is(.photo-gallery-page,.photo-album-page) section{padding:0;margin:0;}
+.education-page .photo-gallery-heading,.education-page .photo-album-heading{border-bottom:1px solid var(--gallery-line);padding-bottom:20px;}
+.education-page .photo-gallery-kicker{font-size:.74rem;line-height:1.4;font-weight:700;color:var(--primary-color);letter-spacing:.055em;text-transform:uppercase;}
+.education-page :is(.photo-gallery-heading,.photo-album-heading) h1{font-size:clamp(1.9rem,4vw,3rem);color:var(--primary-color);font-weight:700;letter-spacing:-.04em;line-height:1.14;margin:8px 0 10px;overflow-wrap:anywhere;}
+.education-page .photo-gallery-heading>p:last-child,.education-page .photo-album-description,.education-page .photo-album-subtitle{font-size:.98rem;line-height:1.55;color:var(--gallery-muted);max-width:75ch;}
+.education-page .photo-gallery-search{display:grid;gap:10px;}
+.education-page .photo-gallery-searchbar{display:flex;align-items:center;gap:12px;padding:0 12px;background:#fff;border:1px solid #b9cfc1;min-height:54px;}
+.education-page .photo-gallery-searchbar>svg{flex:none;color:var(--primary-color);}
+.education-page .photo-gallery-searchbar input{flex:1;min-width:0;width:100%;height:52px;border:0;background:none;font:inherit;font-size:.95rem;outline:none;}
+.education-page .photo-gallery-searchbar:focus-within{outline:2px solid var(--primary-color);outline-offset:2px;}
+.education-page :is(.photo-gallery-filter-toggle,.photo-gallery-reset,.photo-gallery-pagination button,.photo-gallery-state button,.photo-album-actions button,.photo-album-more){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;white-space:normal;font:inherit;font-size:.88rem;font-weight:650;color:var(--primary-color);padding:8px 12px;background:#f6f9f7;border:1px solid var(--gallery-line);cursor:pointer;}
+.education-page .photo-gallery-filter-toggle[aria-expanded=true]{background:var(--primary-color);color:white;}
+.education-page .photo-gallery-filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.education-page .photo-gallery-filter-fields label{display:grid;gap:5px;font-size:.83rem;font-weight:650;}
+.education-page .photo-gallery-filter-fields select{min-width:0;width:100%;min-height:44px;border:1px solid #b9cfc1;background:#fff;padding:6px;color:var(--gallery-ink);font:inherit;}
+.education-page .photo-gallery-reset{justify-self:start;padding-inline:0;background:none;border:0;text-decoration:underline;}
+.education-page .photo-gallery-results{scroll-margin-top:20px;}
+.education-page .photo-gallery-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin-bottom:14px;}
+.education-page .photo-gallery-section-head h2{display:flex;gap:8px;align-items:center;font-size:1.45rem;font-weight:700;line-height:1.25;}
+.education-page .photo-gallery-section-head p,.education-page .photo-gallery-section-head>span{color:var(--gallery-muted);font-size:.84rem;line-height:1.4;margin-top:4px;}
+.education-page .photo-gallery-trust{display:inline-flex;align-items:center;gap:5px;color:var(--primary-color)!important;}
+.education-page .photo-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px;list-style:none;padding:0;}
+.education-page .photo-gallery-card{min-width:0;border-bottom:1px solid var(--gallery-line);}
+.education-page .photo-gallery-link{display:grid;height:100%;text-decoration:none;color:inherit;gap:10px;}
+.education-page .photo-gallery-link:hover h3,.education-page .photo-gallery-link:focus-visible h3{text-decoration:underline;text-underline-offset:3px;color:var(--primary-color);}
+.education-page .photo-gallery-cover{aspect-ratio:16/10;background:#eef4f0;position:relative;overflow:hidden;min-width:0;}
+.education-page .photo-gallery-cover :is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;}
+.education-page .photo-gallery-count{display:inline-flex;align-items:center;gap:5px;position:absolute;bottom:8px;right:8px;padding:5px 8px;background:#153126;color:white;font-size:.77rem;font-weight:600;}
+.education-page .photo-gallery-placeholder{display:grid;justify-items:center;align-content:center;gap:7px;width:100%;height:100%;padding:10px;text-align:center;color:var(--gallery-muted);font-size:.76rem;}
+.education-page .photo-gallery-copy{display:grid;align-content:start;gap:7px;padding:0 0 12px;min-width:0;}
+.education-page .photo-gallery-copy h3{font-size:1.12rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere;}
+.education-page .photo-gallery-school{display:flex;align-items:center;gap:7px;color:var(--gallery-muted);font-size:.88rem;font-weight:550;line-height:1.45;overflow-wrap:anywhere;}
+.education-page .photo-gallery-school svg{color:var(--primary-color);flex:none;}
+.education-page .photo-gallery-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;margin-top:3px;}
+.education-page .photo-gallery-card-bottom time,.education-page .photo-gallery-open{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--gallery-muted);}
+.education-page .photo-gallery-open{font-weight:650;color:var(--primary-color);}
+.education-page .photo-gallery-alert{display:flex;align-items:center;gap:6px;color:#98530b;background:#fff7e8;padding:8px;font-size:.82rem;}
+.education-page .photo-gallery-alert svg{flex:none;}
+.education-page .photo-gallery-state{display:grid;justify-items:center;gap:10px;text-align:center;padding:28px 16px;border-block:1px solid var(--gallery-line);color:var(--gallery-muted);}
+.education-page .photo-gallery-skeleton{min-height:120px;aspect-ratio:16/11;background:#f1f5f2;}
+.education-page .photo-gallery-pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:18px;font-size:.83rem;}
+.education-page .photo-gallery-pagination button:disabled{opacity:.45;cursor:default;}
+.education-page .photo-gallery-related{display:flex;flex-wrap:wrap;border-top:1px solid var(--gallery-line);gap:8px 24px;padding-top:10px;}
+.education-page .photo-gallery-related a,.education-page .photo-gallery-back{color:var(--primary-color);font-size:.88rem;font-weight:650;display:inline-flex;align-items:center;gap:7px;min-height:44px;text-decoration:underline;text-underline-offset:3px;}
+.education-page .photo-album-page{gap:16px;}
+.education-page .photo-album-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:12px;}
+.education-page .photo-album-heading>div:first-child{min-width:0;}
+.education-page .photo-album-actions{flex:none;}
+.education-page .photo-album-meta{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--gallery-muted);font-size:.86rem;}
+.education-page .photo-album-meta span{display:inline-flex;align-items:center;gap:6px;}
+.education-page .photo-album-meta svg{color:var(--primary-color);flex:none;}
+.education-page .photo-album-feedback{font-size:.88rem;color:var(--primary-color);}
+.education-page .photo-album-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;}
+.education-page .photo-album-tile{min-width:0;}
+.education-page .photo-album-tile button{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;background:#eef4f0;overflow:hidden;cursor:zoom-in;}
+.education-page .photo-album-tile :is(img,video){position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;display:block;}
+.education-page .photo-album-tile-icon{position:absolute;right:7px;bottom:7px;display:grid;place-items:center;width:31px;height:31px;background:#153126;color:white;}
+.education-page .photo-album-tile p{font-size:.8rem;line-height:1.4;color:var(--gallery-muted);padding:6px 0;overflow-wrap:anywhere;}
+.education-page .photo-album-more{margin-top:12px;}
+.education-page .photo-album-information{border-top:1px solid var(--gallery-line);padding-block:12px;color:var(--gallery-muted);}
+.education-page .photo-album-information summary{font-size:.9rem;color:var(--primary-color);font-weight:650;cursor:pointer;min-height:44px;align-content:center;}
+.education-page .photo-album-information dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;}
+.education-page .photo-album-information dt{font-weight:650;font-size:.78rem;}
+.education-page .photo-album-information dd{margin:4px 0 0;font-size:.85rem;overflow-wrap:anywhere;}
+/* Cadre à trois rangées et cellule média explicitement bornée :
+   aucune taille intrinsèque de photo ne peut agrandir la zone visible. */
+.education-page .photo-album-viewer{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(1200px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px));max-width:none;max-height:none;border:0;padding:0;overflow:hidden;background:#101915;color:#fff;border-radius:8px;}
+.education-page .photo-album-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+.education-page .photo-album-viewer::backdrop{background:rgba(10,18,14,.88);}
+.education-page .photo-album-viewer header{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid #ffffff1a;font-size:.9rem;}
+.education-page .photo-album-viewer header>div{display:flex;align-items:center;gap:8px;}
+.education-page .photo-album-position{font-weight:600;font-variant-numeric:tabular-nums;}
+.education-page .photo-album-viewer :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;background:transparent;color:#fff;border:0;font:inherit;cursor:pointer;text-decoration:none;padding:6px;border-radius:6px;}
+.education-page .photo-album-viewer :is(button,a):hover{background:#ffffff15;}
+.education-page .photo-album-stage{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-width:0;min-height:0;overflow:hidden;padding:8px;gap:6px;}
+.education-page .photo-album-stage[data-multiple=true]{grid-template-columns:44px minmax(0,1fr) 44px;align-items:stretch;}
+.education-page .photo-album-media-frame{position:relative;min-width:0;min-height:0;overflow:hidden;background:#101915;}
+.education-page .photo-album-media-frame :is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;}
+.education-page .photo-album-stage :is(.photo-album-prev,.photo-album-next){align-self:center;justify-self:center;background:#ffffff0c;}
+.education-page .photo-album-viewer-state{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;background:#101915;color:#d5e3dc;text-align:center;font-size:.85rem;}
+.education-page .photo-album-viewer-state strong{color:#fff;}
+.education-page .photo-album-viewer-spinner{animation:photo-album-spin 1s linear infinite;}
+@keyframes photo-album-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.education-page .photo-album-viewer-spinner{animation:none;}}
+.education-page .photo-album-viewer .photo-album-caption{font-size:.84rem;padding:10px 14px;line-height:1.45;min-height:40px;max-height:18dvh;overflow:auto;overflow-wrap:anywhere;border-top:1px solid #ffffff1a;}
+.education-page :is(.photo-gallery-page,.photo-album-page) :is(button,a,select,input,summary):focus-visible{outline:2px solid #e88b38;outline-offset:3px;}
+@media(max-width:900px){.education-page .photo-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.education-page .photo-album-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:767px){
+ .education-page :is(.photo-gallery-page,.photo-album-page){gap:13px;}
+ .education-page .page-shell-editorial:has(:is(.photo-gallery-page,.photo-album-page)){padding-block:12px 20px;}
+ .education-page .page-shell-editorial:has(:is(.photo-gallery-page,.photo-album-page)) .breadcrumb{margin-bottom:10px;}
+ .education-page :is(.photo-gallery-heading,.photo-album-heading){padding-bottom:10px;}
+ .education-page :is(.photo-gallery-heading,.photo-album-heading) h1{font-size:clamp(1.55rem,6.2vw,2rem);margin:5px 0 6px;}
+ .education-page :is(.photo-gallery-heading>p:last-child,.photo-album-description,.photo-album-subtitle){font-size:.86rem;line-height:1.45;}
+ .education-page .photo-gallery-kicker{font-size:.67rem;}
+ .education-page .photo-gallery-searchbar{gap:6px;padding:0 7px;min-height:48px;}
+ .education-page .photo-gallery-searchbar input{height:46px;font-size:.84rem;}
+ .education-page .photo-gallery-filter-toggle{font-size:.78rem;padding:6px 8px;min-width:66px;}
+ .education-page .photo-gallery-section-head{margin-bottom:9px;gap:4px 10px;}
+ .education-page .photo-gallery-section-head h2{font-size:1.2rem;}
+ .education-page .photo-gallery-section-head p,.education-page .photo-gallery-section-head>span{font-size:.76rem;}
+ .education-page .photo-gallery-grid{gap:12px;}
+ .education-page .photo-gallery-link{gap:7px;}
+ .education-page .photo-gallery-copy{gap:4px;padding-bottom:8px;}
+ .education-page .photo-gallery-copy h3{font-size:.9rem;line-height:1.3;}
+ .education-page .photo-gallery-school{font-size:.76rem;line-height:1.4;gap:5px;}
+ .education-page .photo-gallery-school svg{width:14px;}
+ .education-page .photo-gallery-count{font-size:.69rem;right:5px;bottom:5px;padding:4px 6px;}
+ .education-page .photo-gallery-card-bottom :is(time,.photo-gallery-open){font-size:.72rem;line-height:1.3;}
+ .education-page .photo-gallery-card-bottom{gap:4px;}
+ .education-page .photo-gallery-related{gap:4px 14px;}
+ .education-page .photo-gallery-related a{font-size:.8rem;}
+ .education-page .photo-album-heading{display:grid;gap:8px;align-items:start;}
+ .education-page .photo-album-actions button{min-height:44px;}
+ .education-page .photo-album-meta{gap:5px 12px;font-size:.77rem;}
+ .education-page .photo-album-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+ .education-page .photo-album-tile p{font-size:.74rem;}
+ .education-page .photo-album-viewer{width:100vw;height:100dvh;border-radius:0;}
+ .education-page .photo-album-stage{padding:4px;gap:2px;}
+ .education-page .photo-album-stage[data-multiple=true]{grid-template-columns:44px minmax(0,1fr) 44px;}
+ .education-page .photo-album-viewer header a span{display:none;}
+}
+@media(max-width:359px){.education-page .photo-gallery-grid{grid-template-columns:1fr;}.education-page .photo-gallery-cover{aspect-ratio:2/1;}.education-page .photo-gallery-filter-fields{grid-template-columns:1fr;}}
+/* Annuaire : filtres secondaires repliables sur mobile, pagination accessible avant et après la liste. */
+.education-page .public-directory-filter-toggle{display:none;}
+.education-page .public-directory-advanced{display:contents;}
+.education-page .public-directory-summary-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.education-page .public-directory-summary-bar select{min-height:44px;padding:4px 8px;border:1px solid #b9cfc1;background:#fff;font-size:.83rem;}
+.education-page .public-directory-pagination--top{display:none;}
+@media(max-width:767px){
+ .education-page .public-directory-filter-toggle{display:inline-flex;grid-column:1/-1;align-items:center;justify-content:center;gap:7px;border:1px solid #b6c8bd;background:white;color:var(--primary-color);font-size:.85rem;font-weight:650;min-height:44px;cursor:pointer;}
+ .education-page .public-directory-advanced[data-open=false]{display:none;}
+ .education-page .public-directory-pagination--top{display:flex;margin:4px 0 10px;}
+ .education-page .public-directory-pagination{gap:6px;}
+ .education-page .public-directory-pagination button{min-height:44px;padding:6px 8px;font-size:.76rem;}
+ .education-page .public-directory-summary-bar{font-size:.82rem;}
+ .education-page .public-directory-cards{gap:5px;}
+ .education-page .public-directory-cards .est-dir-card-link{padding:8px 6px;column-gap:6px;}
+ .education-page .public-directory-cards .est-dir-card-meta{font-size:.72rem;gap:3px;}
+}
+
+/* Un album unique est mis en valeur sans créer de colonne vide. */
+.education-page .photo-gallery-grid>.photo-gallery-card:only-child{grid-column:1/-1;max-width:940px;width:100%;}
+.education-page .photo-gallery-card:only-child .photo-gallery-link{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:20px;padding-bottom:12px;}
+.education-page .photo-gallery-card:only-child .photo-gallery-copy{padding:8px 0;}
+.education-page .photo-gallery-card:only-child .photo-gallery-copy h3{font-size:clamp(1.1rem,2vw,1.5rem);}
+@media(max-width:767px){
+ .education-page .photo-gallery-card:only-child .photo-gallery-link{grid-template-columns:1fr;gap:8px;padding-bottom:6px;}
+ .education-page .photo-gallery-card:only-child .photo-gallery-cover{aspect-ratio:2/1;}
+ .education-page .photo-gallery-card:only-child .photo-gallery-copy{padding:0 0 4px;}
+ .education-page .photo-gallery-card:only-child .photo-gallery-copy h3{font-size:1.05rem;}
+}
+
+/* Gallery parent journey: put discovery and media ahead of editorial details. */
+.education-page .photo-gallery-heading{padding-bottom:9px}
+.education-page .photo-gallery-heading h1{margin-bottom:0}
+.education-page .photo-gallery-search-control{position:relative;min-width:0}
+.education-page .photo-gallery-suggestions{position:absolute;top:100%;left:0;right:0;z-index:12;background:white;border:1px solid #b9cfc1;box-shadow:0 8px 20px #18292318;max-height:min(340px,48vh);overflow:auto;color:var(--gallery-ink)}
+.education-page .photo-gallery-suggestions>p,.education-page .photo-gallery-suggestions>span{display:block;padding:8px 12px;font-size:.78rem;font-weight:600;color:var(--gallery-muted)}
+.education-page .photo-gallery-suggestions ul{list-style:none;padding:0}
+.education-page .photo-gallery-suggestions button{width:100%;display:flex;gap:9px;align-items:center;min-height:48px;text-align:left;background:#fff;border:0;border-top:1px solid var(--gallery-line);padding:7px 12px;color:var(--gallery-ink);font:inherit;cursor:pointer}
+.education-page .photo-gallery-suggestions button:hover,.education-page .photo-gallery-suggestions button:focus-visible{background:#eef6f0}
+.education-page .photo-gallery-suggestions button>svg{flex:none;color:var(--primary-color)}
+.education-page .photo-gallery-suggestions button>span{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere;font-size:.84rem}
+.education-page .photo-gallery-suggestions small{font-size:.72rem;color:var(--gallery-muted)}
+.education-page .photo-gallery-selected{justify-self:start;display:flex;align-items:center;gap:7px;background:#edf5ef;color:var(--primary-color);padding:0 8px 0 11px;font-size:.85rem;font-weight:650;max-width:100%;overflow-wrap:anywhere}
+.education-page .photo-gallery-selected svg{flex:none}
+.education-page .photo-gallery-selected button{display:grid;place-items:center;min-width:44px;min-height:44px;background:transparent;color:inherit;border:0;cursor:pointer}
+.education-page .photo-album-page{gap:10px}
+.education-page .photo-album-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
+.education-page .photo-album-heading{border:0;padding:0}
+.education-page .photo-album-heading h1{font-size:clamp(1.55rem,2.55vw,2.15rem);line-height:1.17;margin:4px 0 6px;letter-spacing:-.025em}
+.education-page .photo-album-heading .public-title-with-icon .public-rubric-mark{width:34px;height:34px;flex:0 0 34px}
+.education-page .photo-album-heading .photo-gallery-school{width:fit-content;text-decoration:underline;text-underline-offset:3px}
+.education-page .photo-album-meta{border-bottom:1px solid var(--gallery-line);padding-bottom:12px;gap:4px 14px}
+.education-page .photo-album-media .photo-gallery-section-head{margin-bottom:9px}
+.education-page .photo-album-media .photo-gallery-section-head h2{font-size:1.15rem}
+.education-page .photo-album-information .photo-album-description{margin:5px 0 10px}
+@media(max-width:767px){
+ .education-page .photo-album-page{gap:9px}
+ .education-page .photo-album-heading{gap:6px}
+ .education-page .photo-album-heading h1{font-size:clamp(1.22rem,5.2vw,1.55rem)}
+ .education-page .photo-album-nav .photo-gallery-back{font-size:.76rem;min-height:44px}
+ .education-page .photo-album-actions button{font-size:.77rem;min-height:44px}
+ .education-page .photo-album-meta{font-size:.75rem;padding-bottom:7px}
+ .education-page .photo-gallery-suggestions button{padding:7px 8px}
+}
+
+/* Fiche de sortie publique : détails explicites, sans paragraphes redondants. */
+.education-page .photo-album-information{padding-block:14px 4px;border-top:1px solid var(--gallery-line);}
+.education-page .photo-album-information h2{display:flex;align-items:center;gap:8px;font-size:1.15rem;font-weight:700;color:var(--gallery-ink);margin:0 0 8px;}
+.education-page .photo-album-information h2 svg{color:var(--primary-color);flex:none;}
+.education-page .photo-album-information .photo-album-activity-title{font-size:.95rem;font-weight:650;color:var(--gallery-ink);}
+.education-page .photo-album-information dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:0 18px;margin-top:6px;}
+.education-page .photo-album-information dl>div{display:flex;align-items:flex-start;gap:9px;padding:12px 0;border-bottom:1px solid var(--gallery-line);min-width:0;}
+.education-page .photo-album-information dl>div>svg{flex:none;color:var(--primary-color);margin-top:2px;}
+.education-page .photo-album-information dl>div>div{min-width:0;}
+.education-page .photo-album-information dd{color:var(--gallery-ink);font-weight:550;}
+@media(max-width:767px){.education-page .photo-album-information dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;}.education-page .photo-album-information dl>div{padding:8px 0;}.education-page .photo-album-information dd{font-size:.8rem;}}
+
+@media(max-width:767px){
+  .education-page .photo-album-stage[data-multiple=true]{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) 44px;gap:4px;}
+  .education-page .photo-album-stage[data-multiple=true] .photo-album-media-frame{grid-column:1/-1;grid-row:1;}
+  .education-page .photo-album-stage[data-multiple=true] .photo-album-prev{grid-column:1;grid-row:2;justify-self:end;}
+  .education-page .photo-album-stage[data-multiple=true] .photo-album-next{grid-column:2;grid-row:2;justify-self:start;}
+}

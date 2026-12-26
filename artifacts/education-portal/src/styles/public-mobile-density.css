@@ -1,0 +1,128 @@
+/* Vitrine PNIGVS : densité mobile uniquement. Aucun impact sur les espaces métier. */
+@media (max-width: 767px) {
+  .education-page .home-page .hero-wrap {padding:14px 0 18px;}
+  .education-page .home-page .hero {gap:12px;}
+  .education-page .home-page .hero-copy {padding:18px 16px;box-shadow:none;}
+  .education-page .home-page .hero h1 {font-size:clamp(1.85rem,7vw,2.25rem);line-height:1.12;letter-spacing:-.045em;}
+  .education-page .home-page .hero-copy p {font-size:.91rem;line-height:1.5;margin:12px 0;}
+  .education-page .home-page .hero-media-stack {min-height:170px;max-height:190px;}
+  .education-page .home-page .hero-media-stack > .visual {height:180px;}
+  .education-page .home-page .hero-figure--overlay {max-height:180px;}
+  .education-page .home-page .hero-figure--overlay img {max-height:175px;}
+  .education-page .home-page .hero-actions {margin-top:11px;}
+  .education-page .home-page .hero-tagline-band {padding-block:9px;}
+  .education-page .home-page :is(.activity-types-section,.establishments-home-section,.services-section,.experiences,.contact-section,.public-newsroom-home) {padding-block:24px;}
+  .education-page .home-page .section-heading {margin-bottom:15px;}
+  .education-page .home-page .section-heading h2 {font-size:clamp(1.45rem,6.2vw,1.9rem);line-height:1.18;margin-bottom:7px;}
+  .education-page .home-page .section-heading p {font-size:.88rem;line-height:1.45;margin:0;}
+  .education-page .home-page .section-heading > .accent-link {width:auto;margin-top:2px;}
+  .education-page .home-page .activity-rubrics-head {margin-bottom:10px;}
+  .education-page .home-page .activity-rubrics-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:0;}
+  .education-page .home-page .activity-rubrics-grid > li {min-width:0;}
+  .education-page .home-page .activity-rubrics-grid .home-feed-card {height:100%;min-height:0;gap:0;border-color:#dce5df;box-shadow:none;}
+  .education-page .home-page .activity-rubrics-grid .home-feed-card__cover {width:100%;height:auto;aspect-ratio:1.85/1;object-fit:cover;}
+  .education-page .home-page .activity-rubrics-grid .home-feed-card__body {padding:9px 10px;gap:4px;min-height:0;}
+  .education-page .home-page .activity-rubrics-grid h3 {font-size:.86rem;line-height:1.3;margin:0;overflow-wrap:anywhere;}
+  .education-page .home-page .activity-rubrics-grid p {font-size:.76rem;line-height:1.4;margin:0;overflow:visible;display:block;}
+  .education-page .home-page .public-newsroom-home .home-news-grid {gap:14px;}
+  .education-page .home-page .public-newsroom-home .home-news-feature-copy {gap:5px;padding-top:8px;}
+  .education-page .home-page .public-newsroom-home .home-news-feature-copy h3 {font-size:1.25rem;line-height:1.2;}
+  .education-page .home-page .public-newsroom-home .home-news-feature-copy p {font-size:.86rem;line-height:1.45;}
+  .education-page .home-page .public-newsroom-home .home-news-latest li a {grid-template-columns:64px minmax(0,1fr) 13px;padding:7px 0;gap:8px;}
+  .education-page .home-page .public-newsroom-home .home-news-latest img {width:64px;height:45px;}
+  .education-page .home-page .public-newsroom-home .home-news-latest h4 {font-size:.84rem;line-height:1.3;}
+  .education-page .home-page .public-newsroom-home .home-news-documents {padding:0;margin-top:12px;}
+  .education-page .home-page .outings-section {padding-block:0;}
+  .education-page .home-page .outings-section__band {padding-block:24px;}
+  .education-page .home-page .service-grid {gap:8px;}
+  .education-page .home-page .service-card {grid-template-columns:23px minmax(0,1fr);min-height:64px;gap:8px;padding:10px;align-items:center;}
+  .education-page .home-page .service-card strong {font-size:.84rem;line-height:1.3;}
+  .education-page .home-page .service-card > svg {width:22px;height:22px;}
+  .education-page .home-page .service-card > svg:last-child {display:none;}
+  .education-page .home-page .experience-grid {grid-template-columns:1fr;gap:10px;}
+  .education-page .home-page .experience-card.experience-card--media {display:grid;grid-template-columns:100px minmax(0,1fr);grid-template-rows:auto auto auto;gap:3px 10px;min-height:0;padding:10px;background:transparent;}
+  .education-page .home-page .experience-card--media .experience-card-cover {grid-row:1/4;width:100%;height:100%;max-height:108px;border-radius:2px;object-fit:cover;}
+  .education-page .home-page .experience-card--media :is(h3,p,.arrow-link) {grid-column:2;margin:0;padding:0;min-width:0;}
+  .education-page .home-page .experience-card--media h3 {font-size:.95rem;line-height:1.25;}
+  .education-page .home-page .experience-card--media p {font-size:.78rem;line-height:1.38;}
+  .education-page .home-page .experience-card--media .arrow-link {font-size:.79rem;min-height:44px;}
+  .education-page .home-page .contact-grid {gap:12px;}
+  .education-page .home-page .contact-grid h2 {font-size:1.55rem;line-height:1.2;}
+  .education-page .home-page .contact-grid p {font-size:.88rem;line-height:1.45;}
+  .education-page .home-page .contact-links {gap:0;}
+  .education-page .home-page .contact-links a {padding:8px 0;font-size:.86rem;min-height:44px;}
+  /* Pied de page : deux groupes de navigation, puis coordonnées. */
+  .education-page .pub-footer-uses {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;padding:18px 0;}
+  .education-page .pub-footer-uses .pub-footer-col {padding:0;margin:0;border:0;}
+  .education-page .pub-footer-uses .pub-footer-col:last-child {grid-column:1/-1;border-top:1px solid rgba(255,255,255,.17);padding-top:13px;}
+  .education-page .pub-footer-col h2 {margin-bottom:6px;letter-spacing:.05em;}
+  .education-page .pub-footer-links {gap:0;}
+  .education-page .pub-footer-link {display:inline-flex;align-items:center;min-height:37px;padding:5px 0;font-size:.82rem;line-height:1.35;}
+  .education-page .pub-footer-masthead {gap:8px;padding-block:16px;}
+  .education-page .pub-footer-base-inner {gap:12px;padding-block:12px;}
+  .education-page .pub-footer-legal {gap:8px 14px;}
+  .education-page .pub-footer-legal :is(a,button) {font-size:.78rem;}
+  /* Registres publics : formulaires rapprochés, listes détaillées conservées. */
+  .education-page .page-shell-editorial:has(:is(.pnigvs-editorial,.vie-editorial)) {padding-block:14px 20px;}
+  .education-page .page-shell-editorial:has(:is(.pnigvs-editorial,.vie-editorial)) .breadcrumb {margin-bottom:12px;}
+  .education-page .pnigvs-editorial :is(.ps-hero,.actualites-masthead,.stats-hero,.obs-heading) {padding-bottom:12px;}
+  .education-page .pnigvs-editorial :is(.ps-hero h1,.actualites-masthead h1,.obs-heading h1) {font-size:clamp(1.55rem,6.6vw,2rem);line-height:1.17;}
+  .education-page .pnigvs-editorial :is(.ps-lead,.actualites-masthead__lead,.obs-heading > p:not(.obs-kicker)) {font-size:.9rem;line-height:1.48;margin-top:6px;}
+  .education-page .ps-page.pnigvs-editorial {gap:12px;}
+  .education-page .pnigvs-editorial .activites-editorial-band__inner {padding:9px 10px;}
+  .education-page .pnigvs-editorial .activites-related-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;}
+  .education-page .pnigvs-editorial .activites-related-link {font-size:.8rem;min-height:44px;overflow-wrap:anywhere;}
+  .education-page .pnigvs-editorial .activites-toolbar {gap:7px;}
+  .education-page .pnigvs-editorial .activites-page-section,.education-page .pnigvs-editorial .galerie-page-section {padding-top:5px;gap:9px;}
+  .education-page .pnigvs-editorial .galerie-toolbar {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .education-page .pnigvs-editorial .galerie-toolbar-search {grid-column:1/-1;}
+  .education-page .pnigvs-editorial .galerie-toolbar :is(input,select) {font-size:.85rem;}
+  .education-page .pnigvs-editorial .galerie-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;}
+  .education-page .pnigvs-editorial .galerie-grid .gs-card {padding:10px 0;}
+  .education-page .pnigvs-editorial .galerie-grid .gs-card h3 {font-size:.88rem;overflow-wrap:anywhere;}
+  .education-page .pnigvs-editorial .galerie-grid .home-feed-card__cover {height:auto;aspect-ratio:1.6/1;}
+  .education-page .pnigvs-editorial .galerie-grid .home-feed-card__body {gap:4px;padding-top:6px;}
+  .education-page .public-page-etablissements .public-directory-filters-panel {padding:10px;}
+  .education-page .public-page-etablissements .public-directory-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .education-page .public-page-etablissements .public-directory-search {grid-column:1/-1;width:100%;max-width:none;}
+  .education-page .public-page-etablissements .public-directory-filters-row {grid-column:1/-1;gap:8px;}
+  .education-page .public-page-etablissements .public-directory-field--statut {grid-column:1/-1;}
+  .education-page .public-page-etablissements .public-directory-field :is(input,select) {min-width:0;min-height:44px;}
+  .education-page .pnigvs-editorial .actualites-card {grid-template-columns:90px minmax(0,1fr);padding:10px 0;gap:12px;}
+  .education-page .pnigvs-editorial .actualites-card .home-feed-card__cover {height:auto;aspect-ratio:4/3;object-fit:cover;}
+  .education-page .pnigvs-editorial .actualites-card .home-feed-card__body {gap:4px;}
+  .education-page .pnigvs-editorial .actualites-card h3 {font-size:.96rem;}
+  .education-page .pnigvs-editorial .actualites-card p {font-size:.81rem;line-height:1.43;}
+  .education-page .observatory {gap:16px;}
+  .education-page .observatory .obs-kpis > div {padding:10px;gap:5px;}
+  .education-page .observatory .obs-toolbar {gap:6px;}
+  .education-page .observatory .obs-table tbody tr {padding-block:9px;gap:5px 10px;}
+  .education-page .pnigvs-editorial .contact-directory__map {margin-top:12px;}
+  .education-page .pnigvs-editorial .contact-directory__map .ps-map {height:185px;}
+  .education-page .pnigvs-editorial .contact-details > div,.education-page .pnigvs-editorial .contact-spot-list > div {padding:9px 0;}
+  .education-page .pnigvs-editorial .contact-details dd {margin-top:3px;font-size:.88rem;}
+  .education-page .pnigvs-editorial .contact-spot-list dd {margin-top:4px;font-size:.86rem;}
+  .education-page .vie-editorial {gap:16px;}
+  .education-page .vie-editorial .vie-intro {gap:10px;padding-bottom:10px;}
+  .education-page .vie-editorial .vie-intro h1 {font-size:1.85rem;}
+  .education-page .vie-editorial .vie-lead {font-size:.92rem;line-height:1.45;}
+  .education-page .vie-editorial .vie-actions {margin-top:8px;gap:4px 12px;}
+  .education-page .vie-editorial .vie-illustration img {max-height:124px;aspect-ratio:2.5/1;}
+  .education-page .vie-editorial .vie-contents {margin-top:-5px;padding-block:6px;gap:1px 12px;}
+  .education-page .vie-editorial .vie-section {gap:12px;padding-bottom:12px!important;}
+  .education-page .vie-editorial .vie-section-intro h2 {margin:5px 0;font-size:1.3rem;}
+  .education-page .vie-editorial .vie-section-intro > p:not(.vie-kicker) {font-size:.86rem;line-height:1.45;}
+  .education-page .vie-editorial .vie-missions li,.education-page .vie-editorial .vie-resources li a {padding-block:9px;gap:9px;}
+  .education-page .vie-editorial .vie-steps li {padding-bottom:11px;}
+  .education-page .vie-editorial .vie-resources {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;}
+  .education-page .vie-editorial .vie-resources li a {grid-template-columns:20px minmax(0,1fr);align-items:start;}
+  .education-page .vie-editorial .vie-resources li a > svg:last-child {display:none;}
+  .education-page .vie-editorial .vie-resources h3 {font-size:.85rem;}
+  .education-page .vie-editorial :is(.vie-resources,.vie-missions,.vie-steps) p {font-size:.79rem;line-height:1.4;}
+}
+@media (max-width: 359px) {
+  .education-page .home-page .activity-rubrics-grid {grid-template-columns:1fr;}
+  .education-page .home-page .activity-rubrics-grid .home-feed-card {display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;}
+  .education-page .home-page .activity-rubrics-grid .home-feed-card__cover {height:100%;aspect-ratio:auto;max-height:100px;}
+  .education-page .pnigvs-editorial .galerie-grid,.education-page .vie-editorial .vie-resources {grid-template-columns:1fr;}
+}

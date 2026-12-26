@@ -1,0 +1,99 @@
+/**
+ * Contrat des commandes PNIGVS : angles carrés (0 px), ombre orange décalée au survol, états sémantiques préservés.
+ * Chargé après les styles historiques desktop et responsive. Les déclarations
+ * importantes résolvent exclusivement les anciennes variantes de rayon/survol
+ * de forte spécificité ; aucune dimension, position, action ou permission changée.
+ */
+:is(.education-page, .dash-shell.app-pro-shell, .login-screen, .activity-wizard-dialog, .document-compose-dialog, .adx-compose-dialog, [role="dialog"], .photo-album-viewer, .pdh, .files-v2, .settings-v2, .pnigvs-help, .activity-fiche-page) :where(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  a[role="button"], a[role="menuitem"], a.outline-btn, a.ps-btn, a.public-hero-btn, a.ministere-btn,
+  a.btn-secondary, a.dash-chip-btn, a.app-pro-submit, a.acx-add, a.vie-primary,
+  a.app-pro-nav-link, a.app-pro-nav-sublink, a.app-pro-footer-link, a.pwa-bottom-nav-item,
+  a.activity-fiche-back-btn, a.files-v2-download, a.settings-action-link,
+  .pdh-shortcut-grid a, .photo-album-viewer a[download], a.public-directory-link,
+  a.public-quick-link, a.public-download-link, a.ps-search-submit,
+  a.login-screen-back, a.activity-scope-banner-cta, a.nav-dropdown-preview-cta, a.partner-promo-cta, a[download]:not(.photo-album-tile a)
+):not(:where([role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .switch, .toggle-switch, .app-switch)),
+.dash-shell.app-pro-shell .app-pro-nav-row,
+:is(.activity-wizard-rubrics, .auth-cycle) label,
+.pdh button.pdh-primary,
+.act-board-filters button.act-board-chip,
+.act-board button.act-board-add {
+  border-radius: 0 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.education-page, .dash-shell.app-pro-shell, .login-screen, .activity-wizard-dialog, .document-compose-dialog, .adx-compose-dialog, [role="dialog"], .photo-album-viewer, .pdh, .files-v2, .settings-v2, .pnigvs-help, .activity-fiche-page) :where(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  a[role="button"], a[role="menuitem"], a.outline-btn, a.ps-btn, a.public-hero-btn, a.ministere-btn,
+  a.btn-secondary, a.dash-chip-btn, a.app-pro-submit, a.acx-add, a.vie-primary,
+  a.app-pro-nav-link, a.app-pro-nav-sublink, a.app-pro-footer-link, a.pwa-bottom-nav-item,
+  a.activity-fiche-back-btn, a.files-v2-download, a.settings-action-link,
+  .pdh-shortcut-grid a, .photo-album-viewer a[download], a.public-directory-link,
+  a.public-quick-link, a.public-download-link, a.ps-search-submit,
+  a.login-screen-back, a.activity-scope-banner-cta, a.nav-dropdown-preview-cta, a.partner-promo-cta, a[download]:not(.photo-album-tile a)
+):not(:where([role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .switch, .toggle-switch, .app-switch)):not(:where(
+  :disabled, [aria-disabled="true"], [data-disabled], [disabled],
+  .is-active, .is-selected, .selected, [aria-current]:not([aria-current="false"]),
+  [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"],
+  [aria-expanded="true"], [data-state="checked"], [data-state="on"],
+  .is-open, [data-state="open"], .bg-destructive, .text-destructive,
+  [data-variant="destructive"], [class*="--reject"], [class*="--delete"],
+  [class*="--danger"], [class*="--revoke"], [class*="--cancel"],
+  .photo-thumb-remove, .dash-profile-dropdown-item--exit,
+  .request-detail-reject *, .media-detail-reject *,
+  .photo-album-tile button
+)):hover {
+    /* Même ombre décalée que les cartes de l'accueil, sans repeindre le bouton. */
+    box-shadow: var(--portal-hover-shadow, 5px 5px 0 var(--pnigvs-accent, #f77f00)) !important;
+  }
+
+  /* Corrections ciblées pour les cartes-cliquables, sans colorer les images. */
+  :is(.pdh, .dash-shell.app-pro-shell) :is(a.pdh-kpi, a.pdh-album):hover,
+  .education-page :is(a.photo-gallery-link, a.galerie-card):hover {
+    border-color: var(--pnigvs-accent, #f77f00);
+    box-shadow: var(--portal-hover-shadow, 5px 5px 0 var(--pnigvs-accent, #f77f00));
+  }
+  .education-page .photo-album-tile button:hover {
+    outline: 2px solid var(--pnigvs-accent, #f77f00);
+    outline-offset: 1px;
+  }
+  :is(.activity-wizard-rubrics, .auth-cycle) label:not(:where(.is-selected, :has(input:checked), :has(input:disabled))):hover {
+    border-color: var(--pnigvs-accent, #f77f00) !important;
+    box-shadow: var(--portal-hover-shadow, 5px 5px 0 var(--pnigvs-accent, #f77f00)) !important;
+  }
+}
+
+/* La recherche globale partage les angles droits, même si un ancien import est en cache. */
+.dash-shell.app-pro-shell .app-pro-topbar .app-pro-search,
+.dash-shell.app-pro-shell .app-pro-topbar .app-pro-search input { border-radius: 0 !important; }
+
+/* Clavier et appareils tactiles : focus visible, sans hover persistant. */
+:is(.education-page, .dash-shell.app-pro-shell, .login-screen, .activity-wizard-dialog, .document-compose-dialog, .adx-compose-dialog, [role="dialog"], .photo-album-viewer, .pdh, .files-v2, .settings-v2, .pnigvs-help, .activity-fiche-page) :where(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  a[role="button"], a[role="menuitem"], a.outline-btn, a.ps-btn, a.public-hero-btn, a.ministere-btn,
+  a.btn-secondary, a.dash-chip-btn, a.app-pro-submit, a.acx-add, a.vie-primary,
+  a.app-pro-nav-link, a.app-pro-nav-sublink, a.app-pro-footer-link, a.pwa-bottom-nav-item,
+  a.activity-fiche-back-btn, a.files-v2-download, a.settings-action-link,
+  .pdh-shortcut-grid a, .photo-album-viewer a[download], a.public-directory-link,
+  a.public-quick-link, a.public-download-link, a.ps-search-submit,
+  a.login-screen-back, a.activity-scope-banner-cta, a.nav-dropdown-preview-cta, a.partner-promo-cta, a[download]:not(.photo-album-tile a)
+):not(:where([role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .switch, .toggle-switch, .app-switch)):focus-visible {
+  outline: 2px solid var(--pnigvs-focus, #f77f00) !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.education-page, .dash-shell.app-pro-shell, .login-screen, .activity-wizard-dialog, .document-compose-dialog, .adx-compose-dialog, [role="dialog"], .photo-album-viewer, .pdh, .files-v2, .settings-v2, .pnigvs-help, .activity-fiche-page) :where(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  a[role="button"], a[role="menuitem"], a.outline-btn, a.ps-btn, a.public-hero-btn, a.ministere-btn,
+  a.btn-secondary, a.dash-chip-btn, a.app-pro-submit, a.acx-add, a.vie-primary,
+  a.app-pro-nav-link, a.app-pro-nav-sublink, a.app-pro-footer-link, a.pwa-bottom-nav-item,
+  a.activity-fiche-back-btn, a.files-v2-download, a.settings-action-link,
+  .pdh-shortcut-grid a, .photo-album-viewer a[download], a.public-directory-link,
+  a.public-quick-link, a.public-download-link, a.ps-search-submit,
+  a.login-screen-back, a.activity-scope-banner-cta, a.nav-dropdown-preview-cta, a.partner-promo-cta, a[download]:not(.photo-album-tile a)
+):not(:where([role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .switch, .toggle-switch, .app-switch)) {
+    transition: none !important;
+  }
+}

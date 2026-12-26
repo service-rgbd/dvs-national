@@ -14,9 +14,18 @@ import { Link } from 'wouter';
 /** Deux rangées de trois. Les deux dernières rubriques restent hors de cette vitrine. */
 const SHOWCASE_RUBRICS = ACTIVITY_RUBRICS.slice(0, 6);
 
+const publicHints: Partial<Record<ActivityRubric, string>> = {
+  'Nature et Science': 'Sciences et environnement',
+  'Histoire et Culture': 'Patrimoine et mémoire',
+  'Économie et métiers': 'Métiers et savoir-faire',
+  'Art et Créativité': 'Pratiques artistiques',
+  'Sport et Loisirs': 'Sport et bien-être',
+  "Parc d'attraction et centre aéré": 'Sorties ludiques encadrées',
+};
+
 const activities = SHOWCASE_RUBRICS.map((title) => ({
   title,
-  text: ACTIVITY_RUBRIC_HINTS[title],
+  text: publicHints[title] ?? ACTIVITY_RUBRIC_HINTS[title],
   href: `${publicRoutes.activites}?rubrique=${encodeURIComponent(title)}`,
   image: ACTIVITY_RUBRIC_PHOTOS[title],
   search: `${title} ${ACTIVITY_RUBRIC_HINTS[title]}`.toLocaleLowerCase('fr'),
@@ -54,7 +63,7 @@ export const ActivityTypesSection = memo(function ActivityTypesSection() {
         <header className="activity-rubrics-head">
           <p className="eyebrow">Découvrir</p>
           <div className="activity-rubrics-head__row">
-            <h2 id="types-activites-title">Rubriques d’activités suivies</h2>
+            <h2 id="types-activites-title">Activités scolaires</h2>
             <form className="activity-rubrics-search" role="search" onSubmit={onSearch}>
               <label htmlFor={searchId} className="visually-hidden">
                 Rechercher une rubrique

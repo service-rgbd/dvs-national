@@ -169,7 +169,7 @@ export function PublishedOutingCard({
       <Link href={cardHref} className={cardClassName} data-testid={testId}>
         <div className="galerie-home-card-media">
           {previewUrl && item.coverMediaType === 'photo' ? (
-            <img src={previewUrl} alt="" loading="lazy" />
+            <img src={previewUrl} alt="" loading="lazy" decoding="async" />
           ) : previewUrl && item.coverMediaType === 'video' ? (
             <video src={previewUrl} preload="metadata" muted playsInline />
           ) : (
@@ -180,7 +180,7 @@ export function PublishedOutingCard({
           {fileCount > 0 ? (
             <span className="galerie-home-card-count">
               <Camera size={13} aria-hidden="true" />
-              {formatPhotoCount(fileCount)}
+              {fileCount} média{fileCount!==1?"s":""}
             </span>
           ) : null}
         </div>
@@ -190,9 +190,9 @@ export function PublishedOutingCard({
           <dl className="galerie-home-card-facts">
             {displayDate ? (
               <div>
-                <dt>Date</dt>
+                <dt>Publication</dt>
                 <dd>
-                  <time dateTime={displayDate}>{formatDate(displayDate)}</time>
+                  <time dateTime={item.publishedAt || undefined}>{item.publishedAt?formatDate(item.publishedAt):"Date non renseignée"}</time>
                 </dd>
               </div>
             ) : null}
@@ -202,7 +202,7 @@ export function PublishedOutingCard({
             </div>
             <div>
               <dt>Médias</dt>
-              <dd>{formatPhotoCount(fileCount)}</dd>
+              <dd>{fileCount}</dd>
             </div>
           </dl>
           {item.incidentReported ? (

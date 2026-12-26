@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import { Link } from 'wouter';
 import type { EstablishmentSummary } from '@workspace/api-client-react';
 
@@ -26,29 +26,14 @@ export function EstablishmentDirectoryCard({
             {...establishmentAvatarSource(establishment)}
             className="est-dir-card-avatar"
             variant="square"
+            fallbackSrc="/icons/public-school-mark.svg"
           />
         </div>
         <div className="est-dir-card-main">
-          <p className="est-dir-card-code">
-            <span className="est-dir-card-label">Code</span>
-            <code>{establishment.establishmentCode}</code>
-          </p>
           <h3 className="est-dir-card-name">{establishment.name}</h3>
+          <p className="est-dir-card-place"><MapPin size={14} aria-hidden="true"/>{establishment.locality.name} · {establishment.drena.name}</p>
+          <p className="est-dir-card-code"><span>Code</span> <code>{establishment.establishmentCode}</code></p>
         </div>
-        <dl className="est-dir-card-meta">
-          <div>
-            <dt>Localité</dt>
-            <dd>{establishment.locality.name}</dd>
-          </div>
-          <div>
-            <dt>DRENA</dt>
-            <dd>{establishment.drena.name}</dd>
-          </div>
-          <div>
-            <dt>Ordre</dt>
-            <dd>{establishment.teachingOrder ?? '—'}</dd>
-          </div>
-        </dl>
         <ChevronRight className="est-dir-card-chevron" size={20} aria-hidden="true" />
       </Link>
     </article>

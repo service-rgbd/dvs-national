@@ -40,7 +40,7 @@ export default function ContactPage() {
           titleIcon={<PublicRubricMark kind="contact"/>}
           eyebrow="Direction de la Vie Scolaire"
           title="Nous contacter"
-          description="Retrouvez les coordonnées et les interlocuteurs de la Direction de la Vie Scolaire."
+          description="Adresse, horaires et interlocuteurs."
         />
         <section className="contact-directory" aria-labelledby="contact-coords-heading">
           <div className="contact-directory__details">
@@ -65,7 +65,7 @@ export default function ContactPage() {
           </div>
         </section>
         <section className="contact-interlocutors" aria-labelledby="contact-spots-heading">
-          <h2 id="contact-spots-heading">Trouver le bon interlocuteur</h2>
+          <h2 id="contact-spots-heading">Interlocuteurs</h2>
           <dl className="contact-spot-list">
             {contact.spots.map((spot) => (
               <div key={spot.id}><dt>{spot.title}</dt><dd>{spot.text}</dd></div>

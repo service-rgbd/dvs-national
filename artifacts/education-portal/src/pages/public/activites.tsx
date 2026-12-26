@@ -203,7 +203,7 @@ export default function ActivitesPubliquesPage() {
           <div className="container activites-editorial-band__inner">
             <ShieldCheck size={22} aria-hidden="true" />
             <p>
-              Seules les activités validées par la DVS et rendues publiques sont affichées.
+              Publication sur autorisation de la DVS.
             </p>
           </div>
         </div>

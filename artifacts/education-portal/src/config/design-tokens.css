@@ -82,6 +82,9 @@
   --pnigvs-container-max: 1240px;
   --pnigvs-section-y: 68px;
 
+  /* Commandes interactives : même rayon sur les trois surfaces ; ombre partagée avec l'accueil. */
+  --pnigvs-control-radius: 0px;
+
   /* Rayons */
   --pnigvs-radius-sm: 0.25rem;
   --pnigvs-radius-md: 0.375rem;
@@ -130,7 +133,7 @@
   --app-sidebar-text: var(--pnigvs-footer-text);
   --app-sidebar-muted: var(--pnigvs-footer-muted);
   --app-sidebar-accent: var(--pnigvs-accent);
-  --app-content-bg: #f4f5f8;
+  --app-content-bg: #f6f7f4; /* Toile métier neutre, commune au web et au mobile. */
   --app-card-bg: var(--pnigvs-surface);
   --app-card-border: #e1e5ed;
   --app-card-radius: 4px;

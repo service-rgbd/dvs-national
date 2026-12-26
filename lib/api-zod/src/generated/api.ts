@@ -267,7 +267,7 @@ export const CreateAdminUserBody = zod.object({
   "email": zod.string().email(),
   "fullName": zod.string().min(createAdminUserBodyFullNameMin).max(createAdminUserBodyFullNameMax),
   "password": zod.string().min(createAdminUserBodyPasswordMin).max(createAdminUserBodyPasswordMax),
-  "roleCode": zod.enum(['school_head_primary', 'school_head_secondary', 'drena_manager']).describe('Rôles qu\'un administrateur DVS peut ouvrir depuis Comptes.'),
+  "roleCode": zod.enum(['school_head_primary', 'school_head_secondary', 'drena_manager', 'dvs_staff']).describe('Rôles qu\'un administrateur DVS peut ouvrir depuis Comptes.'),
   "establishmentId": zod.string().uuid().nullish().describe('Requis pour un directeur ou fondateur. Ignoré pour un responsable DREN.'),
   "drenaId": zod.string().uuid().nullish().describe('Requis pour un responsable DREN. Une seule DREN par compte (user_roles.drena_id).')
 })

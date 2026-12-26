@@ -1,0 +1,137 @@
+/* Public school directory: horizontal, compact rows; no dashboard or agent styles. */
+.education-page .establishments-home-section .est-home-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.education-page .establishments-home-section .est-home-card{border:1px solid #c7d9ce;border-inline-start:3px solid var(--primary-color);min-width:0;background:#f2f7f3;border-radius:5px}
+.education-page .establishments-home-section .est-home-card:hover,.education-page .establishments-home-section .est-home-card:focus-within{transform:none;box-shadow:0 2px 0 var(--primary-color)}
+.education-page .establishments-home-section .est-home-card-link{display:grid;grid-template-columns:48px minmax(0,1fr) 19px;align-items:center;gap:12px;padding:15px 12px;min-height:100px}
+.education-page .establishments-home-section .est-home-card-icon{margin:0;border-radius:5px;width:48px;height:48px;background:#e1eee4}
+.education-page .establishments-home-section .est-home-card-body{min-width:0}
+.education-page .establishments-home-section .est-home-card-body h3{font-size:clamp(.88rem,1.2vw,1.03rem);line-height:1.28;margin:0;overflow-wrap:anywhere;color:#173b2b}
+.education-page .establishments-home-section .est-home-card-meta{margin:6px 0 0;font-size:.77rem;align-items:start;color:#496153;line-height:1.35}
+.education-page .establishments-home-section .est-home-card-meta svg{flex:none}
+.education-page .establishments-home-section .est-home-card-action{padding:0;margin:0;align-self:center;gap:0}
+.education-page .establishments-home-section .est-home-card-action svg{width:18px;height:18px}
+.education-page .public-page-etablissements .public-directory-intro{padding-bottom:10px}
+.education-page .public-page-etablissements .public-directory-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.education-page .public-directory-cards>li{min-width:0}
+.education-page .public-page-etablissements .est-dir-card{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;height:100%}
+.education-page .public-page-etablissements .est-dir-card-link{display:grid;grid-template-columns:44px minmax(0,1fr) 17px;grid-template-rows:auto;align-items:center;gap:10px;padding:11px 4px;height:100%;min-height:80px}
+.education-page .public-page-etablissements .est-dir-card-link:hover,.education-page .public-page-etablissements .est-dir-card-link:focus-visible{background:#f0f6f2;text-decoration:none}
+.education-page .public-page-etablissements .est-dir-card-icon{grid-row:1;align-self:center;width:44px;height:44px;border:0;background:#eaf3ed}
+.education-page .public-page-etablissements .est-dir-card-main{grid-row:1;grid-column:2;padding:0}
+.education-page .public-page-etablissements .est-dir-card-name{font-size:.9rem;font-weight:700;margin:0 0 2px;line-height:1.25;overflow-wrap:anywhere;letter-spacing:0}
+.education-page .public-page-etablissements .est-dir-card-code{font-size:.72rem;color:var(--pnigvs-muted);margin:0;line-height:1.3}
+.education-page .est-dir-card-place{font-size:.74rem;line-height:1.3;color:var(--pnigvs-muted);display:flex;align-items:flex-start;gap:4px;margin:3px 0 2px;overflow-wrap:anywhere}
+.education-page .est-dir-card-place svg{flex:none;color:var(--primary-color)}
+.education-page .public-page-etablissements .est-dir-card-chevron{grid-column:3;grid-row:1;width:17px}
+.education-page .ps-fiche--establishment .est-fiche-header{align-items:center;gap:10px 18px;padding-block:4px 12px;border-bottom:1px solid var(--line)}
+.education-page .ps-fiche--establishment .est-fiche-header-avatar{width:58px;height:58px}
+.education-page .ps-fiche--establishment .est-fiche-title{font-size:clamp(1.35rem,2.3vw,1.95rem);line-height:1.2}
+.education-page .ps-fiche--establishment .est-fiche-meta{margin-top:6px;gap:5px 12px}
+.education-page .ps-fiche--establishment .est-fiche-meta-item{font-size:.79rem;gap:4px}
+.education-page .ps-fiche--establishment .est-fiche-header-action{padding:0}
+.education-page .ps-fiche--establishment .est-sheet{padding:16px 0 5px;border-top:1px solid var(--line)}
+.education-page .ps-fiche--establishment .est-sheet>h2,.education-page .ps-fiche--establishment .est-sheet-activities>h2{font-size:1.2rem;color:var(--ink);font-weight:700;text-transform:none;letter-spacing:0}
+.education-page .ps-fiche--establishment .est-sheet-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}
+.education-page .ps-fiche--establishment .est-sheet-group-panel{min-width:0;padding:0;margin:0;border-bottom:1px solid var(--line)}
+.education-page .ps-fiche--establishment .est-sheet-group-panel dl{margin:0}
+.education-page .ps-fiche--establishment .est-sheet-group{margin:0;padding:8px 0;font-size:.87rem;color:var(--primary-color);min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:5px;cursor:pointer;list-style:none}
+.education-page .ps-fiche--establishment .est-sheet-row{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);padding:7px 0;gap:5px 8px;align-items:start}
+.education-page .ps-fiche--establishment .est-sheet-row dt{font-size:.75rem;line-height:1.35}
+.education-page .ps-fiche--establishment .est-sheet-row dd{font-size:.79rem;line-height:1.35}
+.education-page .ps-fiche--establishment .school-albums-preview{margin-top:0;border:0;padding:15px 0 18px;gap:8px}
+.education-page .school-section-heading{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
+.education-page .school-section-heading h2{display:flex;align-items:center;gap:6px;font-size:1.15rem;font-weight:700;margin:0}
+.education-page .school-section-heading h2 svg{color:var(--primary-color)}
+.education-page .school-section-heading h2 span{color:var(--pnigvs-muted);font-size:.85rem;font-weight:500}
+.education-page .school-section-heading a{display:inline-flex;align-items:center;gap:5px;color:var(--primary-color);font-size:.8rem;font-weight:650;min-height:44px}
+.education-page .school-albums-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;margin:0;gap:8px 14px;list-style:none}
+.education-page .school-albums-grid>li{min-width:0}
+.education-page .school-album-link{display:grid;grid-template-columns:92px minmax(0,1fr) 18px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.education-page .school-album-cover{position:relative;min-width:0;max-width:100%;width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:#eaf3ed;color:var(--primary-color);overflow:hidden}
+.education-page .school-album-cover img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;display:block}
+.education-page .school-album-copy{min-width:0}
+.education-page .school-album-copy>span{font-size:.67rem;color:var(--primary-color);font-weight:650}
+.education-page .school-album-copy h3{font-size:.9rem;line-height:1.25;margin:2px 0;overflow-wrap:anywhere}
+.education-page .school-album-copy p{font-size:.73rem;color:var(--pnigvs-muted);margin:3px 0;line-height:1.35}
+.education-page .school-album-copy time{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
+.education-page .school-album-link>svg{color:var(--primary-color)}
+.education-page .school-albums-empty{font-size:.85rem;color:var(--pnigvs-muted);margin:0}
+.education-page .ps-fiche--establishment .est-sheet-activities{margin:14px 0 0;padding-top:14px}
+@media(max-width:1000px){
+ .education-page .establishments-home-section .est-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .education-page .public-page-etablissements .public-directory-cards{grid-template-columns:1fr}
+ .education-page .ps-fiche--establishment .est-sheet-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px){
+ .education-page .establishments-home-section .est-home-grid{display:flex;min-width:0;max-width:100%;overflow-x:auto;scroll-snap-type:x proximity;gap:12px;padding-bottom:8px;scrollbar-color:#a2bca9 transparent;scrollbar-width:thin}
+ .education-page .establishments-home-section .est-home-card{flex:0 0 88%;min-width:0;scroll-snap-align:start}
+ .education-page .establishments-home-section .est-home-card-link{grid-template-columns:44px minmax(0,1fr) 18px;padding:12px 10px;gap:9px;min-height:90px}
+ .education-page .establishments-home-section .est-home-card-icon{width:44px;height:44px}
+ .education-page .public-page-etablissements .est-dir-card-link{grid-template-columns:35px minmax(0,1fr) 14px;gap:6px;min-height:66px;padding:7px 4px}
+ .education-page .public-page-etablissements .est-dir-card-icon{width:35px;height:35px}
+ .education-page .public-page-etablissements .est-dir-card-icon .est-dir-card-avatar{width:26px;height:26px}
+ .education-page .public-page-etablissements .est-dir-card-name{font-size:.79rem}
+ .education-page .public-page-etablissements .est-dir-card-chevron{width:14px}
+ .education-page .ps-fiche--establishment .est-fiche-header{grid-template-columns:44px minmax(0,1fr);gap:8px 10px}
+ .education-page .ps-fiche--establishment .est-fiche-header-avatar{width:44px;height:44px}
+ .education-page .ps-fiche--establishment .est-fiche-header-action .outline-btn{width:auto;min-height:44px;padding:5px 10px;font-size:.8rem}
+ .education-page .ps-fiche--establishment .est-sheet-rows{grid-template-columns:1fr;gap:12px}
+ .education-page .ps-fiche--establishment .est-sheet-row{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+ .education-page .school-albums-grid{grid-template-columns:1fr;gap:4px}
+ .education-page .school-album-link{grid-template-columns:76px minmax(0,1fr) 16px;gap:8px;padding:6px 0}
+ .education-page .school-section-heading h2{font-size:1.02rem}
+}
+
+.education-page .est-sheet-group::-webkit-details-marker{display:none}
+.education-page .est-sheet-group-panel[open] .est-sheet-group svg{transform:rotate(180deg)}
+.education-page .est-sheet-group:focus-visible{outline:2px solid #e88b38;outline-offset:2px}
+.education-page .public-page-etablissements .est-dir-card-code,.education-page .est-dir-card-place{font-size:.75rem}
+@media(max-width:767px){
+ .education-page .public-page-etablissements .est-dir-card-code,.education-page .est-dir-card-place{font-size:.72rem}
+ .education-page .ps-fiche--establishment .est-sheet-rows{gap:0;margin-top:5px}
+}
+
+/* Identity of the public school: compact institutional header, album-first reading. */
+.education-page .establishments-home-section .est-home-card-icon .est-home-card-avatar{width:38px;height:38px;object-fit:contain}
+.education-page .public-page-etablissements .est-dir-card-icon .est-dir-card-avatar{width:34px;height:34px}
+.education-page .ps-fiche--establishment .school-profile-header{grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;padding:18px 0 19px;border-top:3px solid var(--primary-color);border-bottom:1px solid var(--line)}
+.education-page .school-profile-mark{width:72px;height:72px;display:grid;place-items:center;background:#eaf3ed;border-radius:5px}
+.education-page .ps-fiche--establishment .school-profile-mark .est-fiche-header-avatar{width:58px;height:58px;border:0;background:transparent}
+.education-page .school-profile-label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#557163;font-size:.72rem;line-height:1.4;font-weight:650;text-transform:uppercase;letter-spacing:.045em;margin-bottom:5px}
+.education-page .school-profile-status{text-transform:none;letter-spacing:0;font-weight:500;color:#314b3e;background:#ecf3ed;padding:2px 7px;border-radius:3px}
+.education-page .ps-fiche--establishment .school-profile-header .est-fiche-title{font-size:clamp(1.3rem,2.35vw,2rem);font-weight:750;line-height:1.18;color:#173b2b}
+.education-page .school-profile-meta{display:flex;flex-wrap:wrap;gap:4px 17px;margin-top:9px;color:#52685b;font-size:.79rem;line-height:1.4}
+.education-page .school-profile-meta>span{display:inline-flex;align-items:center;gap:5px;overflow-wrap:anywhere;min-width:0}
+.education-page .school-profile-meta svg{flex:none;color:var(--primary-color)}
+.education-page .school-profile-code{font-variant-numeric:tabular-nums}
+.education-page .ps-fiche--establishment .school-albums-preview{padding:18px 0 22px}
+.education-page .ps-fiche--establishment .school-section-heading h2,.education-page .ps-fiche--establishment .est-sheet>h2{font-size:1.23rem;line-height:1.25;color:#173b2b}
+.education-page .school-albums-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.education-page .school-albums-grid>li:only-child{grid-column:1/-1;max-width:740px;width:100%}
+.education-page .school-album-link{display:grid;grid-template-columns:118px minmax(0,1fr) 18px;gap:12px;align-items:center;border:1px solid #d5e3da;border-radius:4px;background:#f7faf8;padding:8px 12px;text-decoration:none}
+.education-page .school-album-link:hover,.education-page .school-album-link:focus-visible{background:#eaf3ed;outline-offset:2px}
+.education-page .school-albums-grid>li:only-child .school-album-link{grid-template-columns:180px minmax(0,1fr) 18px}
+.education-page .school-album-cover{border-radius:3px;aspect-ratio:16/10}
+.education-page .school-album-copy h3{font-size:.96rem;color:#173b2b}
+.education-page .ps-fiche--establishment .est-sheet-rows{grid-template-columns:1fr;gap:0;max-width:100%}
+.education-page .est-sheet-group>span{display:inline-flex;align-items:center;gap:9px}
+.education-page .ps-fiche--establishment .est-sheet-group{font-size:.9rem;min-height:49px;color:#173b2b;font-weight:650}
+.education-page .est-sheet-group>span svg{color:var(--primary-color)}
+.education-page .ps-fiche--establishment .est-sheet-group-panel[open] dl{max-width:750px;padding-bottom:10px}
+.education-page .ps-fiche--establishment .est-sheet-group-panel[open] .est-sheet-row:last-child{border-bottom:0}
+@media(max-width:1100px){.education-page .school-albums-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+ .education-page .ps-fiche--establishment .school-profile-header{grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 0 14px}
+ .education-page .school-profile-mark{width:52px;height:52px}
+ .education-page .ps-fiche--establishment .school-profile-mark .est-fiche-header-avatar{width:43px;height:43px}
+ .education-page .school-profile-label{font-size:.62rem;gap:5px}
+ .education-page .ps-fiche--establishment .school-profile-header .est-fiche-title{font-size:clamp(1.18rem,4.6vw,1.45rem)}
+ .education-page .school-profile-meta{font-size:.7rem;gap:4px 9px;margin-top:6px}
+ .education-page .school-albums-grid{grid-template-columns:1fr;gap:8px}
+ .education-page .school-album-link,.education-page .school-albums-grid>li:only-child .school-album-link{grid-template-columns:100px minmax(0,1fr) 16px;gap:9px;padding:7px}
+ .education-page .school-album-copy h3{font-size:.84rem}
+ .education-page .ps-fiche--establishment .school-albums-preview{padding:12px 0 15px}
+ .education-page .ps-fiche--establishment .school-section-heading h2,.education-page .ps-fiche--establishment .est-sheet>h2{font-size:1.06rem}
+ .education-page .public-page-etablissements .est-dir-card-icon .est-dir-card-avatar{width:29px;height:29px}
+ .education-page .establishments-home-section .est-home-card-icon .est-home-card-avatar{width:36px;height:36px}
+}

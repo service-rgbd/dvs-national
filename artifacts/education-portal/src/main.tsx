@@ -7,6 +7,7 @@ import { portalSurface } from '@/config/agents-portal';
 
 import './index.css';
 import './styles/dashboard-desktop.css';
+import './styles/control-states.css';
 
 const DEFAULT_PUBLIC_API_ORIGIN = 'https://api-dvs.voyagesdecouvertes-menaet.ci';
 const apiOrigin = import.meta.env.VITE_API_ORIGIN?.trim();

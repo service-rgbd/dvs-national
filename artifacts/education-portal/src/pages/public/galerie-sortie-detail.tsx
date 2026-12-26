@@ -26,7 +26,7 @@ export default function GalerieSortieDetailPage() {
     );
   }
 
-  if (isError || !data) {
+  if (isError || !data || data.status !== 'published') {
     return (
       <PublicPage title="Galerie" description="Album non disponible.">
         <p>Cet album n’est pas encore publié ou n’existe pas.</p>
@@ -49,10 +49,10 @@ export default function GalerieSortieDetailPage() {
       breadcrumbs={[
         { label: 'Accueil', href: publicRoutes.home },
         { label: 'Galerie des sorties', href: publicRoutes.galerieSorties },
-        { label: data.activityTitle },
+        { label: 'Album' },
       ]}
     >
-      <GalerieSortieDetailView data={data} />
+      <GalerieSortieDetailView key={data.id} data={data} />
     </PublicPage>
   );
 }

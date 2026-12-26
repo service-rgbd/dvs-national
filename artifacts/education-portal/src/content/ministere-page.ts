@@ -5,13 +5,13 @@ import { publicRoutes } from './routes';
 export const ministerePageContent = {
   hero: {
     eyebrow: `${institution.republic} · ${institution.ministry.shortName}`,
-    subtitle: `${institution.direction.role}. Cadre institutionnel du PNIGVS au sein du ${institution.ministry.fullName}.`,
+    subtitle: `${institution.direction.role} · ${institution.ministry.fullName}.`,
     image: {
       src: '/ministere/cour-etablissement-public-ci.jpg',
       alt: 'Élèves en uniforme dans la cour d’un établissement scolaire public, bâtiment récent et drapeau de la Côte d’Ivoire au second plan.',
     },
     caption:
-      'La Direction de la Vie Scolaire accompagne la réussite, l’épanouissement et l’engagement des élèves dans les établissements de la République de Côte d’Ivoire.',
+      'La vie scolaire au service de la réussite des élèves.',
     credit: 'MENA / DVS — PNIGVS',
   },
 
@@ -46,17 +46,17 @@ export const ministerePageContent = {
       {
         id: 'policy',
         title: 'Politique éducative',
-        text: 'Définir et piloter la politique éducative et d’alphabétisation.',
+        text: 'Politique éducative et alphabétisation.',
       },
       {
         id: 'territory',
         title: 'Directions et DRENA',
-        text: 'Superviser les directions centrales et les directions régionales (DRENA).',
+        text: 'Supervision des directions centrales et DREN.',
       },
       {
         id: 'coherence',
         title: 'Cohérence nationale',
-        text: 'Assurer la cohérence du système éducatif sur l’ensemble du territoire.',
+        text: 'Cohérence du système éducatif national.',
       },
     ],
     website: institution.contact.ministry.website,
@@ -71,22 +71,22 @@ export const ministerePageContent = {
       {
         id: 'vie',
         title: 'Vie scolaire',
-        text: 'Promouvoir la vie scolaire dans ses dimensions éducatives, culturelles, sociales et sportives.',
+        text: 'Éducation, culture, vie sociale et sport.',
       },
       {
         id: 'cooperative',
         title: 'Coopérative scolaire',
-        text: 'Promouvoir l’action coopérative en milieu scolaire.',
+        text: 'Action coopérative à l’école.',
       },
       {
         id: 'eveil',
         title: 'Éveil social',
-        text: 'Initier les activités d’éveil social.',
+        text: 'Activités d’éveil social.',
       },
       {
         id: 'talents',
         title: 'Talents artistiques et sportifs',
-        text: 'Détecter et suivre les jeunes talents dans les arts et les sports.',
+        text: 'Détection et suivi des jeunes talents.',
       },
     ],
   },
@@ -100,27 +100,27 @@ export const ministerePageContent = {
       {
         id: 'modules',
         title: 'Modules',
-        text: 'Connexion sécurisée, activités scolaires, demandes d’autorisation et messagerie interne.',
+        text: 'Connexion, activités, autorisations, messagerie.',
       },
       {
         id: 'dashboard',
         title: 'Tableau de bord',
-        text: 'Indicateurs nationaux et régionaux des activités de vie scolaire.',
+        text: 'Indicateurs nationaux et régionaux.',
       },
       {
         id: 'notifications',
         title: 'Notifications',
-        text: 'Alertes sur les demandes, validations, refus et échéances.',
+        text: 'Alertes et échéances.',
       },
       {
         id: 'documents',
         title: 'Gestion documentaire',
-        text: 'Archivage sécurisé des rapports, photos, vidéos et PDF.',
+        text: 'Archives : rapports, photos, vidéos, PDF.',
       },
       {
         id: 'reports',
         title: 'Statistiques et rapports',
-        text: 'Production automatique de rapports mensuels, annuels et régionaux.',
+        text: 'Rapports mensuels, annuels et régionaux.',
       },
     ],
   },
@@ -128,7 +128,7 @@ export const ministerePageContent = {
   transparency: {
     kicker: 'Transparence',
     title: 'Rapports, statistiques et documents',
-    text: 'Les indicateurs du référentiel sont publiés dans les statistiques. Les rapports d’activités et les fichiers rendus publics par la Direction de la Vie Scolaire sont regroupés dans les documents.',
+    text: 'Indicateurs, rapports et documents publiés par la DVS.',
     links: [
       { label: 'Statistiques publiques', href: publicRoutes.statistiques },
       { label: 'Rapports et documents publics', href: publicRoutes.documents },

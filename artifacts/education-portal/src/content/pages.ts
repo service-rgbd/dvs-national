@@ -30,7 +30,7 @@ export const publicPageContent = {
   },
   actualites: {
     title: 'Actualités',
-    description: 'Informations et communiqués de la Direction de la Vie Scolaire.',
+    description: 'Communiqués et documents publics.',
     seoDescription: 'Actualités de la Direction de la Vie Scolaire et du PNIGVS.',
   },
   galerieSorties: {
@@ -57,7 +57,7 @@ export const publicPageContent = {
   },
   recherche: {
     title: 'Recherche',
-    description: 'Rechercher une information, une démarche ou une rubrique du portail PNIGVS.',
+    description: 'Rechercher sur le portail.',
     seoDescription: 'Recherche sur le portail PNIGVS.',
   },
   espaceAgents: {
@@ -70,7 +70,7 @@ export const publicPageContent = {
     description: 'Consultation publique des activités scolaires autorisées sur le territoire national.',
     seoDescription: 'Activités scolaires validées — PNIGVS, Direction de la Vie Scolaire.',
     intro:
-      'Registre national des activités dont la demande d\'autorisation a été validée par la DVS — type, établissement, DREN et calendrier.',
+      'Consulter par école, type ou date.',
   },
 } as const;
 

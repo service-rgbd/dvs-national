@@ -1,13 +1,13 @@
 import { Link, useLocation } from 'wouter';
 
-import { ADMIN_SECTIONS, isAdminSectionActive } from '@/config/admin-sections';
+import { ADMIN_PAGE_SECTIONS, isAdminSectionActive } from '@/config/admin-sections';
 
 export function AdminSectionTabs() {
   const [location] = useLocation();
 
   return (
-    <nav className="adx-tabs" aria-label="Administration">
-      {ADMIN_SECTIONS.map((section) => {
+    <nav className="adx-tabs adx-admin-nav" aria-label="Rubriques administration">
+      {ADMIN_PAGE_SECTIONS.map((section) => {
         const isActive = isAdminSectionActive(location, section.href);
         return (
           <Link
@@ -17,8 +17,8 @@ export function AdminSectionTabs() {
             aria-current={isActive ? 'page' : undefined}
             title={section.description}
           >
-            <section.icon size={15} aria-hidden="true" />
-            {section.shortLabel}
+            <section.icon size={17} strokeWidth={1.9} aria-hidden="true" />
+            <span>{section.shortLabel}</span>
           </Link>
         );
       })}

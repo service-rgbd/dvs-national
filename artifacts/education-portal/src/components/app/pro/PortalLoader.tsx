@@ -19,8 +19,20 @@ export function PortalLoader({
 
   return (
     <div className={className} role="status">
-      <DvsLogo className="pnigvs-loader-logo" />
-      <p className="pnigvs-loader-kicker">PNIGVS</p>
+      {inline && !screen ? null : (
+        <>
+          <DvsLogo className="pnigvs-loader-logo" />
+          <div className="pnigvs-loader-identity">
+            <p className="pnigvs-loader-kicker">PNIGVS</p>
+            {screen && <p className="pnigvs-loader-institution">Direction de la Vie Scolaire</p>}
+          </div>
+        </>
+      )}
+      <span className="pnigvs-loader-signal" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
       <p className="pnigvs-loader-label">{label}</p>
     </div>
   );

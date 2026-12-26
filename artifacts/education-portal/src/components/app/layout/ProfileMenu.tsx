@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { Bell, LogOut, Settings, User } from 'lucide-react';
+import { Bell, ChevronDown, CircleHelp, LogOut, Settings, User } from 'lucide-react';
 
 import { appRoutes } from '@/content/routes';
 
@@ -64,6 +64,7 @@ export function ProfileMenu({
           <strong>{fullName}</strong>
           {roleLabel ? <em>{roleLabel}</em> : null}
         </span>
+        <ChevronDown className="pnigvs-account-chevron" size={15} aria-hidden="true" />
       </button>
 
       {open ? (
@@ -102,6 +103,10 @@ export function ProfileMenu({
             >
               <Bell size={15} aria-hidden="true" />
               Notifications
+            </Link>
+            <Link href={appRoutes.help} className="dash-profile-dropdown-item" role="menuitem" onClick={() => setOpen(false)}>
+              <CircleHelp size={15} aria-hidden="true" />
+              Aide
             </Link>
           </div>
 

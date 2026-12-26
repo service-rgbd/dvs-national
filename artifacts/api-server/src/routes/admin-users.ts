@@ -20,6 +20,7 @@ import {
   getAdminUserById,
   listAdminDirectory,
   listAdminUsers,
+  listStaffAudit,
   updateAdminUser,
 } from "../repositories/admin-users";
 import { listAdminDecisions } from "../repositories/admin-decisions";
@@ -126,7 +127,7 @@ router.get(
   async (req, res, next) => {
     try {
       const query = ListAdminUsersQueryParams.parse(req.query);
-      const result = await listAdminUsers({
+      const result = await listAdminUsers(req.authUser!, {
         page: query.page ?? 1,
         pageSize: query.pageSize ?? 20,
         search: query.search,
@@ -156,6 +157,16 @@ router.post(
     } catch (error) {
       next(error);
     }
+  },
+);
+
+router.get(
+  "/app/admin/staff/audit",
+  requireAuth,
+  requireRole("dvs_director"),
+  async (req,res,next)=>{
+    try {res.setHeader("Cache-Control","private, no-store");res.json(await listStaffAudit(req.authUser!));}
+    catch(error){next(error);}
   },
 );
 

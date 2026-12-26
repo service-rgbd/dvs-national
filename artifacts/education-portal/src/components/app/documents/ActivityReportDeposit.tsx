@@ -1,6 +1,6 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, ChevronDown, Landmark, MapPin } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileText, Landmark, MapPin, UploadCloud } from 'lucide-react';
 import { Link } from 'wouter';
 
 import { appRoutes } from '@/content/routes';
@@ -89,7 +89,8 @@ export function ActivityReportDeposit() {
   }
 
   return (
-    <form className="photo-deposit photo-deposit--simple" onSubmit={handleSubmit} aria-busy={createDocument.isPending}>
+    <form className="photo-deposit photo-deposit--simple files-v2-report-deposit" onSubmit={handleSubmit} aria-busy={createDocument.isPending}>
+      <h2 className="photo-deposit-title">Déposer le rapport</h2>
       <div className="photo-context">
         <div className="photo-context-school">
           <span className="photo-context-icon" aria-hidden="true">
@@ -142,7 +143,8 @@ export function ActivityReportDeposit() {
         </p>
       ) : null}
 
-      <label className="files-report-file">
+      <label className="files-report-file files-v2-report-file">
+        <span className="files-v2-upload-mark" aria-hidden="true">{file ? <FileText size={25} strokeWidth={1.6} /> : <UploadCloud size={25} strokeWidth={1.6} />}</span>
         <span className="photo-kicker">Fichier du rapport</span>
         <input
           type="file"
@@ -167,7 +169,8 @@ export function ActivityReportDeposit() {
           }}
           disabled={createDocument.isPending}
         />
-        <small>{file ? file.name : 'JPG, PNG, WebP ou PDF'}</small>
+        <strong>{file ? file.name : 'Choisir un fichier'}</strong>
+        <small>JPG, PNG, WebP ou PDF · 5 Mo max.</small>
       </label>
 
       {error ? (

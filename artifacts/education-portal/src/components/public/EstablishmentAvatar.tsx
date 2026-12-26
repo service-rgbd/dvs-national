@@ -9,6 +9,7 @@ import {
 type EstablishmentAvatarProps = EstablishmentAvatarSource & {
   className?: string;
   variant?: 'rounded' | 'square';
+  fallbackSrc?: string;
 };
 
 export function EstablishmentAvatar({
@@ -16,12 +17,14 @@ export function EstablishmentAvatar({
   logoUrl,
   className,
   variant = 'rounded',
+  fallbackSrc = DEFAULT_ESTABLISHMENT_AVATAR_SRC,
 }: EstablishmentAvatarProps) {
-  const resolved = resolveEstablishmentAvatarSrc({ photoUrl, logoUrl });
+  const source = resolveEstablishmentAvatarSrc({ photoUrl, logoUrl });
+  const resolved = source === DEFAULT_ESTABLISHMENT_AVATAR_SRC ? fallbackSrc : source;
   const [useFallback, setUseFallback] = useState(false);
   const src =
-    useFallback && resolved !== DEFAULT_ESTABLISHMENT_AVATAR_SRC
-      ? DEFAULT_ESTABLISHMENT_AVATAR_SRC
+    useFallback && resolved !== fallbackSrc
+      ? fallbackSrc
       : resolved;
 
   const classes = [
@@ -40,7 +43,7 @@ export function EstablishmentAvatar({
       loading="lazy"
       decoding="async"
       onError={() => {
-        if (src !== DEFAULT_ESTABLISHMENT_AVATAR_SRC) setUseFallback(true);
+        if (src !== fallbackSrc) setUseFallback(true);
       }}
     />
   );

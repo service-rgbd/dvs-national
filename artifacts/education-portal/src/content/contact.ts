@@ -21,22 +21,22 @@ export const dvsContact = {
     {
       id: 'dvs',
       title: 'Direction de la Vie Scolaire',
-      text: 'Pilotage national, validation DVS, communication institutionnelle.',
+      text: 'Pilotage, validation et communication.',
     },
     {
       id: 'drena',
       title: 'Directions régionales (DREN)',
-      text: 'Interlocuteurs territoriaux pour les établissements de votre région.',
+      text: 'Accompagnement régional des écoles.',
     },
     {
       id: 'etablissements',
       title: 'Établissements scolaires',
-      text: 'Chefs d\'établissement et responsables éducatifs — via l\'espace agents PNIGVS.',
+      text: 'Chefs d’établissement et responsables éducatifs : espace agents.',
     },
     {
       id: 'assistance',
       title: 'Assistance PNIGVS',
-      text: 'Support technique et questions sur la plateforme numérique.',
+      text: 'Assistance technique.',
     },
   ],
   quickLinks: [

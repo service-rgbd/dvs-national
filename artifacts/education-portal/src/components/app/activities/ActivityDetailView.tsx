@@ -1,27 +1,32 @@
-import { useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Box,
+  ClipboardList,
+  Clock3,
+  Building2,
+  CheckCircle2,
+  Camera,
+  School,
+  Archive,
   Briefcase,
   CalendarDays,
   Eye,
   Factory,
   FerrisWheel,
   FolderOpen,
-  GraduationCap,
   ImageIcon,
   Landmark,
   Leaf,
   MapPin,
   Palette,
-  Play,
   Scale,
   Send,
   Trophy,
+  Video,
   type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'wouter';
@@ -39,7 +44,7 @@ import {
   type OutingPhotoDepositHandle,
 } from '@/components/app/media-publications/OutingPhotoDeposit';
 import {
-  ACTIVITY_RUBRIC_PHOTOS,
+  ACTIVITY_RUBRIC_EMOJI,
   isActivityRubric,
   parseActivityRubrics,
   type ActivityRubric,
@@ -50,6 +55,7 @@ import { MEDIA_ALBUM_PHASE_LABELS, canRegisterActivityOnPortal, usesLegacyReques
 import { REQUEST_STATUS_LABELS, statusBadgeClass } from '@/config/workflow-labels';
 import { appRoutes, publicRoutes } from '@/content/routes';
 import { invalidateActivities, invalidateDashboard } from '@/lib/query-sync';
+import '@/styles/activity-detail.css';
 
 const INCIDENT_MAX = 500;
 
@@ -65,7 +71,7 @@ const RUBRIC_ICONS: Record<ActivityRubric, LucideIcon> = {
 };
 
 function formatDate(value?: string | null): string {
-  if (!value) return 'Non renseignée';
+  if (!value || Number.isNaN(new Date(value).getTime())) return 'Non renseignée';
   return new Date(value).toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'long',
@@ -74,7 +80,7 @@ function formatDate(value?: string | null): string {
 }
 
 function formatDateTime(value?: string | null): string {
-  if (!value) return '—';
+  if (!value || Number.isNaN(new Date(value).getTime())) return 'Non renseignée';
   return new Date(value).toLocaleString('fr-FR', {
     day: 'numeric',
     month: 'short',
@@ -84,14 +90,31 @@ function formatDateTime(value?: string | null): string {
   });
 }
 
-function rubricPhoto(type: string) {
-  const match = parseActivityRubrics(type).find((item) => isActivityRubric(item));
-  return match ? ACTIVITY_RUBRIC_PHOTOS[match] : undefined;
-}
-
 function rubricIcon(type: string): LucideIcon {
   const match = parseActivityRubrics(type).find((item) => isActivityRubric(item));
   return match ? RUBRIC_ICONS[match] : BookOpen;
+}
+
+function AlbumCover({ album }: { album: MediaPublicationSummary }) {
+  const [failed, setFailed] = useState(false);
+  const downloadPath = album.coverDownloadUrl;
+  // Conserve l’URL signée/publique si absolue ; les fichiers privés restent
+  // servis par l’API configurée, qui vérifie les droits de la session.
+  const apiOrigin = import.meta.env.VITE_API_ORIGIN?.trim().replace(/\/+$/, '') ?? '';
+  const url = downloadPath?.startsWith('/api/media-publications/files/')
+    ? `${apiOrigin}${downloadPath}`
+    : downloadPath;
+  return (
+    <div className="activity-fiche-album-cover">
+      {url && !failed && album.coverMediaType === 'photo' ? (
+        <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      ) : album.coverMediaType === 'video' ? (
+        <Video size={21} aria-hidden="true" />
+      ) : (
+        <ImageIcon size={21} aria-hidden="true" />
+      )}
+    </div>
+  );
 }
 
 function activityDrena(activity: ActivitySummary, profile?: AppDashboardResponse['profile']): string {
@@ -115,6 +138,7 @@ type ActivityDetailViewProps = {
   onIncidentDescriptionChange: (value: string) => void;
   onIncidentSubmit: (event: FormEvent<HTMLFormElement>) => void;
   isIncidentPending: boolean;
+  publicationPanel?: ReactNode;
 };
 
 export function ActivityDetailView({
@@ -128,6 +152,7 @@ export function ActivityDetailView({
   onIncidentDescriptionChange,
   onIncidentSubmit,
   isIncidentPending,
+  publicationPanel,
 }: ActivityDetailViewProps) {
   const queryClient = useQueryClient();
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -148,7 +173,8 @@ export function ActivityDetailView({
   const incidentAlbum = publications.find((item) => item.incidentReported);
   const rubrics = parseActivityRubrics(activity.type);
   const rubricLabel = rubrics.length > 0 ? rubrics.join(' · ') : activity.type;
-  const photo = rubricPhoto(activity.type);
+  const primaryRubric = rubrics.find(isActivityRubric);
+  const rubricEmoji = primaryRubric ? ACTIVITY_RUBRIC_EMOJI[primaryRubric] : null;
   const RubricIcon = rubricIcon(activity.type);
   const drenLabel = activityDrena(activity, profile);
   const incidentLength = incidentDescription.length;
@@ -183,17 +209,16 @@ export function ActivityDetailView({
   }
 
   return (
-    <article className="activity-fiche-page">
+    <article className="activity-fiche-page activity-fiche-page--v2">
       <header className="activity-fiche-hero">
         <div className="activity-fiche-hero-id">
           <span className="activity-fiche-hero-mark" aria-hidden="true">
-            <GraduationCap size={22} strokeWidth={1.75} />
+            {rubricEmoji ?? <RubricIcon size={27} strokeWidth={1.75} />}
           </span>
-          <div>
+          <div className="activity-fiche-hero-copy">
+            <p className="activity-fiche-eyebrow">Fiche de sortie scolaire</p>
             <h1>{activity.title}</h1>
-            <p>
-              {rubricLabel} · {activity.establishmentName}
-            </p>
+            <p className="activity-fiche-hero-school"><School size={16} aria-hidden="true" />{activity.establishmentName}</p>
           </div>
         </div>
         <div className="activity-fiche-hero-actions">
@@ -209,9 +234,9 @@ export function ActivityDetailView({
             </button>
           ) : activity.submittedAt ? (
             <p className="activity-fiche-submitted" role="status">
-              Soumise à la DVS
+              <CheckCircle2 size={16} aria-hidden="true" /> Soumise à la DVS
             </p>
-          ) : null}
+          ) : <span className="activity-fiche-unsubmitted"><Clock3 size={16} aria-hidden="true" /> Non soumise</span>}
           <Link href={appRoutes.activities} className="activity-fiche-back-btn">
             <ArrowLeft size={15} aria-hidden="true" />
             Activités
@@ -226,40 +251,33 @@ export function ActivityDetailView({
 
       <div className="activity-fiche">
         <div className="activity-fiche-main">
-          <header className={`activity-fiche-identity${photo ? ' has-photo' : ''}`}>
-            <div className="activity-fiche-identity-copy">
-              <div className="activity-fiche-rubric">
-                <span className="activity-fiche-mark" aria-hidden="true">
-                  <RubricIcon size={18} strokeWidth={1.75} />
-                </span>
-                <div>
-                  <p className="activity-fiche-rubric-name">{rubricLabel}</p>
-                  <p className="activity-fiche-school">{activity.establishmentName}</p>
-                </div>
-              </div>
-              <ul className="activity-fiche-meta">
-                <li>
-                  <CalendarDays size={15} aria-hidden="true" />
-                  {formatDate(activity.scheduledAt)}
-                </li>
-                <li>
-                  <MapPin size={15} aria-hidden="true" />
-                  {activity.location?.trim() || 'Lieu non renseigné'}
-                </li>
-                <li>
-                  <span className="activity-fiche-chip">{drenLabel}</span>
-                </li>
+          <section className="activity-fiche-identity" aria-labelledby="activity-identity-heading">
+            <h2 id="activity-identity-heading" className="activity-fiche-info-heading">
+              <ClipboardList size={20} aria-hidden="true" /> Informations générales
+            </h2>
+            <dl className="activity-fiche-facts">
+              <div><dt><CalendarDays size={20} aria-hidden="true" />Date prévue</dt><dd>{formatDate(activity.scheduledAt)}</dd></div>
+              <div><dt><MapPin size={20} aria-hidden="true" />Lieu</dt><dd>{activity.location?.trim() || 'Non renseigné'}</dd></div>
+              <div><dt><School size={20} aria-hidden="true" />Établissement</dt><dd>{activity.establishmentName}</dd></div>
+              <div><dt><Building2 size={20} aria-hidden="true" />DREN</dt><dd>{drenLabel}</dd></div>
+            </dl>
+            <div className="activity-fiche-rubric-line">
+              <span>Rubriques</span>
+              <ul aria-label="Rubriques de la sortie">
+                {(rubrics.length ? rubrics : [rubricLabel || 'Non renseignée']).map((rubric) => {
+                  const Icon = isActivityRubric(rubric) ? RUBRIC_ICONS[rubric] : BookOpen;
+                  return <li key={rubric}><Icon size={15} aria-hidden="true" />{rubric}</li>;
+                })}
               </ul>
             </div>
-            {photo ? <img className="activity-fiche-photo" src={photo.src} alt={photo.alt} /> : null}
-          </header>
+          </section>
 
           <section className="activity-fiche-copy" aria-labelledby="activity-copy-heading">
             <h2 id="activity-copy-heading">
               <span className="activity-fiche-mark" aria-hidden="true">
-                <Box size={16} strokeWidth={1.75} />
+                <BookOpen size={18} strokeWidth={1.75} />
               </span>
-              Objet
+              Objet de la sortie
             </h2>
             <p>{activity.description?.trim() || 'Aucune description complémentaire.'}</p>
           </section>
@@ -268,13 +286,13 @@ export function ActivityDetailView({
             <header className="activity-fiche-section-head">
               <h2 id="activity-photos-heading">
                 <span className="activity-fiche-mark" aria-hidden="true">
-                  <Play size={14} strokeWidth={1.75} />
+                  <Camera size={18} strokeWidth={1.75} />
                 </span>
                 Photos et vidéos
               </h2>
               <p>
                 <Eye size={14} aria-hidden="true" />
-                Visible au public après publication DVS
+                Diffusion après publication DVS
               </p>
             </header>
 
@@ -285,13 +303,7 @@ export function ActivityDetailView({
                   return (
                     <li key={album.id}>
                       <article className="activity-fiche-album">
-                        <div className="activity-fiche-album-cover">
-                          {album.coverDownloadUrl && album.coverMediaType === 'photo' ? (
-                            <img src={album.coverDownloadUrl} alt="" />
-                          ) : (
-                            <ImageIcon size={18} aria-hidden="true" />
-                          )}
-                        </div>
+                        <AlbumCover key={`${album.id}:${album.coverDownloadUrl ?? ''}`} album={album} />
                         <div className="activity-fiche-album-copy">
                           <span className={mediaStatusBadgeClass(album.status)}>
                             {MEDIA_STATUS_LABELS[album.status]}
@@ -318,7 +330,9 @@ export function ActivityDetailView({
                   );
                 })}
               </ul>
-            ) : null}
+            ) : (
+              <div className="activity-fiche-album-empty"><ImageIcon size={22} aria-hidden="true" /><p>Aucun album pour cette sortie.</p></div>
+            )}
 
             {canDeposit ? (
               <div className={`activity-fiche-deposit${depositOpen ? ' is-open' : ''}`}>
@@ -339,27 +353,35 @@ export function ActivityDetailView({
                       </span>
                       <span className="activity-fiche-drop-plus">+</span>
                     </span>
-                    <strong>Ajouter des photos pour cette sortie</strong>
-                    <span>Glisser-déposer vos fichiers ou parcourir</span>
+                    <strong>Déposer des médias</strong>
+                    <span>Glissez-déposez ou sélectionnez vos fichiers.</span>
                     <button type="button" className="activity-fiche-pick" onClick={chooseFiles}>
                       <FolderOpen size={15} aria-hidden="true" />
                       Choisir des fichiers
                     </button>
-                    <p>Formats acceptés : JPG, PNG, WEBP · Taille max : 10 Mo</p>
+                    <p>Photos : JPG, PNG, WEBP · 10 Mo max.</p>
                   </div>
                 )}
               </div>
             ) : (
               <p className="activity-fiche-rule">
                 {canCreateMediaPublication(role)
-                  ? 'Le dépôt des photos attend le feu vert de la DVS.'
-                  : 'Le dépôt des photos est réservé au directeur de l’établissement.'}
+                  ? 'Dépôt en attente d’autorisation DVS.'
+                  : 'Dépôt réservé aux profils habilités.'}
               </p>
             )}
           </section>
         </div>
 
-        <aside className="activity-fiche-rail">
+        <aside className="activity-fiche-rail" aria-label="Suivi et actions">
+          <section className="activity-fiche-followup" aria-labelledby="activity-followup-heading">
+            <h2 id="activity-followup-heading"><Clock3 size={19} aria-hidden="true" /> Suivi administratif</h2>
+            <ol className="activity-fiche-timeline">
+              <li className="is-done"><span aria-hidden="true"><CheckCircle2 size={17} /></span><div><strong>Enregistrée</strong><small>{formatDateTime(activity.createdAt)}</small></div></li>
+              <li className={activity.submittedAt ? 'is-done' : ''}><span aria-hidden="true">{activity.submittedAt ? <CheckCircle2 size={17} /> : <Clock3 size={17} />}</span><div><strong>Soumission DVS</strong><small>{activity.submittedAt ? formatDateTime(activity.submittedAt) : 'Non soumise'}</small></div></li>
+            </ol>
+          </section>
+          {publicationPanel}
           <section className="activity-fiche-incident" aria-labelledby="activity-incident-heading">
             <h2 id="activity-incident-heading">
               <span className="activity-fiche-mark activity-fiche-mark--alert" aria-hidden="true">
@@ -382,14 +404,14 @@ export function ActivityDetailView({
               </div>
             ) : canReportIncident ? (
               <form className="activity-fiche-incident-form" onSubmit={onIncidentSubmit}>
-                <p>Décrivez l’incident pour la DREN et la DVS. Aucun dossier photo n’est requis.</p>
+                <p>Signalement à la DREN et à la DVS. Photo non requise.</p>
                 <label htmlFor="activity-incident-description">Description</label>
                 <div className="activity-fiche-field">
                   <textarea
                     id="activity-incident-description"
                     value={incidentDescription}
                     onChange={(event) => onIncidentDescriptionChange(event.target.value.slice(0, INCIDENT_MAX))}
-                    rows={5}
+                    rows={3}
                     minLength={10}
                     maxLength={INCIDENT_MAX}
                     required
@@ -407,14 +429,14 @@ export function ActivityDetailView({
               </form>
             ) : (
               <p className="activity-fiche-rule">
-                Le signalement d’incident est réservé au directeur de l’établissement.
+                Signalement réservé aux profils habilités.
               </p>
             )}
           </section>
 
           {legacyRequests && latestRequest ? (
             <section className="activity-fiche-auth" aria-labelledby="activity-request-heading">
-              <h2 id="activity-request-heading">Archive dossier</h2>
+              <h2 id="activity-request-heading"><Archive size={19} aria-hidden="true" /> Dossier associé</h2>
               <Link href={appRoutes.requestDetail(latestRequest.id)} className="activity-fiche-auth-card">
                 <span className={statusBadgeClass(latestRequest.status)}>
                   {REQUEST_STATUS_LABELS[latestRequest.status] ?? latestRequest.status}

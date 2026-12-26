@@ -72,7 +72,7 @@ export default function ServicesPage() {
           titleId="services-hero-title"
           eyebrow="Plateforme PNIGVS"
           title="Services numériques de la vie scolaire"
-          description="Modules fonctionnels pour la DVS, les DRENA, les établissements et les partenaires institutionnels — de l'authentification au pilotage statistique."
+          description="Services DVS, DREN et établissements."
           image={{
             src: '/login/vie-scolaire-classe.png',
             alt: 'Élèves en classe',
@@ -95,9 +95,9 @@ export default function ServicesPage() {
         <section className="ps-section" aria-labelledby="services-modules-heading">
           <SectionHeader
             eyebrow="Catalogue"
-            title="Catalogue des modules"
+            title="Modules"
             titleId="services-modules-heading"
-            description="Chaque service est activé selon le rôle et le périmètre de l'agent connecté."
+            description="Accès selon le rôle et le périmètre de l’agent."
           />
           <ul className="ps-grid ps-grid--2">
             {features.map((feature) => {
@@ -123,7 +123,7 @@ export default function ServicesPage() {
         <section className="ps-section ps-section--cream" aria-labelledby="services-flow-heading">
           <SectionHeader
             eyebrow="Parcours"
-            title="Comment ça marche"
+            title="Les démarches"
             titleId="services-flow-heading"
             description={staffSection.description}
           />

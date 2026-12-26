@@ -20,6 +20,7 @@ export function NotificationBell() {
       className={`app-pro-icon-btn dash-icon-btn dash-icon-btn--ghost${isActive ? ' is-active' : ''}`}
       aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : ''}`}
       aria-current={isActive ? 'page' : undefined}
+      title="Notifications"
     >
       <Bell size={18} aria-hidden="true" />
       {unreadCount > 0 ? (
