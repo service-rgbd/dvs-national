@@ -56,7 +56,7 @@ export function MobileBottomNav({ modules, location }: MobileBottomNavProps) {
   const tabs = pickBottomTabs(modules);
 
   return (
-    <nav className="pwa-bottom-nav" aria-label="Navigation principale" data-tabs={tabs.length}>
+    <nav className="pwa-bottom-nav" style={{ gridTemplateColumns: `repeat(${Math.max(1, tabs.length)}, minmax(0, 1fr))` }} aria-label="Navigation principale" data-tabs={tabs.length}>
       {tabs.map((module) => {
         const meta = TAB_META[module.id];
         if (!meta) return null;

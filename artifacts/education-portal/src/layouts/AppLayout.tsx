@@ -1,6 +1,6 @@
 import { ChevronRight, CircleHelp, Home, LayoutGrid, LogOut, Menu, PanelLeft, PanelLeftClose, Search, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 
 import { AppGlobalSearch } from '@/components/app/layout/AppGlobalSearch';
@@ -73,6 +73,17 @@ function pickModules(modules: AppModule[], ids: readonly string[]): AppModule[] 
 export function AppLayout({ children }: AppLayoutProps) {
   const [location] = useLocation();
   const isCompactNav = useIsCompactNav();
+  const [installedPwa, setInstalledPwa] = useState(() =>
+    typeof window !== 'undefined' && (window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true),
+  );
+  useEffect(() => {
+    const mode = window.matchMedia('(display-mode: standalone)');
+    const update = () => setInstalledPwa(mode.matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true);
+    mode.addEventListener('change', update);
+    return () => mode.removeEventListener('change', update);
+  }, []);
   const queryClient = useQueryClient();
   const { data } = useAuthMe();
   const user = data?.user;
@@ -84,6 +95,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const administrationModule = appModules.find((module) => module.id === 'administration');
   const canOpenSettings = administrationModule ? canAccessModule(administrationModule, roleCodes) : false;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(true);
   const [openSub, setOpenSub] = useState<string | null>(null);
@@ -129,6 +141,27 @@ export function AppLayout({ children }: AppLayoutProps) {
     };
   }, [mobileNavOpen]);
 
+  useEffect(() => {
+    // Register the existing push-only worker without requesting permissions.
+    // Never cache authenticated pages or API responses.
+    if (window.isSecureContext && 'serviceWorker' in navigator) {
+      void navigator.serviceWorker.register('/pnigvs-push-sw.js', { scope: '/app/' }).catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isCompactNav || !mobileNavOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMobileNavOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    document.getElementById('gov-sidenav')?.querySelector<HTMLButtonElement>('.pwa-drawer-close')?.focus();
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isCompactNav, mobileNavOpen]);
+
   const logout = useAuthLogout({
     mutation: {
       onSuccess: () => redirectToLoginAfterLogout(queryClient),
@@ -171,6 +204,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     'app-pro-shell',
     'erp-shell',
     isCompactNav ? 'is-compact-nav' : '',
+    installedPwa ? 'is-installed-pwa' : '',
     collapsed ? 'is-sidebar-collapsed' : '',
     mobileNavOpen ? 'is-mobile-nav-open' : '',
     searchOpen ? 'is-search-open' : '',
@@ -246,7 +280,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         </p>
       </div>
 
-      <aside className="app-pro-sidebar" id="gov-sidenav" aria-label="Navigation de l’espace agents">
+      <aside className="app-pro-sidebar" id="gov-sidenav" aria-label="Navigation de l’espace agents" inert={isCompactNav && !mobileNavOpen}>
         <div className="app-pro-sidebar-brand">
           <InstitutionBrand variant="app-sidebar" href={appRoutes.app} />
           {isCompactNav ? (
@@ -254,7 +288,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               type="button"
               className="app-pro-icon-btn pwa-drawer-close"
               aria-label="Fermer le menu"
-              onClick={() => setMobileNavOpen(false)}
+              onClick={() => { setMobileNavOpen(false); menuButtonRef.current?.focus(); }}
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -335,6 +369,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {isCompactNav ? (
             <button
               type="button"
+              ref={menuButtonRef}
               className="app-pro-icon-btn app-pro-menu-btn"
               aria-label={mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
               aria-expanded={mobileNavOpen}

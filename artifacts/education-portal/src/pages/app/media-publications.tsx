@@ -1,3 +1,4 @@
+import { MobileModuleSelect } from '@/components/app/layout/MobileModuleSelect';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import {
   BadgeCheck,
@@ -321,6 +322,7 @@ export default function AppMediaPublicationsPage() {
             </p>
           </header>
 
+          <MobileModuleSelect label="Statut" value={filter} options={FILTERS.map(item=>({value:item.id,label:item.label}))} onChange={value=>navigate(hrefForFilter(value as MediaBoardFilter))} />
           <div className="act-board-filters" role="toolbar" aria-label="Filtres des médias">
             {FILTERS.filter((item) => PRIMARY_FILTERS.includes(item.id as (typeof PRIMARY_FILTERS)[number])).map(
               (item) => {

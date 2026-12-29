@@ -1,3 +1,4 @@
+import { MobileModuleSelect } from '@/components/app/layout/MobileModuleSelect';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import {
   Briefcase,
@@ -343,6 +344,7 @@ export default function AppActivitiesPage() {
             </li>
           </ul>
 
+          <MobileModuleSelect label="Catégorie" value={rubric} options={[{value:"all",label:"Toutes les catégories"},...ACTIVITY_RUBRICS.map(item=>({value:item,label:item}))]} onChange={value=>setRubric(value as RubricFilter)} />
           <div className="act-board-filters" role="toolbar" aria-label="Rubriques">
             <button
               type="button"

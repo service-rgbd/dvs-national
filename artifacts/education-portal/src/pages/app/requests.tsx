@@ -1,3 +1,4 @@
+import { MobileModuleSelect } from '@/components/app/layout/MobileModuleSelect';
 import { FormEvent, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import {
   Archive,
@@ -449,6 +450,7 @@ export default function AppRequestsPage() {
             </li>
           </ul>
 
+          <MobileModuleSelect label="Statut" value={filter} options={FILTERS.map(item=>({value:item.id,label:item.label}))} onChange={value=>navigate(hrefForFilter(value as RequestBoardFilter))} />
           <div className="act-board-filters" role="toolbar" aria-label="Filtres des demandes">
             {FILTERS.filter((item) => PRIMARY_FILTERS.includes(item.id as (typeof PRIMARY_FILTERS)[number])).map(
               (item) => {

@@ -37,7 +37,9 @@ function rewriteProxiedSessionCookies(cookie: string): string {
 }
 
 const apiProxy = {
-  target: process.env.VITE_API_PROXY_TARGET ?? PRODUCTION_API_ORIGIN,
+  // Port de recette locale : jamais de repli silencieux sur les données officielles.
+  target: process.env.VITE_API_PROXY_TARGET ?? (port === 26270 && process.env.NODE_ENV !== 'production'
+    ? 'http://127.0.0.1:26304' : PRODUCTION_API_ORIGIN),
   changeOrigin: true,
   cookieDomainRewrite: '',
   configure(proxy: {
@@ -56,6 +58,17 @@ export default defineConfig({
   base: basePath,
   plugins: [
     react(),
+    {
+      name: 'pnigvs-app-install-surface',
+      transformIndexHtml(html) {
+        // The public and login origins must not install a shortcut to a nonexistent local /app.
+        if (['public', 'discover', 'login'].includes(process.env.VITE_PORTAL_SURFACE ?? '')) {
+          return html.replace(/^[ \t]*<link rel="manifest"[^>]*>\s*$/gm, '')
+            .replace(/^[ \t]*<meta name="apple-mobile-web-app-[^"]+"[^>]*>\s*$/gm, '');
+        }
+        return html;
+      },
+    },
     tailwindcss(),
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== 'production' &&

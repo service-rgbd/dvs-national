@@ -4,7 +4,7 @@ self.addEventListener('push',event=>{
   try{data=event.data?.json()??{};}catch{}
   const path=typeof data.path==='string'&&/^\/app\/(notifications|administration\/comptes(?:\?inscription=[0-9a-f-]{36})?|demandes\/[0-9a-f-]{36})$/i.test(data.path)?data.path:'/app/notifications';
   event.waitUntil(self.registration.showNotification(typeof data.title==='string'?data.title.slice(0,100):'PNIGVS', {
-    body:'Ouvrez PNIGVS pour consulter le dossier.',icon:'/brand/logo-dvs.png',tag:typeof data.tag==='string'?data.tag.slice(0,100):'pnigvs',data:{path}
+    body:data.kind==='push-activated'&&data.tag==='pnigvs-push-activated'?'Vous recevrez désormais les alertes PNIGVS sur cet appareil.':'Ouvrez PNIGVS pour consulter le dossier.',icon:'/brand/logo-dvs.png',tag:typeof data.tag==='string'?data.tag.slice(0,100):'pnigvs',data:{path}
   }));
 });
 self.addEventListener('notificationclick',event=>{

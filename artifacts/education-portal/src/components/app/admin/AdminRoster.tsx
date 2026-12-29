@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import { pageCountOf, pageSlice } from '@/components/app/ListPager';
+import { MobileModuleSelect } from '@/components/app/layout/MobileModuleSelect';
 
 export const ROSTER_PAGE_SIZE = 10;
 
@@ -142,7 +143,8 @@ export function RosterCounters({
   onChange: (id: string) => void;
   label: string;
 }) {
-  return (
+  return (<>
+    <MobileModuleSelect label={label} value={active} options={items.map(item=>({value:item.id,label: item.label}))} onChange={onChange} />
     <div
       className="adb-counters"
       role="tablist"
@@ -167,7 +169,7 @@ export function RosterCounters({
         );
       })}
     </div>
-  );
+  </>);
 }
 
 export function RosterToolbar({

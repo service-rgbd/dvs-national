@@ -197,6 +197,7 @@ export function AdminAccountsManager() {
   const [accountFilter, setAccountFilter] = useState<AccountFilter>('all');
   const staffAudit=useQuery({queryKey:['/api/app/admin/staff/audit'],queryFn:fetchStaffAudit,enabled:isDirector&&accountFilter==='dvs_staff',retry:false});
   const [regFilter, setRegFilter] = useState<'pending' | 'all'>('pending');
+  const [staffPermissionsOpen, setStaffPermissionsOpen] = useState(false);
   const { menu, toggle, close } = useRosterMenu();
   const [composeOpen, setComposeOpen] = useState(false);
   const [email, setEmail] = useState(EMPTY_FORM.email);
@@ -432,7 +433,7 @@ export function AdminAccountsManager() {
           ]}
         />
         {canSeeRegistrations ? (
-          <section className="adb-card adb-queue" aria-labelledby="adb-registrations-title">
+          <section className="adb-card adb-queue" data-pending={pendingRegistrations.length > 0} aria-labelledby="adb-registrations-title">
             <div className="adb-queue-head">
               <span className="adb-queue-mark" aria-hidden="true">
                 <FileText size={18} />
@@ -457,7 +458,11 @@ export function AdminAccountsManager() {
               </button>
             </div>
             {isDirector ? (
-              <div className="adb-queue-grants">
+              <div className={staffPermissionsOpen ? 'adb-queue-grants is-expanded' : 'adb-queue-grants'}>
+                <button type="button" className="adb-mobile-grants-toggle" aria-expanded={staffPermissionsOpen} aria-controls="adb-staff-permissions" onClick={()=>setStaffPermissionsOpen(open=>!open)}>
+                  <ShieldCheck size={18} aria-hidden="true"/> Autorisations du staff <ChevronRight size={16} aria-hidden="true"/>
+                </button>
+                <div className="adb-grants-content" id="adb-staff-permissions">
                 <h3>Autorisation du staff</h3>
                 <p>
                   Vous choisissez, compte par compte, quel collaborateur DVS peut accepter une demande
@@ -497,6 +502,7 @@ export function AdminAccountsManager() {
                     ))}
                   </ul>
                 )}
+                </div>
               </div>
             ) : null}
             {actionError ? (
@@ -553,7 +559,7 @@ export function AdminAccountsManager() {
           </section>
         ) : null}
 
-        <section className="adb-card" aria-labelledby="adb-accounts-title">
+        <section className="adb-card adb-account-directory" aria-labelledby="adb-accounts-title">
           <h2 id="adb-accounts-title" className="sr-only">
             Liste des comptes
           </h2>

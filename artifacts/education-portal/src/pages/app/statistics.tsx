@@ -67,6 +67,12 @@ function Territory({items}:{items:Analytics['byDrena']|undefined}){
           {rows.slice((current-1)*size,current*size).map(x=><tr key={x.id}><th scope="row">{x.name}<small>{x.regionName}</small></th><td>{fmt(x.establishmentsActive)}</td><td>{fmt(x.participating)}</td><td><strong>{fmt(x.activities)}</strong></td><td><strong>{ratio(x.participating,x.establishmentsActive)}</strong></td></tr>)}
         </tbody></table>
       </div>}
+      {rows.length>0&&<ul className="insight-territory-mobile" aria-label="Répartition territoriale">
+        {rows.slice((current-1)*size,current*size).map(x=><li key={x.id}>
+          <div className="insight-territory-name"><div><strong>{x.name}</strong><small>{x.regionName}</small></div><span>{ratio(x.participating,x.establishmentsActive)}</span></div>
+          <dl><div><dt>Écoles actives</dt><dd>{fmt(x.establishmentsActive)}</dd></div><div><dt>Participantes</dt><dd>{fmt(x.participating)}</dd></div><div><dt>Activités</dt><dd>{fmt(x.activities)}</dd></div></dl>
+        </li>)}
+      </ul>}
       {pages>1&&<footer className="insight-pagination"><span>{rows.length} résultats · page {current}/{pages}</span><div><button type="button" className="insight-secondary" aria-label="Page précédente" disabled={current===1} onClick={()=>setPage(current-1)}><ChevronLeft size={17}/></button><button type="button" className="insight-secondary" aria-label="Page suivante" disabled={current===pages} onClick={()=>setPage(current+1)}><ChevronRight size={17}/></button></div></footer>}
       <p className="insight-note">DREN possédant des établissements dans le périmètre. Participation = écoles actives ayant au moins une activité visible.</p>
     </>}
