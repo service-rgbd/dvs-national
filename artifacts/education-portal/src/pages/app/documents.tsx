@@ -25,12 +25,13 @@ type FilesView = 'hub' | 'photos-avant' | 'photos-apres' | 'rapport';
 const FILES_PAGES: {
   id: Exclude<FilesView, 'hub'>;
   label: string;
+  compactLabel: string;
   hint: string;
   icon: typeof Image;
 }[] = [
-  { id: 'photos-avant', label: 'Photos avant', hint: 'Avant la sortie', icon: Image },
-  { id: 'photos-apres', label: 'Photos après', hint: 'Après la sortie', icon: Images },
-  { id: 'rapport', label: 'Rapport d’activité', hint: 'Compte rendu de sortie', icon: FileText },
+  { id: 'photos-avant', label: 'Photos avant', compactLabel: 'Avant', hint: 'Avant la sortie', icon: Image },
+  { id: 'photos-apres', label: 'Photos après', compactLabel: 'Après', hint: 'Après la sortie', icon: Images },
+  { id: 'rapport', label: 'Rapport d’activité', compactLabel: 'Rapports', hint: 'Compte rendu de sortie', icon: FileText },
 ];
 
 function viewFromSection(section: string, activityFromUrl: string): FilesView {
@@ -274,7 +275,7 @@ export default function AppDocumentsPage() {
                 </span>
                 <span className="files-v2-card-foot">
                   <small title="Éléments chargés dans la liste">{available ? `${count.toLocaleString('fr-FR')} ${item.id === 'rapport' ? 'rapport' : 'dossier'}${count === 1 ? '' : 's'}` : '—'}</small>
-                  <span>Ouvrir <ArrowRight size={15} aria-hidden="true" /></span>
+                  <span><span className="files-v2-open-label">Ouvrir</span><ArrowRight size={15} aria-hidden="true" /></span>
                 </span>
               </button>
             );
@@ -285,6 +286,12 @@ export default function AppDocumentsPage() {
           <ShieldCheck size={21} strokeWidth={1.7} aria-hidden="true" />
           <div><strong>Les photos restent dans le circuit de validation</strong><span>Dépôt → Analyse DREN → Validation DVS → Publication autorisée</span></div>
         </div>
+        <details className="files-v2-mobile-workflow">
+          <summary><ShieldCheck size={19} strokeWidth={1.7} aria-hidden="true" /><span>Circuit de validation des photos</span><ChevronRight size={17} aria-hidden="true" /></summary>
+          <ol aria-label="Étapes de validation">
+            <li>Dépôt</li><li>Analyse DREN</li><li>Validation DVS</li><li>Publication autorisée</li>
+          </ol>
+        </details>
       </>
     );
   }
@@ -298,8 +305,8 @@ export default function AppDocumentsPage() {
           {FILES_PAGES.map((item) => {
             const Icon = item.icon;
             return (
-              <button key={item.id} type="button" aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
-                <Icon size={18} strokeWidth={1.75} aria-hidden="true" /> <span>{item.label}</span>
+              <button key={item.id} type="button" aria-current={view === item.id ? 'page' : undefined} aria-label={item.label} onClick={() => openView(item.id)}>
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" /> <span className="files-v2-tab-full">{item.label}</span><span className="files-v2-tab-compact">{item.compactLabel}</span>
               </button>
             );
           })}
@@ -323,10 +330,10 @@ export default function AppDocumentsPage() {
           <section className="files-v2-library" aria-labelledby="files-v2-library-title">
             <header className="files-v2-library-head">
               <div><h2 id="files-v2-library-title">{view === 'rapport' ? 'Rapports déposés' : 'Dossiers photo'}</h2>
-              <p>{listLoading || listError ? 'Dans votre périmètre' : `${currentCount.toLocaleString('fr-FR')} élément${currentCount === 1 ? '' : 's'}${(view === 'rapport' ? partialDocuments : partialAlbums) ? ' · sur les éléments chargés uniquement' : ''}`}</p></div>
+              <p className="files-v2-library-count">{listLoading || listError ? 'Dans votre périmètre' : `${currentCount.toLocaleString('fr-FR')} élément${currentCount === 1 ? '' : 's'}${(view === 'rapport' ? partialDocuments : partialAlbums) ? ' · sur les éléments chargés uniquement' : ''}`}</p></div>
               <FolderOpen size={21} strokeWidth={1.6} aria-hidden="true" />
             </header>
-            {view === 'photos-apres' && hasUnknownPhase && <p className="files-v2-limit">Les dossiers sans phase renseignée sont inclus pour rester accessibles.</p>}
+            {view === 'photos-apres' && hasUnknownPhase && <p className="files-v2-limit">Les dossiers sans phase renseignée restent accessibles.</p>}
             <label className="files-v2-search">
               <Search size={17} aria-hidden="true" />
               <input type="search" value={filter} placeholder={view === 'rapport' ? 'Chercher un rapport' : 'Chercher un dossier'} aria-label={view === 'rapport' ? 'Filtrer les rapports chargés' : 'Filtrer les dossiers photo chargés'}
@@ -371,7 +378,7 @@ export default function AppDocumentsPage() {
             </button>
           )}
           <header className="files-v2-head">
-            <span className="files-v2-head-icon" aria-hidden="true"><FolderOpen size={27} strokeWidth={1.6} /></span>
+            <span className="files-v2-head-icon" aria-hidden="true">{activePage ? <activePage.icon size={27} strokeWidth={1.6} /> : <FolderOpen size={27} strokeWidth={1.6} />}</span>
             <div>
               <h1>{activePage?.label || 'Fichiers scolaires'}</h1>
               <p>{view === 'hub' ? 'Photos et rapports liés aux activités.' : activePage?.hint}</p>

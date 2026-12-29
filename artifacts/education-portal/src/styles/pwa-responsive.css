@@ -404,3 +404,94 @@
     letter-spacing:0;
   }
 }
+
+/* Documents : une liste de navigation, pas trois blocs de statistiques. */
+.files-v2-mobile-workflow,.files-v2-tab-compact { display:none; }
+@media(max-width:767px) {
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 { gap:.65rem; }
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-head {
+    display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:.3rem .55rem;
+    padding:.35rem .4rem .7rem;align-items:center;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-head-icon {width:2.25rem;height:2.25rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-head-icon svg {width:22px;height:22px;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-head p {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-scope {grid-column:2;max-width:100%;padding:0;font-size:.72rem;line-height:1.3;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-hub {
+    gap:0;border:1px solid var(--pnigvs-border,#d9d9d4);background:white;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-hub-card {
+    min-height:58px;padding:.6rem .7rem;gap:.65rem;border:0;border-radius:0;
+    background:transparent;grid-template-columns:2.45rem minmax(0,1fr) 1.6rem;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-hub-card+.files-v2-hub-card {border-top:1px solid var(--pnigvs-border,#d9d9d4);}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-card-mark {width:2.45rem;height:2.45rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-card-mark svg {width:22px;height:22px;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-card-copy strong {font-size:.88rem;font-weight:650;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-card-foot {display:flex;justify-content:end;border:0;padding:0;margin:0;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 :is(.files-v2-card-foot small,.files-v2-open-label,.files-v2-workflow,.files-v2-hub+.files-v2-limit) {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-card-foot svg {width:18px;height:18px;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-mobile-workflow {
+    display:block;border:1px solid var(--pnigvs-border,#d9d9d4);background:#fff;
+  }
+  .files-v2-mobile-workflow summary {display:flex;align-items:center;gap:.5rem;min-height:48px;padding:.5rem .65rem;cursor:pointer;list-style:none;color:var(--pnigvs-primary-dark,#006b40);font-size:.78rem;font-weight:650;}
+  .files-v2-mobile-workflow summary::-webkit-details-marker {display:none;}
+  .files-v2-mobile-workflow summary svg {flex:none;}
+  .files-v2-mobile-workflow summary svg:last-child {margin-left:auto;}
+  .files-v2-mobile-workflow[open] summary svg:last-child {transform:rotate(90deg);}
+  .files-v2-mobile-workflow ol {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .7rem;padding:.1rem .7rem .7rem 1.75rem;margin:0;font-size:.74rem;color:var(--pnigvs-muted,#5c5c66);}
+  .files-v2-mobile-workflow li {padding:.2rem 0;line-height:1.3;}
+  .files-v2-mobile-workflow li::marker {color:var(--pnigvs-primary,#008751);font-weight:700;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-back {min-height:44px;padding:0 .35rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-tabs {width:100%;gap:.15rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-tabs button {flex-direction:row;min-height:44px;gap:.3rem;font-size:.75rem;white-space:nowrap;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-tab-full {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-tab-compact {display:inline;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-workspace {gap:.55rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 :is(.files-v2-deposit,.files-v2-library) {padding:.65rem;gap:.55rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-library-head h2 {font-size:.92rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-library-count {font-size:.69rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-search {min-height:44px;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-list-row {padding:.6rem 0;gap:.45rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-row-icon {display:grid;width:1.9rem;height:1.9rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .files-v2 .files-v2-download {min-width:44px;min-height:44px;}
+}
+
+/* Accueil : remettre l’illustration historique, sans réintroduire de texte inutile. */
+.pdh-mobile-illustration,.pdh-kpi-label-mobile { display:none; }
+@media(max-width:767px) {
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-header {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,7rem);
+    grid-template-areas:"heading art" "actions art";
+    gap:.2rem .35rem;align-items:center;padding:.15rem .3rem .55rem;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-heading { grid-area:heading;min-width:0;align-self:end; }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-heading h1 {font-size:1.28rem;line-height:1.15;margin:0;}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-heading > p,
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-heading > span {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-header-actions {
+    grid-area:actions;align-self:start;display:flex;flex-direction:column;
+    align-items:flex-start;justify-content:flex-start;gap:.35rem;width:100%;min-width:0;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-month {font-size:.72rem;gap:.3rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-primary {min-height:44px;padding:.45rem .6rem;font-size:.76rem;max-width:100%;}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-primary svg {flex:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-mobile-illustration {
+    grid-area:art;display:block;width:100%;height:auto;max-width:7rem;aspect-ratio:1;
+    object-fit:contain;justify-self:end;pointer-events:none;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpis {
+    gap:0;border:1px solid var(--pdh-border);background:#fff;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpis .pdh-kpi {
+    background:transparent;border:0;border-radius:0;min-height:58px;gap:.45rem;padding:.55rem;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpis .pdh-kpi:nth-child(even) {border-left:1px solid var(--pdh-border);}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpis .pdh-kpi:nth-child(n+3) {border-top:1px solid var(--pdh-border);}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpi-copy > .pdh-kpi-label-full {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpi-copy > .pdh-kpi-label-mobile {display:block;font-size:.78rem;}
+}
+@media(max-width:350px) {
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-header {grid-template-columns:minmax(0,1fr) 5.8rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-heading h1 {font-size:1.15rem;}
+}

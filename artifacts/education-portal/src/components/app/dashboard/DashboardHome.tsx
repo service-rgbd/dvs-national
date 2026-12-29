@@ -53,7 +53,8 @@ function Kpi({ item }: { item: DashboardKpiItem }) {
   const Icon = KPI_ICONS[item.icon];
   const mark = artwork(item);
   const PhaseIcon = item.id === 'photos-before' ? Camera : item.id === 'photos-after' ? ImageIcon : null;
-  const body = <><div className="pdh-kpi-copy"><span>{item.label}</span><strong>{formatNumber(item.value)}</strong></div><span className="pdh-kpi-art" aria-hidden="true">{mark ? <img src={mark} alt="" /> : <Icon size={30} strokeWidth={1.8}/>} {PhaseIcon&&<span className="pdh-kpi-phase"><PhaseIcon size={14} strokeWidth={2}/></span>}</span></>;
+  const mobileLabel = item.id === 'registered' ? 'Activités' : item.id === 'photos-before' ? 'Médias avant' : item.id === 'photos-after' ? 'Médias après' : item.id === 'this-month' ? 'Ce mois' : item.label;
+  const body = <><div className="pdh-kpi-copy"><span className="pdh-kpi-label-full">{item.label}</span><span className="pdh-kpi-label-mobile">{mobileLabel}</span><strong>{formatNumber(item.value)}</strong></div><span className="pdh-kpi-art" aria-hidden="true">{mark ? <img src={mark} alt="" /> : <Icon size={30} strokeWidth={1.8}/>} {PhaseIcon&&<span className="pdh-kpi-phase"><PhaseIcon size={14} strokeWidth={2}/></span>}</span></>;
   return item.href ? <Link href={item.href} className="pdh-kpi" aria-label={`${item.label} : ${formatNumber(item.value)}`}>{body}</Link> : <article className="pdh-kpi">{body}</article>;
 }
 
@@ -212,6 +213,7 @@ export function DashboardHome(props: DashboardHomeProps) {
   return <div className="pdh">
     <header className="pdh-header"><div className="pdh-heading"><p>ESPACE DE PILOTAGE · PNIGVS</p><h1>Tableau de bord</h1><span>{title?`Bonjour, ${title}. `:''}{profile.primaryRoleLabel} · {profile.scopeLabel}</span></div>
       <div className="pdh-header-actions"><span className="pdh-month"><CalendarDays size={17} aria-hidden="true"/>{monthLabel(new Date())}</span>{canCreateActivity&&<button type="button" className="pdh-primary" onClick={onCreateActivity}><Plus size={19} aria-hidden="true"/>Nouvelle activité</button>}</div>
+      <img className="pdh-mobile-illustration" src="/home/hero-accueil.png" alt="" width={1024} height={1024} />
     </header>
     {kpis.length>0&&<section className="pdh-kpis" aria-label="Indicateurs du périmètre">{kpis.map(item=><Kpi key={item.id} item={item}/>)}</section>}
     {canMedia&&<p className="pdh-caption">Médias = photos et vidéos. {props.mediaPartial?`${albums.length} albums chargés sur ${props.mediaTotal} : « ≥ » indique un minimum.`:props.mediaError?'Décompte média indisponible.':''} {props.unknownPhase>0?`${props.unknownPhase} album(s) sans phase sont exclus des deux compteurs.`:''}</p>}
