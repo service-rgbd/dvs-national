@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link, useLocation, useSearch } from 'wouter';
 import {
   Activity,
+  ArrowLeft,
+  ClipboardList,
+  Clock3,
   School,
   Mail,
   MapPin,
@@ -27,6 +30,7 @@ import { getAccessibleModules, getPrimaryRoleCode } from '@/config/app-modules';
 import { getRequestActorConfig, getRequestActorKind } from '@/config/request-permissions';
 import { REQUEST_STATUS_LABELS } from '@/config/workflow-labels';
 import { appRoutes } from '@/content/routes';
+import { useIsMobile } from '@/hooks/use-mobile';
 import '@/styles/settings-v2.css';
 import '@/styles/profile-workspace-v3.css';
 import { SchoolProfilePanel } from './SchoolProfilePanel';
@@ -145,6 +149,10 @@ export function ProfileDesk({
   settingsSection: sectionFromUrl,
 }: ProfileDeskProps) {
   const [, setLocation] = useLocation();
+  const mobile = useIsMobile();
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  const showSettingsMenu = mobile && params.get('tab') === 'settings' && !params.has('section');
   const schoolHead = user.status === 'active' && user.roles.some(role=>role.code === 'school_head_primary' || role.code === 'school_head_secondary');
   const canRequests = getAccessibleModules(user.roles.map(role=>role.code)).some(module=>module.id === 'requests');
   const [requestedTab, setTab] = useState<ProfileTab>(tabFromUrl);
@@ -172,7 +180,7 @@ export function ProfileDesk({
     setTab(next);
     const href =
       next === 'settings'
-        ? `${appRoutes.profile}?tab=settings&section=${section}`
+        ? mobile ? `${appRoutes.profile}?tab=settings` : `${appRoutes.profile}?tab=settings&section=${section}`
         : `${appRoutes.profile}?tab=${next}`;
     setLocation(href);
   }
@@ -186,7 +194,7 @@ export function ProfileDesk({
   return (
     <div className={`profile-desk profile-v3${tab === 'settings' ? ' profile-desk--settings' : ''}${schoolHead ? ' profile-v3--school' : ''}`}>
       {tab === 'settings' ? (
-        <header className="settings-profile-heading">
+        <header className={`settings-profile-heading${showSettingsMenu ? ' is-settings-menu' : ''}`}>
           <div className="settings-heading-mark" aria-hidden="true"><Settings size={26} strokeWidth={1.7}/></div>
           <div>
             <p className="settings-eyebrow">Espace personnel</p>
@@ -227,14 +235,14 @@ export function ProfileDesk({
           type="button"
           className={tab === 'overview' ? 'is-active' : undefined}
           role="tab"
-          aria-selected={tab === 'overview'}
+          aria-selected={tab === 'overview'} aria-label="Vue d’ensemble"
           onClick={() => openTab('overview')}
         >
           <LayoutGrid size={15} aria-hidden="true" />
-          Vue d’ensemble
+          <span className="profile-tab-full">Vue d’ensemble</span><span className="profile-tab-mobile">Profil</span>
         </button>
-        {schoolHead && <button type="button" className={tab === 'school' ? 'is-active' : undefined} role="tab" aria-selected={tab === 'school'} onClick={()=>openTab('school')}>
-          <School size={15} aria-hidden="true"/> <span>Établissement</span>
+        {schoolHead && <button type="button" className={tab === 'school' ? 'is-active' : undefined} role="tab" aria-selected={tab === 'school'} aria-label="Établissement" onClick={()=>openTab('school')}>
+          <School size={15} aria-hidden="true"/> <span className="profile-tab-full">Établissement</span><span className="profile-tab-mobile">École</span>
         </button>}
         <button
           type="button"
@@ -244,17 +252,17 @@ export function ProfileDesk({
           onClick={() => openTab('activity')}
         >
           <Activity size={15} aria-hidden="true" />
-          Activité
+          <span>Activité</span>
         </button>
         <button
           type="button"
           className={tab === 'settings' ? 'is-active' : undefined}
           role="tab"
-          aria-selected={tab === 'settings'}
+          aria-selected={tab === 'settings'} aria-label="Paramètres"
           onClick={() => openTab('settings')}
         >
           <Settings size={15} aria-hidden="true" />
-          Paramètres
+          <span className="profile-tab-full">Paramètres</span><span className="profile-tab-mobile">Réglages</span>
         </button>
       </div>
 
@@ -267,11 +275,11 @@ export function ProfileDesk({
           </section>}
           <ul className="profile-stats">
             {canRequests && <>
-              <li><Link href={workload?.todayHref ?? appRoutes.requests}><strong>{workload?.today ?? '—'}</strong><em>À traiter</em></Link></li>
-              <li><Link href={workload?.overdueHref ?? appRoutes.requests}><strong>{workload?.overdue ?? '—'}</strong><em>En retard</em></Link></li>
-              <li><Link href={appRoutes.requests}><strong>{listedTotal ?? '—'}</strong><em>Dossiers</em></Link></li>
+              <li><Link href={workload?.todayHref ?? appRoutes.requests}><ClipboardList className="profile-stat-mobile-icon" size={19} aria-hidden="true"/><strong>{workload?.today ?? '—'}</strong><em>À traiter</em></Link></li>
+              <li><Link href={workload?.overdueHref ?? appRoutes.requests}><Clock3 className="profile-stat-mobile-icon" size={19} aria-hidden="true"/><strong>{workload?.overdue ?? '—'}</strong><em>En retard</em></Link></li>
+              <li><Link href={appRoutes.requests}><ClipboardList className="profile-stat-mobile-icon" size={19} aria-hidden="true"/><strong>{listedTotal ?? '—'}</strong><em>Dossiers</em></Link></li>
             </>}
-            <li><Link href={appRoutes.notifications}><strong>{unread}</strong><em>{notifications.length >= 50 ? 'Non lues · 50 dernières' : 'Non lues'}</em></Link></li>
+            <li><Link href={appRoutes.notifications} aria-label={`Notifications : ${unread} non lues`}><Bell className="profile-stat-mobile-icon" size={19} aria-hidden="true"/><strong>{unread}</strong><em className="profile-stat-desktop-label">{notifications.length >= 50 ? 'Non lues · 50 dernières' : 'Non lues'}</em><em className="profile-stat-mobile-label">Notifications</em>{unread>0 && <span className="profile-stat-mobile-dot" aria-hidden="true" />}</Link></li>
           </ul>
         <ProfileOverview
           workload={workload}
@@ -291,6 +299,9 @@ export function ProfileDesk({
           profile={profile}
           section={section}
           onSection={openSection}
+          mobile={mobile}
+          showMenu={showSettingsMenu}
+          onBack={() => openTab('settings')}
         />
       ) : null}
     </div>
@@ -423,18 +434,24 @@ function ProfileSettings({
   profile,
   section,
   onSection,
+  mobile,
+  showMenu,
+  onBack,
 }: {
   user: AuthUser;
   profile?: AppDashboardProfile;
   section: ProfileSettingsSection;
   onSection: (section: ProfileSettingsSection) => void;
+  mobile: boolean;
+  showMenu: boolean;
+  onBack: () => void;
 }) {
   const groups = [...new Set(SETTINGS_ITEMS.map((item) => item.group))];
   const active = SETTINGS_ITEMS.some((item) => item.id === section) ? section : 'account';
 
   return (
-    <div className="profile-settings settings-v2">
-      <nav className="profile-settings-nav settings-nav" aria-label="Catégories des paramètres">
+    <div className={`profile-settings settings-v2${showMenu ? ' is-mobile-settings-menu' : ''}`}>
+      {(!mobile || showMenu) && <nav className="profile-settings-nav settings-nav" aria-label="Catégories des paramètres">
         {groups.map((group) => (
           <div key={group}>
             <p className="profile-settings-group">{group}</p>
@@ -442,8 +459,8 @@ function ProfileSettings({
               {SETTINGS_ITEMS.filter((item) => item.group === group).map((item) => {
                 const Icon = item.icon;
                 return <li key={item.id}>
-                  <button type="button" className={active === item.id ? 'is-active' : undefined}
-                    aria-current={active === item.id ? 'page' : undefined} onClick={() => onSection(item.id)}>
+                  <button type="button" className={!showMenu && active === item.id ? 'is-active' : undefined}
+                    aria-current={!showMenu && active === item.id ? 'page' : undefined} onClick={() => onSection(item.id)}>
                     <span className="settings-nav-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true"/></span>
                     <span className="settings-nav-copy"><strong>{item.label}</strong><small>{item.hint}</small></span>
                     <ChevronRight size={16} className="settings-nav-arrow" aria-hidden="true"/>
@@ -453,8 +470,8 @@ function ProfileSettings({
             </ul>
           </div>
         ))}
-      </nav>
-      <div className="settings-mobile-picker">
+      </nav>}
+      {!mobile && <div className="settings-mobile-picker">
         <label htmlFor="profile-settings-category">Catégorie</label>
         <div>
           <select id="profile-settings-category" value={active} onChange={event => onSection(event.target.value as ProfileSettingsSection)}>
@@ -464,9 +481,10 @@ function ProfileSettings({
           </select>
           <ChevronDown size={18} aria-hidden="true"/>
         </div>
-      </div>
+      </div>}
+      {mobile && !showMenu && <button type="button" className="settings-mobile-back" onClick={onBack}><ArrowLeft size={17} aria-hidden="true"/>Tous les paramètres</button>}
 
-      <div className="profile-settings-main">
+      {!showMenu && <div className="profile-settings-main">
         {active === 'account' ? <ProfileDetails user={user} profile={profile} /> : null}
         {active === 'appearance' ? <ProfileAppearance /> : null}
         {active === 'notifications' ? (
@@ -492,7 +510,7 @@ function ProfileSettings({
           </section>
         ) : null}
         {active === 'system' ? <ProfileSystem userId={user.id} /> : null}
-      </div>
+      </div>}
     </div>
   );
 }

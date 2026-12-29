@@ -495,3 +495,97 @@
   .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-header {grid-template-columns:minmax(0,1fr) 5.8rem;}
   .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-heading h1 {font-size:1.15rem;}
 }
+
+/* Espace personnel mobile : une page de navigation claire puis un seul détail. */
+.profile-tab-mobile,.profile-stat-mobile-icon,.profile-stat-mobile-label,.profile-stat-mobile-dot,.settings-mobile-back {display:none;}
+@media(max-width:767px) {
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 {width:100%;max-width:100%;min-width:0;gap:.65rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-tabs {gap:0;background:#fff;box-shadow:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-tabs button {
+    min-height:56px;padding:.4rem .15rem;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:.22rem;font-size:.68rem;line-height:1.2;white-space:nowrap;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-tabs button svg {width:18px;height:18px;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-tab-full {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-tab-mobile {display:inline;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-profile-heading {
+    padding:.35rem .3rem .55rem;display:grid;grid-template-columns:2.25rem minmax(0,1fr) auto;align-items:center;gap:.4rem .55rem;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-heading-mark {width:2.25rem;height:2.25rem;border:0;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-heading-mark svg {width:22px;height:22px;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-profile-heading h1 {font-size:1.2rem;line-height:1.2;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-eyebrow,
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-profile-heading:not(.is-settings-menu) :is(.settings-heading-user,.profile-status) {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-profile-heading.is-settings-menu .settings-heading-user {font-size:.72rem;line-height:1.3;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-profile-heading.is-settings-menu>.profile-status {align-self:center;max-width:5rem;font-size:.68rem;white-space:normal;text-align:center;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-v2.profile-settings {grid-template-columns:minmax(0,1fr);gap:.4rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .is-mobile-settings-menu .profile-settings-nav {
+    display:grid;gap:.65rem;padding:0;border:0;background:transparent;box-shadow:none;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .is-mobile-settings-menu .profile-settings-nav>div {
+    min-width:0;background:#fff;border:1px solid var(--st-line);padding:0;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .is-mobile-settings-menu .profile-settings-group {
+    margin:0;padding:.55rem .7rem;font-size:.7rem;letter-spacing:.04em;border-bottom:1px solid var(--st-line);
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .is-mobile-settings-menu .profile-settings-nav ul {margin:0;padding:0;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .is-mobile-settings-menu .profile-settings-nav button {
+    width:100%;gap:.6rem;min-height:54px;padding:.55rem .7rem;background:#fff;box-shadow:none;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .is-mobile-settings-menu .settings-nav-icon {
+    width:2rem;height:2rem;flex:0 0 2rem;background:#e8f4ec;display:grid;place-items:center;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .is-mobile-settings-menu .settings-nav-copy strong {font-size:.86rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .is-mobile-settings-menu .settings-nav-copy small {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-mobile-back {
+    display:inline-flex;align-items:center;gap:.4rem;justify-self:start;min-height:44px;padding:0 .3rem;
+    border:0;background:transparent;color:var(--st-green-dark);font:inherit;font-size:.78rem;font-weight:650;cursor:pointer;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-v2 .profile-settings-main {padding:.7rem;min-height:0;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-v2 .settings-panel-heading {
+    display:grid;grid-template-columns:2rem minmax(0,1fr) auto;align-items:center;gap:.4rem;
+    padding:0 0 .65rem;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-panel-icon {width:2rem;height:2rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-panel-icon svg {width:19px;height:19px;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-panel-heading h2 {font-size:.93rem;line-height:1.25;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-panel-heading p {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-panel-heading .settings-readonly {margin:0;font-size:.61rem;gap:.2rem;padding:.25rem .3rem;white-space:nowrap;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-panel-heading .settings-readonly svg {width:12px;height:12px;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-v2 .profile-rows>div {grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);align-items:start;gap:.5rem;padding:.68rem 0;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-v2 .profile-rows dt {font-size:.75rem;line-height:1.4;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-v2 .profile-rows dd {font-size:.8rem;font-weight:600;line-height:1.4;min-width:0;overflow-wrap:anywhere;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-action-link {min-height:48px;padding:.55rem;gap:.4rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-action-link strong {font-size:.79rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-action-link small {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-rights-detail summary {min-height:44px;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .settings-module-list li a {display:flex;align-items:center;min-height:40px;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-eyebrow {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3:not(.profile-desk--settings) .profile-hero {padding:.35rem .2rem .65rem;gap:.45rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-identity {gap:.55rem;flex-basis:100%;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-name {font-size:1rem;line-height:1.25;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-role {font-size:.74rem;line-height:1.35;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-identity-meta {font-size:.69rem;line-height:1.3;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-edit {min-height:44px;margin-left:3.25rem;padding:.35rem .6rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stats a {display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-height:44px;gap:.4rem;padding:.4rem .55rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stats strong,
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stat-desktop-label {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stat-mobile-icon {display:block;flex:none;color:var(--pf-green);}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stat-mobile-label {display:inline;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stat-mobile-dot {display:block;width:.45rem;height:.45rem;margin-left:auto;background:#d83b3b;border-radius:50%;flex:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 :is(.profile-overview-main,.profile-overview-aside,.profile-activity-panel,.profile-v3-school-panel,.profile-v3-school-banner) {padding:.7rem;gap:.5rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-school-banner>div>p,
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-school-head>div>p {display:none;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-school-head {gap:.5rem;padding-bottom:.65rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-school-head button {min-height:44px;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-school-fields>div,
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-school-admin dl>div {padding:.55rem 0;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-school-admin {margin-top:.6rem;}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-v3-school-admin p {font-size:.69rem;line-height:1.4;}
+}
+
+@media(max-width:767px) {
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stats:has(>li:only-child) {grid-template-columns:minmax(0,1fr);}
+  .dash-shell.app-pro-shell.is-compact-nav .profile-v3 .profile-stats a em {font-style:normal;font-size:.76rem;color:var(--pf-ink);font-weight:650;}
+}

@@ -87,7 +87,7 @@ export function ProfileMenu({
               Mon profil
             </Link>
             <Link
-              href={`${appRoutes.profile}?tab=settings&section=account`}
+              href={`${appRoutes.profile}?tab=settings`}
               className="dash-profile-dropdown-item"
               role="menuitem"
               onClick={() => setOpen(false)}
