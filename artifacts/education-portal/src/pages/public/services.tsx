@@ -1,164 +1,113 @@
 import {
-  BarChart3,
-  Bell,
-  CalendarDays,
-  ClipboardCheck,
-  FileText,
-  LayoutDashboard,
-  Lock,
-  MessageSquare,
-  Users,
+  ArrowRight, BarChart3, Bell, BookOpen, Building2, CalendarDays,
+  ChevronRight, ClipboardCheck, FileText, Images, LockKeyhole,
+  MessageCircleQuestion, School, ShieldCheck,
 } from 'lucide-react';
+import { Link } from 'wouter';
 
 import { PublicPage } from '@/components/portal/PublicPage';
 import { ActionButton } from '@/components/public/ActionButton';
-import { ContentCard } from '@/components/public/ContentCard';
-import { PageHero } from '@/components/public/PageHero';
-import { SectionHeader } from '@/components/public/SectionHeader';
 import { exposesAgentsAccess } from '@/config/agents-portal';
-import { staffSection } from '@/content/homepage';
-import { pnigvsModules, publicPageContent } from '@/content/pages';
+import { publicPageContent } from '@/content/pages';
 import { publicRoutes } from '@/content/routes';
+import '@/styles/services-directory.css';
 
-const discoverModuleHrefs = [
-  publicRoutes.activites,
-  publicRoutes.statistiques,
-  publicRoutes.activites,
-  publicRoutes.vieScolaire,
-  publicRoutes.contact,
-  publicRoutes.contact,
-  publicRoutes.statistiques,
-  publicRoutes.statistiques,
+const publicServices = [
+  { title: 'Activités scolaires', description: 'Consulter les activités autorisées.', icon: CalendarDays, href: publicRoutes.activites },
+  { title: 'Galerie des sorties', description: 'Voir les photos et vidéos publiées.', icon: Images, href: publicRoutes.galerieSorties },
+  { title: 'Établissements', description: 'Trouver un établissement scolaire.', icon: School, href: publicRoutes.etablissements },
+  { title: 'Documents publics', description: 'Consulter les circulaires et ressources.', icon: FileText, href: publicRoutes.documents },
+  { title: 'Statistiques', description: 'Explorer les chiffres de la vie scolaire.', icon: BarChart3, href: publicRoutes.statistiques },
+  { title: 'Contact et assistance', description: 'Contacter les services de la DVS.', icon: MessageCircleQuestion, href: publicRoutes.contact },
 ] as const;
 
-const moduleIcons = [
-  Lock,
-  LayoutDashboard,
-  CalendarDays,
-  ClipboardCheck,
-  Bell,
-  MessageSquare,
-  FileText,
-  BarChart3,
+const agentServices = [
+  { title: 'Activités et autorisations', icon: ClipboardCheck },
+  { title: 'Médias et rapports', icon: FileText },
+  { title: 'Suivi et statistiques', icon: BarChart3 },
+  { title: 'Notifications et échéances', icon: Bell },
 ] as const;
 
-const [establishmentNote, dvsNote] = staffSection.notes;
+const workflow = [
+  { title: 'Établissement', text: 'Prépare et dépose le dossier de sortie.', icon: School },
+  { title: 'DREN', text: 'Examine le dossier dans son périmètre.', icon: Building2 },
+  { title: 'Direction de la Vie Scolaire', text: 'Instruit la décision et autorise la publication.', icon: ShieldCheck },
+] as const;
 
 export default function ServicesPage() {
   const content = publicPageContent.services;
-
-  const features = pnigvsModules.map((module, index) => ({
-    title: module.title,
-    description: module.description,
-    icon: moduleIcons[index] ?? CalendarDays,
-    href: exposesAgentsAccess()
-      ? publicRoutes.espaceAgents
-      : discoverModuleHrefs[index] ?? publicRoutes.vieScolaire,
-  }));
+  const agentsAccessible = exposesAgentsAccess();
 
   return (
-    <PublicPage
-      title={content.title}
-      description={content.description}
-      seoDescription={content.seoDescription}
-      variant="editorial"
-      breadcrumbs={[
-        { label: 'Accueil', href: publicRoutes.home },
-        { label: content.title },
-      ]}
-    >
-      <div className="ps-page">
-        <PageHero
-          titleId="services-hero-title"
-          eyebrow="Plateforme PNIGVS"
-          title="Services numériques de la vie scolaire"
-          description="Services DVS, DREN et établissements."
-          image={{
-            src: '/login/vie-scolaire-classe.png',
-            alt: 'Élèves en classe',
-            caption: content.description,
-          }}
-          actions={
-            <>
-              {exposesAgentsAccess() ? (
-                <ActionButton href={publicRoutes.espaceAgents}>
-                  <Users size={16} aria-hidden="true" /> Se connecter
-                </ActionButton>
-              ) : null}
-              <ActionButton href={publicRoutes.vieScolaire} variant="secondary">
-                Vie scolaire
-              </ActionButton>
-            </>
-          }
-        />
+    <PublicPage title={content.title} description={content.description} seoDescription={content.seoDescription}
+      variant="editorial" breadcrumbs={[{ label: 'Accueil', href: publicRoutes.home }, { label: content.title }]}>
+      <div className="services-directory">
+        <header className="services-directory__intro">
+          <div>
+            <p className="services-directory__eyebrow">Plateforme PNIGVS</p>
+            <h1>Services de la vie scolaire</h1>
+            <p className="services-directory__lead">Accédez aux informations et aux démarches de la vie scolaire.</p>
+          </div>
+          <div className="services-directory__intro-icon" aria-hidden="true"><BookOpen size={52} strokeWidth={1.3} /></div>
+        </header>
 
-        <section className="ps-section" aria-labelledby="services-modules-heading">
-          <SectionHeader
-            eyebrow="Catalogue"
-            title="Modules"
-            titleId="services-modules-heading"
-            description="Accès selon le rôle et le périmètre de l’agent."
-          />
-          <ul className="ps-grid ps-grid--2">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <li key={feature.title}>
-                  <ContentCard
-                    title={feature.title}
-                    text={feature.description}
-                    icon={<Icon size={18} strokeWidth={1.75} aria-hidden="true" />}
-                    action={
-                      <ActionButton href={feature.href} variant="secondary">
-                        Accéder
-                      </ActionButton>
-                    }
-                  />
-                </li>
-              );
-            })}
+        <section className="services-directory__section" aria-labelledby="services-public-heading">
+          <div className="services-directory__heading">
+            <h2 id="services-public-heading">Accès publics</h2>
+            <span className="services-directory__access"><span aria-hidden="true" /> Sans connexion</span>
+          </div>
+          <ul className="services-directory__links">
+            {publicServices.map(({ title, description, icon: Icon, href }) => (
+              <li key={href}>
+                <Link href={href} className="services-directory__link">
+                  <span className="services-directory__icon"><Icon size={23} strokeWidth={1.8} aria-hidden="true" /></span>
+                  <span className="services-directory__link-text">
+                    <strong>{title}</strong>
+                    <span>{description}</span>
+                  </span>
+                  <ChevronRight className="services-directory__arrow" size={20} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
 
-        <section className="ps-section ps-section--cream" aria-labelledby="services-flow-heading">
-          <SectionHeader
-            eyebrow="Parcours"
-            title="Les démarches"
-            titleId="services-flow-heading"
-            description={staffSection.description}
-          />
-          <ul className="ps-grid ps-grid--3">
-            <li>
-              <ContentCard title={dvsNote.title} text={dvsNote.text} />
-            </li>
-            <li>
-              <ContentCard title={establishmentNote.title} text={establishmentNote.text} />
-            </li>
-            <li>
-              <ContentCard title="Photos avant et après" text={staffSection.feature.text} />
-            </li>
-          </ul>
-          {exposesAgentsAccess() ? (
-            <div className="ps-actions">
-              <ActionButton href={publicRoutes.espaceAgents}>Se connecter</ActionButton>
-              <ActionButton href={publicRoutes.documents} variant="secondary">
-                Documents publics
-              </ActionButton>
+        <div className="services-directory__lower">
+          <section className="services-directory__section services-directory__agents" aria-labelledby="services-agent-heading">
+            <div className="services-directory__heading">
+              <h2 id="services-agent-heading">Espace agents</h2>
+              <span className="services-directory__restricted"><LockKeyhole size={14} aria-hidden="true" /> Réservé</span>
             </div>
-          ) : null}
-        </section>
+            <p className="services-directory__note">Services accessibles selon le rôle de chaque agent habilité.</p>
+            <ul className="services-directory__tools">
+              {agentServices.map(({ title, icon: Icon }) => (
+                <li key={title}><Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>{title}</span></li>
+              ))}
+            </ul>
+            {agentsAccessible && (
+              <ActionButton href={publicRoutes.espaceAgents}>Se connecter <ArrowRight size={17} aria-hidden="true" /></ActionButton>
+            )}
+          </section>
 
-        <section className="ps-section" aria-label="Liens utiles">
-          <div className="ps-actions">
-            <ActionButton href={publicRoutes.etablissements} variant="secondary">
-              Annuaire des établissements
-            </ActionButton>
-            <ActionButton href={publicRoutes.statistiques} variant="secondary">
-              Statistiques publiques
-            </ActionButton>
-            <ActionButton href={publicRoutes.contact} variant="secondary">
-              Contacter la DVS
-            </ActionButton>
+          <section className="services-directory__section" aria-labelledby="services-flow-heading">
+            <div className="services-directory__heading"><h2 id="services-flow-heading">Circuit d’autorisation</h2></div>
+            <ol className="services-directory__workflow">
+              {workflow.map(({ title, text, icon: Icon }) => (
+                <li key={title}>
+                  <span className="services-directory__step"><Icon size={20} aria-hidden="true" strokeWidth={1.8} /></span>
+                  <div><strong>{title}</strong><p>{text}</p></div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <section className="services-directory__learn" aria-labelledby="services-learn-heading">
+          <img src="/login/vie-scolaire-classe.png" alt="Élèves en classe" loading="lazy" />
+          <div>
+            <h2 id="services-learn-heading">Comprendre la vie scolaire</h2>
+            <p>Découvrez le rôle de la DVS et le fonctionnement de la plateforme.</p>
+            <Link href={publicRoutes.vieScolaire} className="services-directory__learn-link">En savoir plus <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
         </section>
       </div>
