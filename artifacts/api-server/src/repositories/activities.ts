@@ -37,8 +37,8 @@ export type ActivitySummary = {
 
 /** Hors de l'établissement, seules les activités soumises sont visibles. */
 export function submittedActivityCondition(scope: UserScope): SQL | undefined {
-  if (isSchoolHeadRole(scope.roleCodes)) return undefined;
-  return isNotNull(activities.submittedAt);
+  if (isSchoolHeadRole(scope.roleCodes)) return isNull(activities.archiveBatchId);
+  return and(isNull(activities.archiveBatchId), isNotNull(activities.submittedAt));
 }
 
 export type ActivityMonthFilter = "current" | "next";
@@ -136,9 +136,7 @@ export async function getActivityById(user: AuthenticatedUser, activityId: strin
 
   const [row] = await activitiesWithDrena()
     .where(
-      condition
-        ? and(eq(activities.id, activityId), condition)
-        : eq(activities.id, activityId),
+      and(eq(activities.id, activityId), isNull(activities.archiveBatchId), condition),
     )
     .limit(1);
 
@@ -224,7 +222,7 @@ export async function submitActivity(user: AuthenticatedUser, activityId: string
     const [updated] = await tx
       .update(activities)
       .set({ submittedAt, updatedAt: submittedAt })
-      .where(and(eq(activities.id, activityId), isNull(activities.submittedAt)))
+      .where(and(eq(activities.id, activityId), isNull(activities.archiveBatchId), isNull(activities.submittedAt)))
       .returning();
 
     if (!updated) return;

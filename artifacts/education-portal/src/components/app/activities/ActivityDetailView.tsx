@@ -29,7 +29,8 @@ import {
   Video,
   type LucideIcon,
 } from 'lucide-react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
+import { OperationalArchiveButton } from '@/components/app/admin/OperationalArchiveManager';
 import {
   getGetActivityByIdQueryKey,
   useSubmitActivity,
@@ -155,6 +156,7 @@ export function ActivityDetailView({
   publicationPanel,
 }: ActivityDetailViewProps) {
   const queryClient = useQueryClient();
+  const [,navigate] = useLocation();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const submitActivity = useSubmitActivity();
   const depositRef = useRef<OutingPhotoDepositHandle>(null);
@@ -237,6 +239,7 @@ export function ActivityDetailView({
               <CheckCircle2 size={16} aria-hidden="true" /> Soumise à la DVS
             </p>
           ) : <span className="activity-fiche-unsubmitted"><Clock3 size={16} aria-hidden="true" /> Non soumise</span>}
+          {role === 'dvs_director' && <OperationalArchiveButton scope={{kind:'activity',activityId:activity.id}} onArchived={()=>navigate(appRoutes.activities)} />}
           <Link href={appRoutes.activities} className="activity-fiche-back-btn">
             <ArrowLeft size={15} aria-hidden="true" />
             Activités

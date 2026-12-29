@@ -1,4 +1,4 @@
-import { and, count, desc, eq, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, isNull, type SQL } from "drizzle-orm";
 
 import { db, documents, reports } from "@workspace/db";
 
@@ -72,7 +72,7 @@ function resolveReportPeriod(type: string): { periodStart: Date; periodEnd: Date
 
 export async function listReports(user: AuthenticatedUser, input: { page: number; pageSize: number }) {
   const scope = await getUserScope(user);
-  const condition = reportScopeCondition(scope);
+  const condition = and(reportScopeCondition(scope),isNull(reports.archiveBatchId));
   const offset = (input.page - 1) * input.pageSize;
 
   const baseQuery = db

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
 
 import {
   activities,
@@ -97,7 +97,7 @@ async function fetchRequestRow(requestId: string, scope: UserScope) {
     .from(requests)
     .innerJoin(establishments, eq(requests.establishmentId, establishments.id))
     .leftJoin(activities, eq(requests.activityId, activities.id))
-    .where(condition ? and(eq(requests.id, requestId), condition) : eq(requests.id, requestId))
+    .where(and(eq(requests.id, requestId), isNull(requests.archiveBatchId), condition))
     .limit(1);
 
   return row ?? null;
@@ -143,7 +143,7 @@ export async function listRequests(
   const scopeCondition = establishmentScopeCondition(scope);
   const offset = (input.page - 1) * input.pageSize;
 
-  const filters: SQL[] = [];
+  const filters: SQL[] = [isNull(requests.archiveBatchId)];
   if (scopeCondition) filters.push(scopeCondition);
   if (input.status) filters.push(eq(requests.status, input.status));
 
@@ -229,6 +229,7 @@ export async function createRequest(
     .from(requests)
     .where(
       and(
+        isNull(requests.archiveBatchId),
         eq(requests.activityId, input.activityId),
         inArray(requests.status, [
           "draft",
@@ -248,7 +249,7 @@ export async function createRequest(
   const [rejected] = await db
     .select({ id: requests.id })
     .from(requests)
-    .where(and(eq(requests.activityId, input.activityId), eq(requests.status, "rejected")))
+    .where(and(isNull(requests.archiveBatchId),eq(requests.activityId, input.activityId), eq(requests.status, "rejected")))
     .limit(1);
 
   if (rejected) {
@@ -388,7 +389,7 @@ export async function transitionRequest(
       const [rowUpdated] = await tx
         .update(requests)
         .set(updatePayload)
-        .where(and(eq(requests.id, requestId), eq(requests.status, currentStatus)))
+        .where(and(eq(requests.id, requestId), isNull(requests.archiveBatchId), eq(requests.status, currentStatus)))
         .returning();
 
       if (!rowUpdated) throw conflict();

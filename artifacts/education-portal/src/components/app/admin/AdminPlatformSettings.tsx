@@ -1,6 +1,7 @@
 import { Archive, BarChart3, Bell, ClipboardList, HardDrive, LockKeyhole, MessageSquare, ShieldCheck, Video, WifiOff } from 'lucide-react';
 import { ARCHIVE_RULES, NOTIFICATION_RULE, PENDING_ANALYSIS, STATS_RULE } from '@/config/admin-rules';
 import '@/styles/settings-v2.css';
+import { OperationalArchiveManager } from './OperationalArchiveManager';
 
 const RULES = [
   { key: 'Statistiques', value: STATS_RULE, Icon: BarChart3 },
@@ -13,6 +14,7 @@ const PLANNED_ICONS = { backup: HardDrive, offline: WifiOff, '2fa': ShieldCheck,
 export function AdminPlatformSettings() {
   return (
     <div className="admin-platform-settings settings-v2">
+      <OperationalArchiveManager />
       <div className="settings-admin-intro">
         <span className="settings-readonly"><LockKeyhole size={13} aria-hidden="true"/>Référentiel en lecture seule</span>
         <p>Règles de référence et sujets à étudier. Aucun réglage technique ne se modifie ici.</p>

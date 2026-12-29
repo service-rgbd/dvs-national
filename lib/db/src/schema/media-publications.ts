@@ -1,3 +1,4 @@
+import { operationalArchiveBatches } from './operational-archives';
 import { boolean, index, integer, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { users } from './auth';
@@ -11,6 +12,7 @@ export const mediaPublications = pgTable(
   'media_publications',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    archiveBatchId: uuid('archive_batch_id').references(() => operationalArchiveBatches.id, { onDelete: 'restrict' }),
     establishmentId: uuid('establishment_id')
       .notNull()
       .references(() => establishments.id, { onDelete: 'restrict' }),

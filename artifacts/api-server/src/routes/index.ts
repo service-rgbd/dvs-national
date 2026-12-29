@@ -11,6 +11,7 @@ import documentsRouter from "./documents";
 import mediaPublicationsRouter from "./media-publications";
 import partnerPromotionsRouter from "./partner-promotions";
 import adminUsersRouter from "./admin-users";
+import operationalArchivesRouter from "./operational-archives";
 
 const router: IRouter = Router();
 
@@ -22,6 +23,7 @@ router.use(documentsRouter);
 router.use(mediaPublicationsRouter);
 router.use(partnerPromotionsRouter);
 router.use(adminUsersRouter);
+router.use(operationalArchivesRouter);
 router.use(activitiesRouter);
 router.use(requestsRouter);
 router.use(notificationsRouter);

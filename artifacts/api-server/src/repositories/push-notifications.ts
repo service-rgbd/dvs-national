@@ -62,7 +62,7 @@ export async function dispatchPendingPushNotifications(){
       .innerJoin(sessions,and(eq(sessions.id,pushSubscriptions.sessionId),eq(sessions.userId,pushSubscriptions.userId)))
       .innerJoin(users,eq(users.id,notifications.userId))
       .leftJoin(pushDeliveries,and(eq(pushDeliveries.subscriptionId,pushSubscriptions.id),eq(pushDeliveries.notificationId,notifications.id)))
-      .where(and(eq(users.status,"active"),gt(sessions.expiresAt,now),eq(notifications.isRead,false),inArray(notifications.type,[...PUSH_TYPES]),gte(notifications.createdAt,pushSubscriptions.createdAt),gt(notifications.createdAt,new Date(now.getTime()-24*60*60_000)),or(isNull(pushDeliveries.id),and(inArray(pushDeliveries.state,["sending","retry"]),lt(pushDeliveries.attempts,3),lte(pushDeliveries.nextAttemptAt,now)))))
+      .where(and(eq(users.status,"active"),gt(sessions.expiresAt,now),eq(notifications.isRead,false),isNull(notifications.archiveBatchId),inArray(notifications.type,[...PUSH_TYPES]),gte(notifications.createdAt,pushSubscriptions.createdAt),gt(notifications.createdAt,new Date(now.getTime()-24*60*60_000)),or(isNull(pushDeliveries.id),and(inArray(pushDeliveries.state,["sending","retry"]),lt(pushDeliveries.attempts,3),lte(pushDeliveries.nextAttemptAt,now)))))
       .orderBy(notifications.createdAt).limit(20);
     for(const {n,s} of candidates){
       const delivery=await db.transaction(async(tx)=>{

@@ -1,4 +1,4 @@
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 
 import { activities, db, establishments, notifications, requests, withDbRetry } from "@workspace/db";
 
@@ -74,9 +74,9 @@ export async function dispatchActivityReminders(): Promise<void> {
       .innerJoin(establishments, eq(activities.establishmentId, establishments.id))
       .innerJoin(
         requests,
-        and(eq(requests.activityId, activities.id), eq(requests.status, "approved")),
+        and(eq(requests.activityId, activities.id),isNull(requests.archiveBatchId), eq(requests.status, "approved")),
       )
-      .where(and(isNotNull(activities.scheduledAt), isNotNull(activities.createdBy))),
+      .where(and(isNull(activities.archiveBatchId),isNotNull(activities.scheduledAt), isNotNull(activities.createdBy))),
   );
 
   for (const row of rows) {

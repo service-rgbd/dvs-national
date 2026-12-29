@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, like, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, like, or, isNull, type SQL } from "drizzle-orm";
 
 import {
   activities,
@@ -193,7 +193,7 @@ async function assertActivityEligibleForMedia(user: AuthenticatedUser, activityI
   const [approvedRequest] = await db
     .select({ id: requests.id })
     .from(requests)
-    .where(and(eq(requests.activityId, activityId), eq(requests.status, "approved")))
+    .where(and(isNull(requests.archiveBatchId),eq(requests.activityId, activityId), eq(requests.status, "approved")))
     .limit(1);
 
   return { activity, requestId: approvedRequest?.id ?? null };
@@ -284,9 +284,7 @@ async function fetchPublicationRow(publicationId: string, scope: UserScope) {
     .innerJoin(establishments, eq(mediaPublications.establishmentId, establishments.id))
     .innerJoin(activities, eq(mediaPublications.activityId, activities.id))
     .where(
-      condition
-        ? and(eq(mediaPublications.id, publicationId), condition)
-        : eq(mediaPublications.id, publicationId),
+      and(eq(mediaPublications.id, publicationId),isNull(mediaPublications.archiveBatchId),isNull(activities.archiveBatchId),condition),
     )
     .limit(1);
 
@@ -359,7 +357,7 @@ export async function listMediaPublications(
   const scopeCondition = publicationScopeCondition(scope);
   const offset = (input.page - 1) * input.pageSize;
 
-  const filters: SQL[] = [];
+  const filters: SQL[] = [isNull(mediaPublications.archiveBatchId)];
   if (scopeCondition) filters.push(scopeCondition);
   if (input.status) filters.push(eq(mediaPublications.status, input.status));
 
@@ -420,7 +418,7 @@ export async function listPublicMediaPublications(input: {
   search?: string;
 }) {
   const offset = (input.page - 1) * input.pageSize;
-  const conditions: SQL[] = [eq(mediaPublications.status, "published")];
+  const conditions: SQL[] = [isNull(mediaPublications.archiveBatchId),isNull(activities.archiveBatchId),eq(mediaPublications.status, "published")];
 
   if (input.establishmentId) {
     conditions.push(eq(mediaPublications.establishmentId, input.establishmentId));
@@ -676,7 +674,7 @@ export async function transitionMediaPublication(
     const [updated] = await tx
       .update(mediaPublications)
       .set(updatePayload)
-      .where(and(eq(mediaPublications.id, publicationId), eq(mediaPublications.status, currentStatus)))
+      .where(and(eq(mediaPublications.id, publicationId), isNull(mediaPublications.archiveBatchId), eq(mediaPublications.status, currentStatus)))
       .returning();
 
     if (!updated) throw conflict();
@@ -748,7 +746,7 @@ export async function reportMediaPublicationIncident(
         incidentReportedAt: now,
         updatedAt: now,
       })
-      .where(and(eq(mediaPublications.id, publicationId), eq(mediaPublications.incidentReported, false)))
+      .where(and(eq(mediaPublications.id, publicationId), isNull(mediaPublications.archiveBatchId), eq(mediaPublications.incidentReported, false)))
       .returning();
 
     if (!updated) throw conflict("Un incident a déjà été signalé pour cette sortie.");
@@ -795,7 +793,7 @@ export async function reportActivityIncident(
   const existing = await db
     .select()
     .from(mediaPublications)
-    .where(eq(mediaPublications.activityId, activityId))
+    .where(and(eq(mediaPublications.activityId, activityId),isNull(mediaPublications.archiveBatchId)))
     .orderBy(desc(mediaPublications.updatedAt));
 
   if (existing.some((item) => item.incidentReported)) {
@@ -838,7 +836,7 @@ export async function getPublicMediaPublicationById(publicationId: string) {
     .from(mediaPublications)
     .innerJoin(establishments, eq(mediaPublications.establishmentId, establishments.id))
     .innerJoin(activities, eq(mediaPublications.activityId, activities.id))
-    .where(and(eq(mediaPublications.id, publicationId), eq(mediaPublications.status, "published")))
+    .where(and(eq(mediaPublications.id, publicationId),isNull(mediaPublications.archiveBatchId),isNull(activities.archiveBatchId),eq(mediaPublications.status, "published")))
     .limit(1);
 
   if (!row) throw notFound("Publication introuvable.");
@@ -869,7 +867,7 @@ export async function getMediaFileDownloadPayload(
     })
     .from(mediaPublicationFiles)
     .innerJoin(mediaPublications, eq(mediaPublicationFiles.publicationId, mediaPublications.id))
-    .where(eq(mediaPublicationFiles.id, fileId))
+    .where(and(eq(mediaPublicationFiles.id, fileId),isNull(mediaPublications.archiveBatchId)))
     .limit(1);
 
   if (!row) throw notFound("Fichier introuvable.");

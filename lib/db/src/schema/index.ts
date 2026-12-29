@@ -13,3 +13,5 @@ export * from './school-registrations';
 export * from './audit';
 export * from './sessions';
 export * from './relations';
+
+export * from './operational-archives';

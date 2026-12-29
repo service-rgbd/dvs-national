@@ -1,0 +1,12 @@
+import {Router,type IRouter} from "express";
+import {z} from "zod";
+import {requireAuth,requireRole} from "../middleware/auth";
+import {archiveOperations,listOperationalArchives,previewOperationalArchive,restoreOperationalArchive} from "../repositories/operational-archives";
+const router:IRouter=Router();
+const scope=z.discriminatedUnion("kind",[z.object({kind:z.literal("activity"),activityId:z.string().uuid()}).strict(),z.object({kind:z.literal("operations")}).strict()]);
+router.use("/admin/operational-archives",requireAuth,requireRole("dvs_director"),(_req,res,next)=>{res.set("Cache-Control","no-store");next();});
+router.get("/admin/operational-archives",async(req,res,next)=>{try{res.json({data:await listOperationalArchives(req.authUser!)});}catch(error){next(error);}});
+router.post("/admin/operational-archives/preview",async(req,res,next)=>{try{res.json(await previewOperationalArchive(req.authUser!,scope.parse(req.body)));}catch(error){next(error);}});
+router.post("/admin/operational-archives",async(req,res,next)=>{try{const body=z.object({scope,fingerprint:z.string().regex(/^[a-f0-9]{64}$/),confirmation:z.string().max(30),reason:z.string().trim().min(5).max(500)}).strict().parse(req.body);res.status(201).json(await archiveOperations(req.authUser!,body));}catch(error){next(error);}});
+router.post("/admin/operational-archives/:id/restore",async(req,res,next)=>{try{const id=z.string().uuid().parse(req.params.id);const {confirmation}=z.object({confirmation:z.string().max(30)}).strict().parse(req.body);res.json(await restoreOperationalArchive(req.authUser!,id,confirmation));}catch(error){next(error);}});
+export default router;

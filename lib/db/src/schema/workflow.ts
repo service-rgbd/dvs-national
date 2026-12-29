@@ -1,3 +1,4 @@
+import { operationalArchiveBatches } from './operational-archives';
 import { index, jsonb, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { users } from './auth';
@@ -9,6 +10,7 @@ export const activities = pgTable(
   'activities',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    archiveBatchId: uuid('archive_batch_id').references(() => operationalArchiveBatches.id, { onDelete: 'restrict' }),
     establishmentId: uuid('establishment_id')
       .notNull()
       .references(() => establishments.id, { onDelete: 'restrict' }),
@@ -35,6 +37,7 @@ export const requests = pgTable(
   'requests',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    archiveBatchId: uuid('archive_batch_id').references(() => operationalArchiveBatches.id, { onDelete: 'restrict' }),
     establishmentId: uuid('establishment_id')
       .notNull()
       .references(() => establishments.id, { onDelete: 'restrict' }),

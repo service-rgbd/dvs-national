@@ -1,4 +1,4 @@
-import { and, count, eq, gte, lt, max, or, sql } from "drizzle-orm";
+import { and, count, eq, gte, lt, max, or, isNull, sql } from "drizzle-orm";
 
 import { activities, db, drena, establishments, regions, requests, schoolRegistrations } from "@workspace/db";
 
@@ -78,9 +78,7 @@ async function countRequestsByStatus(scope: UserScope): Promise<BreakdownItem[]>
     .innerJoin(establishments, eq(requests.establishmentId, establishments.id))
     .groupBy(requests.status);
 
-  const rows = establishmentCondition
-    ? await baseQuery.where(establishmentCondition)
-    : await baseQuery;
+  const rows = await baseQuery.where(and(establishmentCondition,isNull(requests.archiveBatchId)));
 
   return rows.map((row) => ({
     key: row.status,

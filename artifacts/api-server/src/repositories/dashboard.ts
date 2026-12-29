@@ -1,4 +1,4 @@
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, isNull } from "drizzle-orm";
 
 import { submittedActivityCondition } from "./activities";
 
@@ -60,7 +60,7 @@ async function countRequests(scope: UserScope, statuses: string[]): Promise<numb
   );
 
   if (!establishmentCondition) {
-    const [row] = await db.select({ total: count() }).from(requests).where(statusCondition);
+    const [row] = await db.select({ total: count() }).from(requests).where(and(isNull(requests.archiveBatchId),statusCondition));
     return Number(row?.total ?? 0);
   }
 
@@ -68,7 +68,7 @@ async function countRequests(scope: UserScope, statuses: string[]): Promise<numb
     .select({ total: count() })
     .from(requests)
     .innerJoin(establishments, eq(requests.establishmentId, establishments.id))
-    .where(and(establishmentCondition, statusCondition));
+    .where(and(establishmentCondition, isNull(requests.archiveBatchId), statusCondition));
 
   return Number(row?.total ?? 0);
 }

@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { db, establishments, notifications, roles, userRoles, users } from "@workspace/db";
 
@@ -61,8 +61,8 @@ export async function notifyRequestTransition(input: {
 
 export async function listNotifications(userId: string, unreadOnly = false) {
   const condition = unreadOnly
-    ? and(eq(notifications.userId, userId), eq(notifications.isRead, false))
-    : eq(notifications.userId, userId);
+    ? and(eq(notifications.userId, userId), eq(notifications.isRead, false),isNull(notifications.archiveBatchId))
+    : and(eq(notifications.userId, userId),isNull(notifications.archiveBatchId));
 
   return db
     .select()
@@ -76,7 +76,7 @@ export async function markNotificationRead(userId: string, notificationId: strin
   const [updated] = await db
     .update(notifications)
     .set({ isRead: true, readAt: new Date() })
-    .where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId)))
+    .where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId),isNull(notifications.archiveBatchId)))
     .returning();
 
   return updated ?? null;
@@ -86,7 +86,7 @@ export async function countUnreadNotifications(userId: string): Promise<number> 
   const rows = await db
     .select({ id: notifications.id })
     .from(notifications)
-    .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false),isNull(notifications.archiveBatchId)));
 
   return rows.length;
 }

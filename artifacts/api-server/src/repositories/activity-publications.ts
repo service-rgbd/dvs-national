@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, isNull, sql } from 'drizzle-orm';
 import { activities, activityPublications, db, establishments, requests } from '@workspace/db';
 import { canManageActivityPublication } from '../lib/activity-publication-policy';
 import { writeAuditLog } from '../lib/audit';
@@ -10,6 +10,8 @@ import { assertEstablishmentInScope } from './establishment-access';
 /** A valid, current matching administrative decision AND an independent public opt-in. */
 export function publicActivityPublicationCondition() {
   return and(
+    isNull(activities.archiveBatchId),
+    isNull(requests.archiveBatchId),
     eq(requests.activityId, activities.id),
     eq(requests.establishmentId, activities.establishmentId),
     eq(requests.status, 'approved'),
@@ -26,10 +28,10 @@ async function authorizedScope(user: AuthenticatedUser) {
 }
 export async function getActivityPublicationStatus(user: AuthenticatedUser, id: string) {
   const scope = await authorizedScope(user);
-  const [activity] = await db.select({ establishmentId:activities.establishmentId,submittedAt:activities.submittedAt,status:establishments.status }).from(activities).innerJoin(establishments,eq(activities.establishmentId,establishments.id)).where(eq(activities.id,id)).limit(1);
+  const [activity] = await db.select({ establishmentId:activities.establishmentId,submittedAt:activities.submittedAt,status:establishments.status }).from(activities).innerJoin(establishments,eq(activities.establishmentId,establishments.id)).where(and(eq(activities.id,id),isNull(activities.archiveBatchId))).limit(1);
   if(!activity) throw notFound('Activité introuvable.');
   await assertEstablishmentInScope(scope,activity.establishmentId);
-  const [approved] = await db.select({id:requests.id}).from(requests).where(and(eq(requests.activityId,id),eq(requests.establishmentId,activity.establishmentId),eq(requests.status,'approved'))).limit(1);
+  const [approved] = await db.select({id:requests.id}).from(requests).where(and(isNull(requests.archiveBatchId),eq(requests.activityId,id),eq(requests.establishmentId,activity.establishmentId),eq(requests.status,'approved'))).limit(1);
   const [published] = await db.select({publishedAt:activityPublications.publishedAt}).from(activities)
     .innerJoin(establishments,eq(activities.establishmentId,establishments.id))
     .innerJoin(activityPublications,eq(activityPublications.activityId,activities.id))
@@ -40,7 +42,7 @@ export async function getActivityPublicationStatus(user: AuthenticatedUser, id: 
 export async function setActivityPublication(user: AuthenticatedUser, id: string, published: boolean) {
   const scope = await authorizedScope(user);
   await db.transaction(async tx=>{
-    const [activity] = await tx.select({establishmentId:activities.establishmentId,submittedAt:activities.submittedAt}).from(activities).where(eq(activities.id,id)).for('update').limit(1);
+    const [activity] = await tx.select({establishmentId:activities.establishmentId,submittedAt:activities.submittedAt}).from(activities).where(and(eq(activities.id,id),isNull(activities.archiveBatchId))).for('update').limit(1);
     if(!activity) throw notFound('Activité introuvable.');
     await assertEstablishmentInScope(scope,activity.establishmentId);
     const [school] = await tx.select({status:establishments.status}).from(establishments).where(eq(establishments.id,activity.establishmentId)).for('update').limit(1);
@@ -48,7 +50,7 @@ export async function setActivityPublication(user: AuthenticatedUser, id: string
     let requestId:string|null=null;
     if(published) {
       const [approval] = await tx.select({id:requests.id,decidedAt:requests.decidedAt,updatedAt:requests.updatedAt}).from(requests)
-        .where(and(eq(requests.activityId,id),eq(requests.establishmentId,activity.establishmentId),eq(requests.status,'approved')))
+        .where(and(isNull(requests.archiveBatchId),eq(requests.activityId,id),eq(requests.establishmentId,activity.establishmentId),eq(requests.status,'approved')))
         .orderBy(desc(requests.decidedAt),desc(requests.updatedAt),desc(requests.id)).for('update').limit(1);
       if(!approval || !activity.submittedAt || school?.status!=='active') throw badRequest('La publication exige une activité soumise, un établissement actif et une demande validée.');
       requestId=approval.id;

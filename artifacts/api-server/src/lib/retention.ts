@@ -1,4 +1,4 @@
-import { and, inArray, lt, notInArray } from "drizzle-orm";
+import { and, inArray, lt, notInArray, isNull } from "drizzle-orm";
 
 import { db, requests } from "@workspace/db";
 
@@ -16,6 +16,7 @@ export async function archiveExpiredRequests(): Promise<number> {
     .set({ status: "archived", updatedAt: new Date() })
     .where(
       and(
+        isNull(requests.archiveBatchId),
         inArray(requests.status, [...TERMINAL_STATUSES]),
         lt(requests.updatedAt, cutoff),
         notInArray(requests.status, ["archived"]),
