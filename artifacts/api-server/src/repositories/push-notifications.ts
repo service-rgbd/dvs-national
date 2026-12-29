@@ -1,7 +1,7 @@
 import { and, eq, gt, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 import { db, notifications, pushSubscriptions, pushDeliveries, sessions, users } from "@workspace/db";
 import { ApiError } from "../lib/errors";
-import { isAllowedPushEndpoint, PUSH_TYPES, pushMessage } from "../lib/push-policy";
+import { isAllowedPushEndpoint, PUSH_TYPES, pushMessage, pushActivationMessage } from "../lib/push-policy";
 import { getAuthenticatedUser } from "./auth";
 import { getRequestById } from "./requests";
 import { actorCanReviewSchoolRegistrations } from "./school-registrations";
@@ -16,17 +16,31 @@ function settings(){
 export function publicPushSettings(){const cfg=settings();return {available:Boolean(cfg),publicKey:cfg?.publicKey??null};}
 
 export async function savePushSubscription(userId:string,sessionId:string,input:{endpoint:string;keys:{p256dh:string;auth:string}}){
-  if(!settings())throw new ApiError(503,"PUSH_UNAVAILABLE","Notifications PWA non configurées.");
+  const cfg=settings();
+  if(!cfg)throw new ApiError(503,"PUSH_UNAVAILABLE","Notifications PWA non configurées.");
   if(!isAllowedPushEndpoint(input.endpoint)||Buffer.from(input.keys.p256dh,"base64url").length!==65||Buffer.from(input.keys.auth,"base64url").length!==16)throw new ApiError(400,"INVALID_PUSH_SUBSCRIPTION","Abonnement invalide.");
-  await db.transaction(async(tx)=>{
+  const activated=await db.transaction(async(tx)=>{
     const [session]=await tx.select({id:sessions.id}).from(sessions).where(and(eq(sessions.id,sessionId),eq(sessions.userId,userId),gt(sessions.expiresAt,new Date()))).for("update");
     if(!session)throw new ApiError(401,"UNAUTHORIZED","Session expirée.");
     const [old]=await tx.select().from(pushSubscriptions).where(eq(pushSubscriptions.endpoint,input.endpoint)).for("update");
-    if(old&&old.userId===userId&&old.sessionId===sessionId&&old.p256dh===input.keys.p256dh&&old.auth===input.keys.auth)return;
+    if(old&&old.userId===userId&&old.sessionId===sessionId&&old.p256dh===input.keys.p256dh&&old.auth===input.keys.auth)return false;
     // Changing the signed-in account/device session also clears old pending deliveries.
     if(old)await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.id,old.id));
-    await tx.insert(pushSubscriptions).values({userId,sessionId,endpoint:input.endpoint,p256dh:input.keys.p256dh,auth:input.keys.auth}).onConflictDoNothing();
+    const [inserted]=await tx.insert(pushSubscriptions).values({userId,sessionId,endpoint:input.endpoint,p256dh:input.keys.p256dh,auth:input.keys.auth}).onConflictDoNothing().returning({id:pushSubscriptions.id});
+    return inserted?.id ?? null;
   });
+  if(activated){
+    try{
+      // The confirmation is best-effort: do not roll back a valid subscription
+      // or send a second message on a repeated subscribe request.
+      const [live]=await db.select({id:pushSubscriptions.id}).from(pushSubscriptions).innerJoin(sessions,and(eq(sessions.id,pushSubscriptions.sessionId),eq(sessions.userId,pushSubscriptions.userId))).where(and(eq(pushSubscriptions.id,activated),eq(pushSubscriptions.userId,userId),eq(pushSubscriptions.sessionId,sessionId),gt(sessions.expiresAt,new Date()))).limit(1);
+      if(live)await sendNotification(input,JSON.stringify(pushActivationMessage()),{TTL:60,timeout:5000,vapidDetails:cfg});
+    }catch(error){
+      const status=(error as {statusCode?:number}|null)?.statusCode;
+      if(status===404||status===410)await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id,activated));
+      // Other push-provider failures do not invalidate the saved subscription.
+    }
+  }
 }
 export async function removePushSubscription(userId:string,sessionId:string,endpoint:string){
   await db.delete(pushSubscriptions).where(and(eq(pushSubscriptions.userId,userId),eq(pushSubscriptions.sessionId,sessionId),eq(pushSubscriptions.endpoint,endpoint)));

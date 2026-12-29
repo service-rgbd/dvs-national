@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {describe,it} from "node:test";
 import {CODE_TTL_MS,MAX_ATTEMPTS,REGISTRATION_TTL_MS,RESEND_MS,LIMIT_WINDOW_MS,normalizedEmail,newCode,codeDigest,matchesCode,canTryCode,sendWindow,effectiveRegistrationStatus} from "./school-email-policy";
-import {isAllowedPushEndpoint,pushMessage,PUSH_TYPES} from "./push-policy";
+import {isAllowedPushEndpoint,pushMessage,PUSH_TYPES,pushActivationMessage} from "./push-policy";
 
 describe("Inscription PNIGVS",()=>{
  const now=new Date("2026-12-25T12:00:00Z");
@@ -46,6 +46,13 @@ describe("Inscription PNIGVS",()=>{
  });
 });
 describe("Web Push PNIGVS",()=>{
+ it("confirmation d’activation générique, ciblée sur le nouvel appareil",()=>{
+   const message=pushActivationMessage();
+   assert.equal(message.title,"Félicitations, vous avez activé les notifications !");
+   assert.equal(message.path,"/app/notifications");
+   assert.equal(message.tag,"pnigvs-push-activated");
+   assert.equal(message.kind,"push-activated");
+ });
  it("refuse localhost, HTTP, adresses privées et domaines ressemblants",()=>{
    for(const endpoint of ["http://fcm.googleapis.com/send/abc","https://127.0.0.1/test","https://169.254.169.254/latest","https://fcm.googleapis.com.evil.test/foo","https://evilpush.apple.com/foo","https://evil.test/foo","https://user:secret@fcm.googleapis.com/foo","https://fcm.googleapis.com:8443/foo"])assert.equal(isAllowedPushEndpoint(endpoint),false,endpoint);
    for(const endpoint of ["https://fcm.googleapis.com/fcm/send/abc","https://updates.push.services.mozilla.com/wpush/v2/abc","https://web.push.apple.com/abc"])assert.equal(isAllowedPushEndpoint(endpoint),true,endpoint);

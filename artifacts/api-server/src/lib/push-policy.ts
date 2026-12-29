@@ -15,3 +15,8 @@ export function pushMessage(type:string,resourceId:string|null,id:string){
   const path=type==="school_registration_approved"?"/app/notifications":registration&&validId?"/app/administration/comptes?inscription="+resourceId:validId?"/app/demandes/"+resourceId:"/app/notifications";
   return {title,body:"Ouvrez PNIGVS pour consulter le dossier.",path,tag:"pnigvs-"+id};
 }
+
+/** Confirmation sent only to the newly activated device, never broadcast. */
+export function pushActivationMessage(){
+  return {title:"Félicitations, vous avez activé les notifications !",body:"Vous recevrez désormais les alertes PNIGVS sur cet appareil.",path:"/app/notifications",tag:"pnigvs-push-activated",kind:"push-activated"};
+}
