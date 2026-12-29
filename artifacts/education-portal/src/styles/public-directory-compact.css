@@ -1,0 +1,90 @@
+/* Annuaire public uniquement : la recherche et les résultats, sans espace artificiel. */
+.education-page .page-shell-editorial:has(.public-page-etablissements) { padding-block: 24px 36px; }
+.education-page .page-shell-editorial:has(.public-page-etablissements) .breadcrumb { margin-bottom: 15px; }
+.education-page .public-page-etablissements { gap: 0; }
+.education-page .public-page-etablissements .public-directory-intro { border: 0; padding: 0 0 13px; }
+.education-page .public-page-etablissements .public-directory-intro h1 {
+  font-size: clamp(1.65rem, 2.8vw, 2.4rem); margin: 0; gap: 10px; color: #193e30; line-height: 1.18;
+}
+.education-page .public-page-etablissements > .public-directory.ps-section {
+  padding: 0 0 11px; border: 0; gap: 0;
+}
+.education-page .public-page-etablissements .public-directory-search-row { min-height: 44px; }
+.education-page .public-page-etablissements .public-directory-search-row:focus-within { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+.education-page .public-page-etablissements .public-directory-summary-bar {
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between;
+  gap: 10px; border-bottom: 1px solid var(--line); margin: 0; padding: 3px 0 6px; scroll-margin-top: 100px;
+}
+.education-page .public-page-etablissements .public-directory-summary { margin: 0; color: #52645c; font-size: .86rem; }
+.education-page .public-page-etablissements .public-directory-summary strong { color: var(--primary-color); font-weight: 750; }
+.education-page .public-page-etablissements .public-directory-refresh,
+.education-page .public-page-etablissements .public-directory-pagination--compact button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  border: 1px solid #c8d9cd; background: #fff; color: var(--primary-color); padding: 6px 10px;
+  font-size: .8rem; font-weight: 650; cursor: pointer; border-radius: 0;
+}
+.education-page .public-page-etablissements .public-directory-refresh:hover,
+.education-page .public-page-etablissements .public-directory-pagination--compact button:not(:disabled):hover { background: #eaf4ed; }
+.education-page .public-page-etablissements .public-directory-refresh:disabled,
+.education-page .public-page-etablissements .public-directory-pagination--compact button:disabled { opacity: .45; cursor: not-allowed; }
+.education-page .public-page-etablissements .public-directory-refresh:focus-visible,
+.education-page .public-page-etablissements .public-directory-pagination--compact button:focus-visible,
+.education-page .public-page-etablissements .public-directory-filter-toggle:focus-visible { outline: 2px solid #b85c00; outline-offset: 2px; }
+.education-page .public-page-etablissements .public-directory-active-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary-color); flex: none; }
+.education-page .public-page-etablissements .public-directory-footer-tools {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px;
+  padding: 13px 0 5px; border: 0;
+}
+.education-page .public-page-etablissements .public-directory-page-size {
+  display: inline-flex; flex: none; align-items: center; gap: 6px; font-size: .8rem; color: #52645c;
+}
+.education-page .public-page-etablissements .public-directory-page-size select {
+  min-height: 44px; width: 62px; padding: 6px 7px; border: 1px solid #c8d9cd; background: #fff; color: #192c25; font-size: .85rem;
+}
+.education-page .public-page-etablissements .public-directory-pagination--compact {
+  margin: 0; padding: 0; gap: 5px; flex: none; flex-wrap: nowrap; font-size: .8rem;
+}
+.education-page .public-page-etablissements .public-directory-pagination--compact button { width: 44px; padding: 0; }
+.education-page .public-page-etablissements .public-directory-pagination--compact > span { min-width: 55px; text-align: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+  .education-page .page-shell-editorial:has(.public-page-etablissements) { padding-block: 10px 20px; }
+  .education-page .page-shell-editorial:has(.public-page-etablissements) .breadcrumb { margin-bottom: 9px; font-size: .73rem; }
+  .education-page .public-page-etablissements .public-directory-intro { padding: 0 0 8px; }
+  .education-page .public-page-etablissements .public-directory-intro h1 { font-size: clamp(1.13rem,5.05vw,1.55rem); gap: 7px; letter-spacing: -.035em; }
+  .education-page .public-page-etablissements .public-directory-intro .public-rubric-mark { width: 33px; height: 33px; flex: none; }
+  .education-page .public-page-etablissements > .public-directory.ps-section { padding: 0 0 3px; }
+  .education-page .public-page-etablissements .public-directory-filters-panel { padding: 0; background: transparent; border: 0; border-radius: 0; }
+  .education-page .public-page-etablissements .public-directory-filters {
+    grid-template-columns: minmax(0,1fr) auto; gap: 7px; align-items: center;
+  }
+  .education-page .public-page-etablissements .public-directory-search {
+    width: 100%; max-width: none; grid-column: 1; margin: 0;
+  }
+  .education-page .public-page-etablissements .public-directory-search > label {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  .education-page .public-page-etablissements .public-directory-search-row { min-height: 44px; padding: 0 8px; gap: 6px; }
+  .education-page .public-page-etablissements .public-directory-search-row input { font-size: 16px; line-height: 1.2; min-height: 42px; }
+  .education-page .public-page-etablissements .public-directory-filter-toggle {
+    grid-column: 2; width: auto; align-self: stretch; padding: 0 10px; min-height: 44px; font-size: .79rem; gap: 5px; white-space: nowrap;
+  }
+  .education-page .public-page-etablissements .public-directory-filter-toggle[aria-expanded=true] { background: #e8f3ed; border-color: var(--primary-color); }
+  .education-page .public-page-etablissements .public-directory-advanced[data-open=true] {
+    display: grid; grid-column: 1/-1; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; padding: 11px; background: #fff; border: 1px solid #dbe6df;
+  }
+  .education-page .public-page-etablissements .public-directory-advanced .public-directory-filters-row { grid-column: 1/-1; gap: 9px; }
+  .education-page .public-page-etablissements .public-directory-advanced .public-directory-field { min-width: 0; }
+  .education-page .public-page-etablissements .public-directory-advanced :is(input,select) { font-size: 16px; min-height: 44px; border-radius: 0; }
+  .education-page .public-page-etablissements .public-directory-reset { grid-column: 1/-1; width: auto; justify-self: end; padding: 2px 8px; min-height: 44px; font-size: .79rem; margin: 0; }
+  .education-page .public-page-etablissements .public-directory-summary-bar { padding: 4px 0 5px; gap: 6px; scroll-margin-top: 85px; }
+  .education-page .public-page-etablissements .public-directory-summary { font-size: .8rem; }
+  .education-page .public-page-etablissements .public-directory-refresh { width: 44px; height: 44px; padding: 0; }
+  .education-page .public-page-etablissements .public-directory-refresh > span { display: none; }
+  .education-page .public-page-etablissements .public-directory-cards { gap: 0; }
+  .education-page .public-page-etablissements .public-directory-footer-tools { padding: 10px 0 4px; }
+}
+@media (max-width: 340px) {
+  .education-page .public-page-etablissements .public-directory-filter-toggle { padding-inline: 7px; }
+  .education-page .public-page-etablissements .public-directory-footer-tools { gap: 6px; }
+  .education-page .public-page-etablissements .public-directory-page-size { font-size: .72rem; }
+}

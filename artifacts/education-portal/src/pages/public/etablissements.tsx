@@ -1,6 +1,7 @@
 import { PublicRubricMark } from '@/components/public/PublicRubricMark';
 import '@/styles/public-photo-gallery.css';
-import { Building2, Loader2, Search, SlidersHorizontal } from 'lucide-react';
+import '@/styles/public-directory-compact.css';
+import { Building2, ChevronLeft, ChevronRight, Loader2, RefreshCw, Search, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'wouter';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -181,14 +182,12 @@ export default function EtablissementsPage() {
       variant="editorial"
       breadcrumbs={[
         { label: 'Accueil', href: publicRoutes.home },
-        { label: 'Statistiques publiques', href: publicRoutes.statistiques },
-        { label: DIRECTORY_TITLE },
+        { label: 'Établissements' },
       ]}
     >
       <div className="ps-page public-page-etablissements">
       <header className="public-directory-intro">
-        <p>Référentiel national · PNIGVS</p>
-        <h1 className="public-title-with-icon"><PublicRubricMark kind="directory"/><span>{DIRECTORY_TITLE}</span></h1>
+        <h1 className="public-title-with-icon"><PublicRubricMark kind="directory" size="small"/><span>{DIRECTORY_TITLE}</span></h1>
       </header>
       <section className="ps-section public-directory" aria-label="Recherche et filtres">
         <div className="public-directory-filters-panel">
@@ -214,7 +213,7 @@ export default function EtablissementsPage() {
                 />
               </div>
             </form>
-            <button type="button" className="public-directory-filter-toggle" aria-controls="public-directory-advanced" aria-expanded={advancedFilters} onClick={()=>setAdvancedFilters(v=>!v)}><SlidersHorizontal size={17} aria-hidden="true"/> Filtres{filters.region || filters.drena || filters.locality || filters.type || filters.status ? ' actifs' : ''}</button>
+            <button type="button" className="public-directory-filter-toggle" aria-controls="public-directory-advanced" aria-expanded={advancedFilters} onClick={()=>setAdvancedFilters(v=>!v)}><SlidersHorizontal size={17} aria-hidden="true"/> Filtres{filters.region || filters.drena || filters.locality || filters.type || filters.status ? <span className="public-directory-active-dot" aria-label="actifs" /> : null}</button>
             <div className="public-directory-advanced" id="public-directory-advanced" data-open={advancedFilters}>
             <div className="public-directory-field">
               <label htmlFor="filter-region">Région</label>
@@ -344,17 +343,17 @@ export default function EtablissementsPage() {
       {!isLoading && !isError && establishments.length > 0 ? (
         <>
           <div className="public-directory-summary-bar" ref={resultAnchor}>
-          <p className="public-directory-summary" role="status">
-            <strong>{(pagination?.total ?? establishments.length).toLocaleString('fr-FR')}</strong>{' '}
-            établissement{(pagination?.total ?? 0) > 1 ? 's' : ''} trouvé
-            {(pagination?.total ?? 0) > 1 ? 's' : ''}
-            {isFetching ? ' — mise à jour…' : ''}
-          </p>
-          <button type="button" className="outline-btn" disabled={isFetching} onClick={()=>void refetch()}>{isFetching?'Actualisation…':'Actualiser'}</button>
-
-          <label>Par page <select aria-label="Établissements par page" value={filters.pageSize} onChange={e=>updateFilters({pageSize:Number(e.target.value)},true)}>{[10,20,50,100].includes(filters.pageSize)?null:<option value={filters.pageSize}>{filters.pageSize}</option>}<option value={10}>10</option><option value={20}>20</option><option value={50}>50</option><option value={100}>100</option></select></label>
+            <p className="public-directory-summary" role="status">
+              <strong>{(pagination?.total ?? establishments.length).toLocaleString('fr-FR')}</strong>{' '}
+              établissement{(pagination?.total ?? establishments.length) > 1 ? 's' : ''}
+              {isFetching ? <span className="sr-only"> — mise à jour…</span> : null}
+            </p>
+            <button type="button" className="public-directory-refresh" aria-label="Actualiser les établissements" title="Actualiser"
+              disabled={isFetching} onClick={() => void refetch()}>
+              <RefreshCw size={17} className={isFetching ? 'animate-spin' : undefined} aria-hidden="true" />
+              <span>Actualiser</span>
+            </button>
           </div>
-          {pagination && pagination.totalPages > 1 && <nav className="public-directory-pagination public-directory-pagination--top" aria-label="Pagination rapide"><button type="button" className="outline-btn" disabled={pagination.page <= 1} onClick={()=>goToPage(pagination.page-1)}>Précédent</button><span>{pagination.page} / {pagination.totalPages}</span><button type="button" className="outline-btn" disabled={pagination.page >= pagination.totalPages} onClick={()=>goToPage(pagination.page+1)}>Suivant</button></nav>}
           <ul className="public-directory-cards" aria-label="Résultats de l'annuaire">
             {establishments.map((item) => (
               <li key={item.id}>
@@ -363,29 +362,22 @@ export default function EtablissementsPage() {
             ))}
           </ul>
 
-          {pagination && pagination.totalPages > 1 ? (
-            <nav className="public-directory-pagination" aria-label="Pagination des résultats">
-              <button
-                type="button"
-                className="outline-btn"
-                disabled={pagination.page <= 1}
-                onClick={() => goToPage(pagination.page - 1)}
-              >
-                Page précédente
-              </button>
-              <span>
-                Page {pagination.page} sur {pagination.totalPages}
-              </span>
-              <button
-                type="button"
-                className="outline-btn"
-                disabled={pagination.page >= pagination.totalPages}
-                onClick={() => goToPage(pagination.page + 1)}
-              >
-                Page suivante
-              </button>
-            </nav>
-          ) : null}
+          <div className="public-directory-footer-tools">
+            <label className="public-directory-page-size">
+              Par page
+              <select aria-label="Établissements par page" value={filters.pageSize} onChange={e=>{updateFilters({pageSize:Number(e.target.value)},true);resultAnchor.current?.scrollIntoView({block:'start'});}}>
+                {[10,20,50,100].includes(filters.pageSize)?null:<option value={filters.pageSize}>{filters.pageSize}</option>}
+                <option value={10}>10</option><option value={20}>20</option><option value={50}>50</option><option value={100}>100</option>
+              </select>
+            </label>
+            {pagination && pagination.totalPages > 1 ? (
+              <nav className="public-directory-pagination public-directory-pagination--compact" aria-label="Pagination des résultats">
+                <button type="button" aria-label="Page précédente" title="Page précédente" disabled={pagination.page<=1} onClick={()=>goToPage(pagination.page-1)}><ChevronLeft size={19} aria-hidden="true"/></button>
+                <span aria-live="polite"><span className="sr-only">Page </span>{pagination.page} / {pagination.totalPages}</span>
+                <button type="button" aria-label="Page suivante" title="Page suivante" disabled={pagination.page>=pagination.totalPages} onClick={()=>goToPage(pagination.page+1)}><ChevronRight size={19} aria-hidden="true"/></button>
+              </nav>
+            ) : null}
+          </div>
         </>
       ) : null}
 
