@@ -354,12 +354,53 @@
    Desktop, analytical charts and notification badges remain intact. */
 @media(max-width:767px) {
   .dash-shell.app-pro-shell.is-compact-nav :is(
-    .act-board-kpis,.adb-counters,.pdh-kpis,.pdh-role-kpis,.pdh-circuit,
-    .acx-page .pdh-kpis,.insight-kpis,.admin-kpi-grid,.est-app-kpis,
+    .act-board-kpis,.adb-counters,.pdh-circuit,
+    .insight-kpis,.admin-kpi-grid,.est-app-kpis,
     .est-scope-banner-stats,.dash-stat-grid,.kpi-grid,.gov-kpi-grid
   ) { display:none!important; }
   .dash-shell.app-pro-shell.is-compact-nav .pdh-caption:not([role]) { display:none; }
   .dash-shell.app-pro-shell.is-compact-nav .admin-overview-kpis:not(:has([role="alert"],[role="status"])) { display:none; }
   .dash-shell.app-pro-shell.is-compact-nav .insight-panel-head { flex-wrap:wrap; }
   .dash-shell.app-pro-shell.is-compact-nav .insight-panel-head h2 { min-width:0; }
+}
+
+/* Accueil uniquement : garder les véritables raccourcis illustrés.
+   Les compteurs de listes restent masqués dans les rubriques. */
+@media(max-width:767px) {
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh :is(.pdh-kpis,.pdh-role-kpis) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.45rem;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpi {
+    min-height:60px;
+    padding:.5rem .6rem;
+    flex-direction:row-reverse;
+    justify-content:flex-end;
+    gap:.55rem;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpi-art {
+    flex:0 0 2rem;
+    width:2rem;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpi-copy {
+    gap:.12rem;
+    flex:1;
+    min-width:0;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh .pdh-kpi-copy>span {
+    font-size:.78rem;
+    line-height:1.25;
+    color:var(--pdh-ink);
+    font-weight:650;
+    overflow-wrap:break-word;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh a.pdh-kpi .pdh-kpi-copy>strong {
+    display:none;
+  }
+  .dash-shell.app-pro-shell.is-compact-nav .acx-page .pdh article.pdh-kpi .pdh-kpi-copy>strong {
+    font-size:.78rem;
+    font-weight:600;
+    letter-spacing:0;
+  }
 }
